@@ -1,10 +1,13 @@
-# Phase 6.1 — Business Experience (UX) — Detailed Specification
+# Phase 6.1 — Business Experience (UX) — Detailed Specification — v2 (PP-Integrated, Virtual Items Policy Edition)
 
-**Status:** LOCKED
-**Date:** September 25, 2026
+**Status:** LOCKED — Version 2
+**Date:** December 19, 2026
+**Supersedes:** Phase 6.1 — Business Experience (UX) — Detailed Specification v1 (September 25, 2026): referral management surfaces, merchant referral match/subsidy previews, subscription transaction-rate discounts, reward-only financial breakdowns, and pre-Virtual-Items delivery economics.
 **Audience:** Product, UX/UI, Engineering, Operations, Business Development
 **Companion Document:** `Reasons & Decisions — Phase 6.1.md`
-**Depends On:** Phase 1, Phase 2, Phase 2.1, Phase 3, Phase 3.1, Phase 4, Phase 4.1, Phase 5, Phase 5.1, Phase 6
+**Depends On:** Phase 1, Phase 2, Phase 2.1, Phase 3 (Unified Final, Virtual Items Policy Edition), Phase 3.1, Phase 4, Phase 4.1, Phase 5 v3, Phase 5.1 v2, Phase 5.2 — Business CX Operations FAQ, Phase 6 v2
+**Authoritative Economics:** Phase 3 — Business Model, Economics & Monetization (Unified Final), Virtual Items Policy Edition
+**UX Alignment Note:** This edition translates the Virtual Items Policy architecture into merchant-facing UX. Businesses configure cashback and the per-user–merchant three-calendar-month Promo Window prospectively; see merchant-funded MUCM and PP Reserve Deposit charges transparently; have no monetary referral program or referral surfaces; and never see or handle customer Platform Points (PP) conversion, Payout Balance, or withdrawal as merchant capabilities. Stage-2 features are labeled not available at MVP, never implied live, and never given launch dates. Where this document conflicts with Phase 3, Phase 3 prevails.
 
 ---
 
@@ -12,7 +15,7 @@
 
 Phase 6.1 defines the complete **Business Experience (BX/UX)** for Aura.
 
-Phase 6 defines how consumers discover, evaluate, purchase, book, redeem, earn rewards, and return.
+Phase 6 defines how consumers discover, evaluate, purchase, book, redeem, earn and spend Platform Points, send gifts/donations, and receive a Payout Balance.
 
 Phase 6.1 defines how businesses:
 
@@ -22,16 +25,17 @@ Phase 6.1 defines how businesses:
 * build their storefront,
 * create and manage Activities,
 * publish products and services,
-* receive and manage transactions,
+* receive and manage transactions, including customer PP tenders,
 * handle reservations and redemptions,
 * monitor sales,
 * understand customer activity,
-* manage referrals,
+* configure cashback, MUCM, cover mode, and optional merchant cashback budgets,
+* understand their customers' Promo Windows in aggregate,
 * manage subscriptions,
 * purchase advertising,
 * use AI capabilities,
 * manage staff,
-* review financial statements,
+* review financial statements including POF, VAT, merchant-funded cashback, and PP Reserve Deposits,
 * operate delivery where enabled,
 * receive support,
 * and continuously optimize their marketplace presence.
@@ -95,7 +99,8 @@ A merchant should quickly understand:
 * activities performing,
 * transactions generated,
 * revenue generated,
-* rewards attributed,
+* cashback funded where the business participates,
+* points issued (aggregate where relevant),
 * outstanding actions,
 * and issues requiring attention.
 
@@ -157,15 +162,19 @@ opening:
 Gross amount
 Discount
 Net Merchant Sale
-Platform fee
-Cashback allocation
-Referral allocation
-Gateway cost
+Platform Operating Fee (POF)
+VAT on POF (where applicable)
+Gateway cost (pass-through)
+Merchant-funded cashback (post-window base, cover base, MUCM)
+PP Reserve Deposit (merchant-funded points backing)
+Delivery fee (outside MNS/POF)
+Delivery platform share (11% of delivery fee)
+Rider earnings (89% of delivery fee + 100% of tips)
 Tax treatment
-Delivery fee
-Delivery platform fee
 Merchant settlement
 ```
+
+Aura-funded Promo base is shown as Aura-funded, never as a merchant deduction. No referral allocation or referral reward line exists.
 
 This prevents financial complexity from overwhelming normal operational workflows while preserving complete transparency.
 
@@ -177,12 +186,12 @@ The business must never discover platform deductions only after a transaction is
 
 Before publishing a commercially significant Activity or activating a paid product, the business must be able to understand:
 
-* applicable platform fee,
-* reward mechanics,
-* referral participation,
+* applicable Platform Operating Fee (POF), including its category basis and seller-classification multiplier (business vs. individually listed, where applicable),
+* cashback mechanics: minimum qualifying MNS (EGP 150), card-funded share only, the three-calendar-month Aura Promo Window per verified user–merchant pair, and post-window dependence on the business enabling cashback,
+* cashback funding options: MUCM (0%, 50%, 75%, or 100%, default 0%), optional monthly merchant cashback budget cap, and cover mode during an Aura budget pause,
 * advertising cost,
-* subscription cost,
-* delivery economics where applicable,
+* subscription cost (entitlements only; never a transaction-rate change),
+* delivery economics where applicable (11% Aura / 89% rider; 100% tips pass-through),
 * and expected settlement treatment.
 
 ---
@@ -292,7 +301,7 @@ Orders
 Customers
 Marketing
 Analytics
-Rewards & Referrals
+Rewards & Cashback
 AI
 Billing & Finance
 Team
@@ -558,6 +567,11 @@ Needs Attention
 • 2 orders require action
 • 1 activity expires today
 
+Cashback & Promo Window
+• Customers in Promo Window     42
+• Rolling off in 30 days         7
+• Aura budget used   EGP 18,450 / 50,000
+
 Performance
 This week ↑ 14%
 
@@ -604,8 +618,8 @@ The initial KPI set should include:
 * Completed Transactions
 * Gross Transaction Value
 * Merchant Settlement
-* Cashback Attributed
-* Referral-attributed Transactions
+* Merchant-funded Cashback
+* PP Reserve Deposit
 
 Advanced plans may expose:
 
@@ -616,6 +630,8 @@ Advanced plans may expose:
 * campaign performance,
 * AI performance,
 * multi-location comparisons.
+
+KPI cards must not display a customer-facing monthly cashback cap (the retired EGP 20,000 user cap no longer exists) and must not display referral-attributed transactions, referral costs, or referral earnings.
 
 ---
 
@@ -663,6 +679,54 @@ Your campaign has reached its budget.
 ```
 
 Each alert leads directly to the relevant action.
+
+---
+
+# 18A. Cashback & Promo Window Dashboard
+
+The merchant dashboard includes an aggregated, server-sourced **Cashback & Promo Window** area. Customer-level identities are never exposed; only pair counts and this merchant's own configuration and charges are shown.
+
+Example:
+
+```text
+Cashback & Promo Window
+
+Customers currently in Promo Window       42
+Rolling off in next 30 days                7
+Aura monthly Promo budget used     EGP 18,450 / 50,000
+Aura budget status                        Available
+
+Cashback configuration
+Post-window cashback enabled               Off (default)
+MUCM rate                                  0% (default)
+Config effective since                    —
+Optional monthly merchant cashback cap    None
+Cover mode (only during Aura budget pause) Off
+
+[Cost simulator]  [Change configuration]
+```
+
+Required behavior:
+
+* **Window counts** — distinct verified `(user_id, merchant_id)` pairs currently inside their three-calendar-month Promo Window at this business, and pairs rolling off in the next 30 days. The Aura-funded Promo budget is **EGP 50,000 per calendar month per merchant** across all its customer windows (used / remaining / limit, read-only).
+* **Budget pause** — when the per-merchant Aura budget (or the platform-wide Guardrail D ceiling) is exhausted, Aura-funded Promo base pauses for the rest of that calendar month. The customer's Promo Window does **not** pause, stretch, restart, or extend. Cover mode, if enabled by the merchant, funds base + MUCM as merchant-funded points during the pause inside the window; otherwise previously opted-in MUCM continues. Aura funding resumes on the first transaction of the next calendar month if the pair is still inside its original window.
+* **Configuration** — post-window cashback is **disabled by default**. The merchant may enable it (after which it funds base + MUCM as merchant-funded points), choose MUCM **0% (default), 50%, 75%, or 100%** of base, set an optional monthly merchant cashback budget cap, and enable cover mode. Every change is versioned with an effective timestamp, applies prospectively only, and is snapshotted on each transaction; historical transactions never recalculate.
+* **Pre-enable prompt** — no later than 30 days before the earliest customer window end, the dashboard prompts the merchant to review whether to enable post-window cashback or MUCM, showing projected cost at the merchant's category mix. The prompt never auto-enables anything.
+* **Cost simulator** — uses server-calculated inputs (category mix / activity mix, assumed card-paid share, current or proposed MUCM, inside-window vs. post-window vs. cover-mode scenario). It demonstrates that no customer-facing monthly cap exists (the retired EGP 20,000 cap is gone) and that the platform risk ceiling truncates excess without forfeiting credited points. At MUCM 100%, total customer cashback as a reference percentage of MNS before CEM-tier, card-share, and risk-ceiling effects is: **C1/C2 7.65%, C3 7.20%, C11 2.25%**. Worked example at EGP 200 MNS, C1/C2 rate 8.50%, 100% card-paid: base EGP 7.65; 100% MUCM EGP 7.65; total EGP 15.30 = 7.65% of MNS.
+* **No customer-facing cap language** — the merchant UI must not display or imply a customer monthly cashback cap (the retired EGP 20,000 user cap is gone) or a referral program. Individually listed items are not cashback-eligible, and Aura-funded Promo base is never shown as a merchant deduction.
+
+---
+
+# 18B. Stage-Gated Financial Views (MVP vs. Stage 2)
+
+At MVP, the following capabilities are **not live** and must be surfaced only as "Not available yet" where explained in help/support, with no launch-date promises, no active controls, and no implied availability:
+
+* **Payout Balance withdrawal** — consumer-side and Stage 2 only. No merchant surface shows a customer's Payout Balance, origin lots, holds, or withdrawal status; businesses never handle customer Payout Balance.
+* **Purchased PP** — consumer-side and Stage 2 only (licensing-gated); not a merchant product or toggle. At MVP, merchants simply accept Platform Points as tender under normal participation.
+* **Virtual card POS acceptance** — Stage 2 only (CBE-licensed issuer); no merchant enrollment or acceptance UI at MVP.
+* **iOS social monetization/gifting** — follows the platform-availability decision and is not advertised while deferred.
+
+PP tender itself is live at MVP: a customer may pay wholly or partially in Platform Points at a PP-accepting business. The merchant order record shows only the tender split (PP-applied amount vs. card-paid amount), never the customer's internal PP classes, funding sources, or Payout Balance. Stage-gated features must fail closed in the UI if the server feature flag is off.
 
 ---
 
@@ -858,49 +922,51 @@ The system should calculate platform-side economics rather than requiring the me
 
 # 28. Cashback Preview
 
-Because cashback is platform-controlled, the merchant should see the expected financial effect before publication.
+Because cashback is platform-controlled, the merchant sees the server-calculated expected effect before publication. The preview is illustrative and never a guarantee of any individual customer's outcome.
 
-Example:
+Example (business merchant; illustrative eligible transaction inside a customer's Promo Window at current settings):
 
 ```text
-Customer Price
-EGP 72
+Customer Price (MNS)                 EGP 200.00
+Card-paid share assumed              100%
+Illustrative category POF rate       8.50%
+Aura-funded Promo base (inside window) EGP 7.65
+MUCM at current 0% setting           EGP 0.00
+Estimated customer cashback now      EGP 7.65  (3.83% of MNS)
 
-Eligible transaction base
-EGP 72
-
-Estimated customer cashback
-EGP 3.04
-
-Platform fee
-Based on your current rate
-
-Estimated merchant impact
-View breakdown
+If you enable post-window cashback with 100% MUCM:
+Merchant-funded base + MUCM          EGP 15.30  (7.65% of MNS)
+[Cost simulator]  [View breakdown]
 ```
 
-The internal calculation does not need to be exposed as a formula, but the business must have access to the complete financial explanation.
+Preview rules:
+
+* The 45%-of-POF formula, CEM tier math, card-funded-share computation, and PP classes remain internal; the merchant receives the complete financial explanation and disclosure in plain language.
+* The merchant sees that POF is category-based at transaction time (business multiplier ×1.00; individually listed ×0.70) and is **never changed by subscription plan**.
+* The preview must show post-window cashback as **disabled by default**, MUCM default **0%**, the three-calendar-month Promo Window per verified customer–business pair (starting at first qualifying completed transaction, MNS ≥ EGP 150), and that Aura funds base cashback only inside that window.
+* Individually listed sellers show "Cashback not eligible" (no cashback; no Promo Window funding).
+* The preview must not show a customer monthly cashback cap (the EGP 20,000 user cap is retired), a referral reward, or a subscription transaction-rate discount.
 
 ---
 
 # 29. Activity Eligibility
 
-The interface should explain eligibility restrictions before publication.
-
-For example:
+The interface explains eligibility rules before publication and at transaction review.
 
 ```text
-Cashback eligible
-✓ Eligible
-
-Minimum qualifying transaction
-EGP 150
-
-Eligible transaction base
-Up to EGP 100,000
+Cashback eligible (at transaction time)   Verified business merchant only
+Individually listed seller                Not cashback-eligible
+Minimum qualifying transaction (MNS)      EGP 150.00
+Cashback basis                           Card-funded share of MNS only
+Eligible MNS per transaction (CEM)       Capped by MNS tier at EGP 100,000 / 1,000,000 / 10,000,000
+Promo Window                             First 3 calendar months per verified customer–business pair from first qualifying completed purchase; Aura funds base inside window
+Post-window cashback                     Disabled by default; merchant-funded if enabled
+MUCM                                     Merchant-funded 0% (default) / 50% / 75% / 100% of base
+Customer-facing monthly cap              None (retired)
+Platform risk ceiling                    EGP 250,000 per user per calendar month; EGP 1,000,000 per calendar year — excess is not generated, never deducted from credited points
 ```
 
-The merchant does not manually override platform eligibility requirements.
+The merchant does not manually override platform eligibility requirements. Seller classification is snapshotted per transaction. The Promo Window is calendar-time and does not pause, stretch, or reset (including on refunds; proven fraud may void it). Aura's aggregate promo spend is protected by per-merchant and platform-wide budgets; budget exhaustion pauses Aura-funded base only, never forfeits credited PP, and never changes window dates.
 
 ---
 
@@ -981,7 +1047,6 @@ Additional metrics:
 * saves,
 * shares,
 * repeat customers,
-* referral contribution,
 * redemption completion.
 
 ---
@@ -1170,8 +1235,8 @@ The order detail page includes:
 * payment state,
 * fulfillment state,
 * pickup/delivery/booking method,
-* reward information,
-* referral information where applicable,
+* Platform Points tender split where used (points applied vs. card-paid amount; no internal PP classes shown),
+* cashback outcome where applicable (including any merchant-funded portion and PP Reserve Deposit if merchant-funded),
 * timestamps,
 * audit-relevant events.
 
@@ -1260,12 +1325,12 @@ The UI must explain:
 
 ```text
 Refund amount
-Reward reversal
-Referral reward reversal
+Cashback/PP reversal where applicable
+Payout Balance reversal cascade status where converted (no recipient identity shown)
 Settlement adjustment
 ```
 
-A refund confirmation should clearly state that associated incentives may be reversed according to platform rules.
+A refund confirmation states that associated Platform Points cashback may be reversed according to platform rules: refunds/chargebacks reverse cashback against the original PP class and lot(s) and, where points were converted via a gift/donation, cascade to the recipient's Payout Balance. The merchant sees only the status affecting its own settlement, never recipient identity or Payout Balance details. Merchant-funded cashback and PP Reserve Deposit adjustments appear on the merchant's own statement; the underlying customer-to-recipient conversion is not a merchant financial relationship.
 
 ---
 
@@ -1295,33 +1360,37 @@ The business should not manually overwrite the customer-facing delivery price.
 
 # 47. Delivery Economics
 
-Where the platform's delivery model applies:
+Where the platform's delivery model applies, the merchant sees the disclosed split:
 
 ```text
 Customer Delivery Fee
 EGP X.XX
+→ Rider share (89%)        EGP 0.89X
+→ Aura platform share (11%) EGP 0.11X
 
-Platform Delivery Fee — per-transaction, per category rate (Phase 3 §3.1)
-
-Rider Tip
+Rider Tip (100% pass-through to rider)
 EGP X.XX
 ```
 
-The platform fee is applied to the delivery price.
+Rules:
 
-The rider tip is separate from the platform delivery fee and is not reduced by Aura's delivery revenue share.
+* Delivery fees and rider tips are **excluded from Gross Sale, MNS, and POF**. They never earn cashback and never enter CEM calculations.
+* Aura's only delivery revenue is **11% of the delivery fee**, recognized on completed deliveries.
+* The rider receives **89% of the delivery fee plus 100% of tips**.
+* Tips are **never Aura revenue**, are never reduced by Aura's delivery share, and are passed through in full to the rider.
+* A delivery-fee refund reverses the corresponding 11% Aura share (and the rider amount per cancellation policy); a tip refund reverses the rider tip entry only. Neither changes MNS or POF.
 
-Merchant order reporting should clearly distinguish:
+Merchant order reporting must clearly distinguish:
 
 ```text
-Product/Service Sale
-Delivery Charge
-Tip
+Product/Service Sale (inside MNS/POF)
+Delivery Fee (outside MNS/POF)
+Rider Tip (100% pass-through)
 Platform Fees
 Merchant Settlement
 ```
 
-Tip handling must remain separate from platform revenue reporting.
+Tip handling remains separate from platform revenue reporting. The merchant UI must never describe tips as platform revenue or describe the delivery split as a "platform delivery fee" deducted from the rider.
 
 ---
 
@@ -1353,11 +1422,10 @@ Initial capabilities may include:
 Recent Customers
 Repeat Customers
 Customers from Activities
-Referral-attributed Customers
 Booking Customers
 ```
 
-Advanced customer analytics may include cohort and repeat behavior without exposing unnecessary personal information.
+Advanced customer analytics may include cohort and repeat behavior without exposing unnecessary personal information. Customer lists never include a monetary referral source, referrer identity, or referral-attributed customers because the referral program is retired.
 
 ---
 
@@ -1369,11 +1437,10 @@ Where permitted, the merchant may see:
 Customer
 Transaction History with Business
 Bookings
-Rewards Attributed
-Referral Source
+Cashback / PP Activity with Business (aggregate/status only; no customer PP classes, conversion, or Payout Balance)
 ```
 
-The merchant should not gain access to unrelated consumer activity across other businesses.
+The merchant should not gain access to unrelated consumer activity across other businesses, and no referral-source field exists.
 
 ---
 
@@ -1452,7 +1519,6 @@ The business Marketing section groups commercial growth tools.
 
 ```text
 Activities
-Referrals
 Promotional Push
 Advertising
 Sponsored Discovery
@@ -1465,10 +1531,9 @@ The platform should distinguish:
 ```text
 Organic Reach
 Paid Reach
-Referral Reach
 ```
 
-This preserves discovery transparency.
+This preserves discovery transparency. No referral program exists: there is no referral toggle, link reward, tier, merchant referral match, or platform referral subsidy. Any share/invite link attribution is non-financial analytics only and must never be presented as referral earnings, referral cost, or a financial program. Cashback and Promo Window configuration lives under **Rewards & Cashback**, not Marketing.
 
 ---
 
@@ -1618,89 +1683,84 @@ The merchant should see the commercial effect before confirming.
 
 # 61. Subscription and Transaction Economics
 
-Where a subscription changes applicable platform economics, the merchant should see the relationship clearly.
+Business subscriptions **never change transaction-level economics**. Upgrading or downgrading a plan does not alter:
+
+* the applicable Platform Operating Fee (POF) rate or category basis,
+* the seller-classification multiplier (business ×1.00; individually listed ×0.70),
+* cashback eligibility, formula, CEM tiers, card-funded share, or risk ceilings,
+* MUCM rate, cover mode, post-window funding, or any Platform Points class,
+* the three-calendar-month Promo Window dates, start, end, or reset behavior.
 
 Example:
 
 ```text
-Current transaction fee
-10.00%
-
-Growth plan benefit
--0.25 percentage points
-
-Effective applicable rate
-9.75%
-
-Minimum platform floor still applies.
+Current plan: Growth
+POF rate: unchanged — determined by item category and seller classification at transaction time
+Promo Window: unchanged — 3 calendar months per verified customer–business pair
+Cashback: unchanged — Aura-funded Promo base inside the window; post-window cashback depends on merchant enablement and funding
 ```
 
-The final transaction calculation remains platform-controlled.
-
-The business never manually enters a special commission value.
+Subscriptions buy software entitlements and operational capabilities (for example advanced analytics, campaign capabilities, AI allowances, team and multi-location tools), not a discounted transaction rate or a cashback advantage. Any commercial effect of an upgrade is shown as the added entitlements and plan price before confirmation, never as a "−0.25 percentage point" or "9.75% effective rate" transaction discount. The transaction calculation remains platform-controlled and the merchant never manually enters a commission rate.
 
 ---
 
-# 62. Referrals
+# 62. Referral Program Retired / Non-Financial Share Attribution
 
-The business Referral area explains:
+The monetary referral architecture is **retired**. The Business UX contains no referral program toggle, referral tier, referral-generated transaction list, referral cost, merchant referral match, or platform referral subsidy. No invite/share link can create a financial reward, commission, liability, merchant charge, or transaction linkage.
+
+Where the business sees share or invite attribution, it is **non-financial acquisition attribution only** — stored in analytics with no transaction link or reward. It must never be labeled "Referral Program", "Referral Rewards", "Merchant Referral Contribution", or included in financial reporting.
+
+---
+
+# 63. Cashback & Promo Configuration
+
+Under **Rewards & Cashback**, a verified business merchant controls supported cashback and Promo settings:
 
 ```text
-Referral Program
-ON / OFF
+Post-window cashback        Off (default) / On
+MUCM rate                   0% (default) / 50% / 75% / 100%
+Cover mode                  Off (default) / On
+Optional monthly cashback cap   None / EGP amount
+Time-boxed MUCM campaign    Start / end effective timestamps
 ```
 
-The merchant can review:
+Controls and constraints:
 
-* referral-generated transactions,
-* referred customers,
-* referral costs,
-* merchant referral contribution,
-* referral performance.
+* Every change is server-validated, versioned, and given an effective timestamp. Changes apply **prospectively only**; completed transactions keep their snapshot.
+* The UI never permits a configuration outside platform rules (for example an invalid MUCM rate or a retroactive change).
+* Individually listed sellers are not cashback-eligible and see "Not eligible for cashback" with no MUCM or cover-mode controls.
+* The Aura-funded Promo budget (EGP 50,000 per calendar month per merchant) is read-only and platform-controlled; no merchant setting can raise it or alter the platform-wide Guardrail D ceiling.
+* Cover mode applies only during an Aura budget pause inside a customer's Promo Window and never extends the window.
+* A pre-enable prompt appears no later than 30 days before the earliest customer window end; it never auto-enables cashback.
 
 ---
 
-# 63. Referral Configuration
-
-The merchant may control supported settings such as:
-
-```text
-Referral Program
-[Enabled]
-
-Merchant Referral Match
-Current setting
-
-View impact
-```
-
-The UI should never allow a merchant configuration that violates the platform minimum or maximum rules.
-
----
-
-# 64. Referral Economics Preview
+# 64. Cashback & Promo Economics Preview
 
 Example:
 
 ```text
-Referral Performance
+Cashback & Promo Preview
 
-Referral-generated GTV
-EGP 12,450
+Customers in Promo Window                  42
+Aura Promo budget used / limit      EGP 18,450 / 50,000
+Aura-funded base this month (Aura expense, never your charge)
+                                    EGP 18,450
 
-Referral Rewards
-EGP 187
+If you enable post-window cashback at MUCM 100%:
+  Projected merchant-funded cashback (remainder of month) EGP 5,600
+  PP Reserve Deposit backing that cashback                EGP 5,600
+  Net additional merchant outlay                          EGP 5,600
 
-Merchant Referral Contribution
-EGP 140
+If Aura budget pauses while cover mode is ON (inside window):
+  Merchant funds base + MUCM as merchant-funded points
+  Illustrative EGP 200 transaction (C1/C2, 100% card-paid, MUCM 100%):
+    Base EGP 7.65 + MUCM EGP 7.65 = EGP 15.30 (7.65% of MNS)
 
-Platform Subsidy
-EGP 47
-
-View Transactions
+[Open cost simulator] [Review configuration]
 ```
 
-The user-facing business dashboard should emphasize actual monetary impact rather than internal referral terminology.
+The PP Reserve Deposit line is the backing allocation of the merchant-funded cashback into the PP Redemption Reserve — it is **not** a second deduction on top of the cashback charge. Aura-funded Promo base is shown separately as an Aura expense and is never a merchant charge. The preview links to the transaction-level breakdown in §73–§75; all amounts are server-calculated estimates, not guarantees.
 
 ---
 
@@ -1885,21 +1945,25 @@ The first analytics layer includes:
 The merchant should be able to see:
 
 ```text
-Gross Transaction Value
-- Discounts
-= Net Merchant Sales
+Gross Item Value
+− Discounts
+= Net Merchant Sales (MNS)
 
-Platform Fees
-Cashback Allocation
-Referral Allocation
-Gateway Cost
-Delivery Cost/Fees
-Tax Treatment Where Applicable
-
+− Platform Operating Fee (POF)
+− VAT on POF (where applicable)
+− Gateway Cost (pass-through)
+− Merchant-funded Cashback (post-window base, cover base, MUCM)
+− Refunds / Chargebacks / Adjustments
 = Merchant Settlement
+
+Non-deduction memorandum / outside MNS:
+• Aura-funded Promo base inside customer Promo Windows (Aura expense)
+• PP Reserve Deposit backing merchant-funded cashback (allocation of that charge, not an extra deduction)
+• Delivery fee (outside MNS/POF): 89% rider / 11% Aura platform share
+• Rider tips: 100% pass-through, never Aura revenue
 ```
 
-This breakdown must reconcile with transaction-level financial records.
+This breakdown must reconcile with transaction-level financial records. There is no referral allocation line, and there is no customer-facing monthly cashback cap reflected in merchant charges.
 
 ---
 
@@ -1911,8 +1975,8 @@ The Finance area contains:
 Transactions
 Settlements
 Fees
-Rewards
-Referrals
+Cashback & PP
+PP Reserve
 Refunds
 Disputes
 Advertising Charges
@@ -1929,20 +1993,28 @@ Example:
 ```text
 Transaction #TX-10341
 
-Gross Amount             EGP 500.00
-Discount                 EGP 50.00
-Net Merchant Sale        EGP 450.00
+Gross Amount                    EGP 500.00
+Discount                         EGP 50.00
+Net Merchant Sale (MNS)         EGP 450.00
 
-Platform Fee             EGP 49.50
-Cashback Allocation      EGP XX.XX
-Referral Allocation      EGP XX.XX
-Gateway Cost             EGP XX.XX
-Applicable Tax           EGP XX.XX
+Platform Operating Fee (POF)     EGP 49.50  (illustrative)
+VAT on POF                       EGP  6.93  (illustrative at 14%)
+Gateway Cost (pass-through)      EGP  XX.XX
+Merchant-funded Cashback         EGP  XX.XX
+PP Reserve Deposit (backing
+  of merchant-funded cashback)   EGP  XX.XX  (not an additional deduction)
+Merchant Settlement              EGP XXX.XX
 
-Merchant Settlement      EGP XXX.XX
+PP Tender: EGP XX.XX in Platform Points; EGP YY.YY paid by card
+(PP-paid share earns no cashback; no internal customer PP classes shown)
+
+Delivery fee (outside MNS/POF): EGP XX.XX — rider 89% / Aura 11%
+Rider tip (100% pass-through): EGP XX.XX
+
+Memorandum: Aura-funded Promo base EGP XX.XX (Aura expense, not charged to you)
 ```
 
-The exact final values are generated by the financial engine.
+The exact final values are generated by the financial engine. PP Reserve Deposit is the backing allocation of merchant-funded cashback, not a duplicate charge; Aura-funded Promo base is never deducted from merchant settlement.
 
 ---
 
@@ -1966,12 +2038,15 @@ EGP 18,430
 
 Includes
 127 completed transactions
+Merchant-funded cashback            EGP  XX.XX
+PP Reserve Deposit (backing line)   EGP  XX.XX
+Aura-funded Promo base (not a deduction) EGP XX.XX
 
 Settlement Status
 Scheduled
 ```
 
-The interface should distinguish expected settlement from completed settlement.
+The interface should distinguish expected settlement from completed settlement. It must also distinguish customer payment, Aura-funded Promo base (memorandum only), merchant-funded cashback charges, PP Reserve Deposit backing, and net settlement. If merchant-funded cashback exceeds available settlement, the shortfall appears as a negative merchant balance carried against future settlements; it never changes customer PP or Payout Balance.
 
 ---
 
@@ -1988,7 +2063,7 @@ Custom Period
 
 The merchant may view or export supported statements.
 
-Statements should reconcile to the underlying transaction and ledger records.
+Statements should reconcile to the underlying transaction and ledger records. Itemized statement lines include: MNS, POF, VAT on POF (where applicable), gateway pass-through, merchant-funded cashback (post-window base, cover base, and MUCM separately), PP Reserve Deposit backing merchant-funded points, refunds, chargebacks, and merchant settlement. Aura-funded Promo base is shown as an Aura-funded memorandum item, never as a merchant deduction. Delivery fee and tip lines are shown outside MNS/POF, and no referral line exists.
 
 ---
 
@@ -2005,11 +2080,11 @@ Chargebacks
 1 transaction
 EGP 450
 
-Reward Reversals
+Cashback Clawbacks / PP Reversals
 EGP 38
 ```
 
-A financial adjustment should clearly identify the original transaction.
+A financial adjustment should clearly identify the original transaction. Refund/chargeback reversal restores or claws back cashback against the original PP class/lot; where points were converted via gift/donation, the reversal cascades to the recipient's Payout Balance under platform rules. The merchant sees only its own settlement impact (including merchant-funded cashback adjustments) and never recipient identity, PP classes, or Payout Balance details.
 
 ---
 
@@ -2019,13 +2094,14 @@ Advanced merchants should receive a more complete commercial picture:
 
 ```text
 GTV
-Revenue
-Platform Costs
-Reward Costs
-Referral Costs
+Net Merchant Sales
+Platform Operating Fee (POF)
+VAT on POF
+Merchant-funded Cashback (MUCM, post-window base, cover base)
+PP Reserve Deposit (backing of merchant-funded cashback)
 Advertising Spend
-Subscription Cost
-Gateway Cost
+Subscription Cost (entitlements only; never changes POF/cashback/window)
+Gateway Cost (pass-through)
 Refunds
 Chargebacks
 Merchant Settlement
@@ -2038,7 +2114,7 @@ Contribution before optional marketing spend
 Contribution after marketing spend
 ```
 
-The system should not falsely attribute all revenue to Aura.
+The system should not falsely attribute all revenue to Aura and must never present Aura-funded Promo base as a merchant cost or referral cost.
 
 ---
 
@@ -2229,6 +2305,10 @@ Activity performance update
 Campaign budget update
 Subscription renewal
 Settlement available
+Promo Window roll-off warning (30 days before earliest customer window ends)
+Pre-enable cashback prompt (no auto-enable)
+Aura cashback budget pause / resume notice
+Cashback configuration effective notice
 ```
 
 ### System
@@ -2273,7 +2353,7 @@ Payments
 Delivery
 Refund Rules
 Notifications
-Referrals
+Cashback & Promo Window
 Subscriptions
 AI
 Team
@@ -2318,22 +2398,20 @@ Payment Processing Cost
 Actual Provider Charge
 ```
 
-The interface should not imply an Aura markup when none exists.
+The interface should not imply an Aura markup when none exists. Gateway fees (and card-issuer fees where applicable) are pass-through at provider cost, excluded from platform transaction cost and guardrails, and never Aura revenue. No stage-gated issuer or store fee may be shown as an active merchant cost at MVP.
 
 ---
 
 # 94. Tax Presentation
 
-Where applicable, the business financial view should show the applicable tax treatment.
-
-Example:
+Where applicable, the business financial view should show the applicable tax treatment, including **VAT on POF** where applicable and a separate tax-treatment line for merchant-funded cashback and related items. Example:
 
 ```text
-Applicable tax treatment
-View details
+VAT on POF (14%)          EGP X.XX
+Applicable tax treatment  View details
 ```
 
-The UI should avoid hardcoding tax assumptions into generic business copy where legal treatment may differ.
+The UI must avoid hardcoding tax assumptions into generic business copy where legal treatment may differ. Tax classification of cashback/PP, conversion commissions, merchant-funded cashback, expiry, and forfeiture remains subject to legal/tax confirmation and versioned configuration; the merchant UI must not state an unconfirmed tax conclusion as fact.
 
 ---
 
@@ -2343,6 +2421,7 @@ The Billing Center consolidates:
 
 ```text
 Business Subscription
+Merchant-funded Cashback & PP Reserve Charges
 Advertising
 AI Usage
 Enterprise Charges
@@ -2350,6 +2429,8 @@ Invoices
 Payment Methods
 Billing History
 ```
+
+Billing Center covers only what the business owes or pays Aura. It never shows customer Payout Balance, customer withdrawal status, or customer PP account data; a business does not handle or fund customer Payout Balance except through disclosed merchant-funded cashback/PP Reserve Deposit charges.
 
 ---
 
@@ -2382,9 +2463,9 @@ The exact grace and restriction behavior is controlled elsewhere by commercial r
 
 ---
 
-# 97. Advertising Wallet
+# 97. Advertising Balance (Prepaid)
 
-Where prepaid advertising is supported:
+Where prepaid advertising is supported, the business has a prepaid advertising billing balance — not a customer wallet and never Platform Points or Payout Balance:
 
 ```text
 Advertising Balance
@@ -2664,15 +2745,13 @@ Your Activity is now available for discovery.
 Actions such as:
 
 * deleting content,
-* disabling referral participation,
+* changing cashback, MUCM, cover-mode, or post-window cashback configuration (prospective only; never alters historical transactions),
 * deactivating an Activity,
 * removing a staff member,
 * cancelling a campaign,
 * changing major commercial settings
 
-must use confirmation where appropriate.
-
-The confirmation should state the actual consequence.
+must use confirmation where appropriate. The confirmation should state the actual consequence and effective timing.
 
 ---
 
@@ -2693,9 +2772,25 @@ New monthly price: EGP 7,500
 ```
 
 ```text
-Enable Referral Program
-Referral costs will apply to qualifying referred transactions.
+Enable Cashback After Promo Window
+Applies only to future transactions after [effective timestamp].
+You will fund base cashback, MUCM, and the matching PP Reserve Deposit.
+[Review projected cost] [Confirm] [Cancel]
 ```
+
+```text
+Change MUCM Rate to [50% / 75% / 100%]
+Applies prospectively from [effective timestamp]; historical transactions unchanged.
+```
+
+```text
+Enable Cover Mode
+Active only during an Aura budget pause inside customer Promo Windows.
+Aura-funded Promo base pauses; you fund base + MUCM as merchant-funded points.
+The Promo Window does not extend.
+```
+
+No material financial commitment should be hidden behind vague CTAs, and enabling a Stage-2 capability is impossible at MVP.
 
 ```text
 Publish Activity
@@ -2837,18 +2932,18 @@ Business analytics should clearly separate:
 ```text
 Organic Views
 Sponsored Views
-Referral Views
+Campaign-attributed Views
 ```
 
 and similarly:
 
 ```text
 Organic Transactions
-Referral-attributed Transactions
 Campaign-attributed Transactions
+Non-financial Shared-Link Attributed Transactions (analytics only)
 ```
 
-This enables businesses to understand what they actually paid for.
+No "Referral Views" or "Referral-attributed Transactions" category exists. This enables businesses to understand what they actually paid for while keeping non-financial share attribution out of financial reporting.
 
 ---
 
@@ -2875,7 +2970,7 @@ Claim
 Completed Transaction
 ```
 
-Attribution should be described as attributed, not guaranteed causation.
+Attribution should be described as attributed, not guaranteed causation. Any shared-link or invite attribution is non-financial analytics only; there is no referral reward, referral cost, or referral financial program.
 
 ---
 
@@ -2890,6 +2985,9 @@ Settlement generated
 Refund processed
 Chargeback opened
 Settlement adjusted
+Merchant-funded cashback charged
+PP Reserve Deposit recorded
+Promo Window roll-off warning / Aura cashback budget pause or resume
 Subscription charged
 Advertising balance charged
 ```
@@ -2930,7 +3028,7 @@ publish or refresh an Activity.
 [Contact Support]
 ```
 
-Seasonal businesses should have a supported pause path where applicable.
+Seasonal businesses should have a supported pause path where applicable. Business inactivity, seasonal pause, or deactivation never pauses, stretches, or extends any customer's Promo Window, which remains calendar-time.
 
 ---
 
@@ -2953,7 +3051,7 @@ Affected capabilities
 [Contact Support]
 ```
 
-The interface must not expose sensitive fraud-detection methods.
+The interface must not expose sensitive fraud-detection methods. Suspension does not pause, extend, void, or reset any customer's Promo Window; window dates remain immutable calendar-time dates. On reactivation, any user–merchant pair already at or past its window end is under post-window rules (cashback disabled unless the merchant had enabled it, subject to versioned config effective at transaction time).
 
 ---
 
@@ -2970,6 +3068,8 @@ Payment Status
 Settlement Status
 Subscription Status
 Campaign Status
+Cashback & Promo Configuration Status
+Promo Window Summary (aggregate counts / roll-off)
 ```
 
 Hidden state is a major source of business frustration and support load.
@@ -3027,7 +3127,9 @@ Product
 Price
 Availability
 Order
-Reward
+Platform Points balance and checkout tender split
+Cashback status
+Gifts / Payout Balance (consumer-only, where applicable)
 ```
 
 The business sees:
@@ -3036,12 +3138,13 @@ The business sees:
 Business
 Activity Performance
 Product
-Transaction
+Transaction (including PP vs. card tender split only)
 Settlement
-Reward Cost
+Merchant-funded Cashback and PP Reserve Deposit
+Aura-funded Promo base memoranda (never a merchant deduction)
 ```
 
-Both experiences must refer to the same underlying commercial reality.
+Both experiences must refer to the same underlying commercial reality. The business never sees customer PP classes, conversion, Payout Balance, or withdrawal details, and no referral layer exists between them.
 
 ---
 
@@ -3058,16 +3161,18 @@ A business-side MVP experience is complete when a merchant can:
 6. Create an Activity
 7. Publish the Activity
 8. See the Activity performance
-9. Receive a customer order
+9. Receive a customer order (including PP vs. card tender split)
 10. Process the order
 11. See verified payment status
 12. Complete fulfillment/redemption
-13. See the transaction
-14. See applicable fees and rewards
+13. See the transaction and its PP tender split
+14. See applicable POF, VAT on POF, merchant-funded cashback, PP Reserve Deposit backing, and Aura-funded Promo base (memorandum only)
 15. See settlement information
 16. Review basic analytics
-17. Manage staff permissions
-18. Access support
+17. Review aggregate Promo Window counts, roll-off, Aura budget, and cashback configuration
+18. Decide whether to enable post-window cashback / set MUCM with prospective effective timing
+19. Manage staff permissions
+20. Access support
 ```
 
 ---
@@ -3088,7 +3193,9 @@ Catalog
 Orders
 Payment status
 Redemption
-Basic financial breakdown
+Basic financial breakdown (POF, VAT, merchant-funded cashback, PP Reserve Deposit backing)
+Cashback & Promo Window dashboard (window counts, roll-off, Aura budget, config, pre-enable prompt)
+PP tender split visibility (points applied vs. card)
 Settlement view
 Basic analytics
 Team roles
@@ -3100,7 +3207,7 @@ Support
 ```text
 Bookings
 Social posts
-Referral management
+Cashback cost simulator
 Customer insights
 Promotional Push
 Advanced financial reporting
@@ -3120,9 +3227,20 @@ Advanced analytics
 Business Performance Score
 Enterprise management
 Advanced customer intelligence
-Mission/campaign tools
+Campaign tools
 API/enterprise features
 ```
+
+## Stage 2 — Gated (Not Live at MVP)
+
+```text
+Customer Payout Balance withdrawal (consumer-side; never a business feature)
+Purchased PP (consumer-side; Stage 2 licensing-gated)
+Virtual card POS acceptance (CBE-licensed issuer)
+iOS social monetization/gifting where deferred
+```
+
+These Stage-2 items must be labeled "Not available yet" where referenced, must not appear as active business controls, and must never carry launch-date promises. There is no referral management feature at any stage (monetary referral architecture retired).
 
 ---
 
@@ -3162,7 +3280,10 @@ Business UX should be measured through the following metrics.
 * Repeat Customer Rate
 * Merchant Retention
 * Merchant Contribution
-* Business-Attributed Customer Acquisition
+* Business-Attributed New Customer Acquisition
+* Cashback Configuration Adoption (post-window / MUCM)
+* Promo Window Roll-off Prompt Conversion
+* Aura Budget Pause Incidence (operational health)
 
 ## Product Usage
 
@@ -3170,7 +3291,7 @@ Business UX should be measured through the following metrics.
 * Activity Creation Frequency
 * Catalog Update Frequency
 * Analytics Usage
-* Referral Tool Usage
+* Cashback & Promo Configuration Usage
 * Campaign Usage
 * AI Usage
 
@@ -3198,7 +3319,7 @@ Complete redemption, booking, pickup, or delivery workflow.
 
 ### Test 5 — Understand
 
-Explain how a transaction affected their settlement.
+Explain how a transaction affected settlement, distinguishing POF, VAT on POF, gateway pass-through, merchant-funded cashback, PP Reserve Deposit backing, and Aura-funded Promo base (never a merchant deduction), plus any PP vs. card tender split.
 
 ### Test 6 — Optimize
 
@@ -3207,6 +3328,10 @@ Use analytics to decide what they would change in a future Activity.
 ### Test 7 — Retain
 
 Understand how Aura contributes to repeat business.
+
+### Test 8 — Configure Cashback
+
+Using the Cashback & Promo Window dashboard, decide whether to enable post-window cashback or set MUCM (0% / 50% / 75% / 100%), correctly predicting that changes apply prospectively only and never alter the Promo Window, historical transactions, POF, or subscription-neutral rules. No referral program controls should be found.
 
 A business should not need a trained Aura operator to perform the core workflows once the product is mature.
 
@@ -3224,7 +3349,9 @@ The experience passes business UX review only when:
 * role permissions are respected,
 * no client-side state is treated as financial truth,
 * organic and sponsored performance remain distinct,
-* reward and referral effects are explainable,
+* cashback funding, Promo Window timing, and merchant-funded PP Reserve Deposit charges are explainable,
+* no referral program surface exists,
+* Stage-2 features are never presented as live,
 * and the business can connect activity to actual commercial results.
 
 ---
@@ -3260,7 +3387,7 @@ Pickup / Delivery / Booking / Redemption
 ↓
 SETTLE
 ↓
-Financial Records + Settlement
+Financial Records + Settlement (POF, VAT, merchant-funded cashback, PP Reserve)
 ↓
 MEASURE
 ↓
@@ -3268,7 +3395,7 @@ Analytics + Customer Insights
 ↓
 OPTIMIZE
 ↓
-Improve Activities + Marketing + Operations
+Improve Activities + Cashback & Promo Configuration + Operations
 ↓
 REPEAT
 ```
@@ -3276,7 +3403,7 @@ REPEAT
 This cycle is the business-side counterpart to the consumer loop:
 
 ```text
-Discover → Evaluate → Act → Transact → Reward → Return
+Discover → Evaluate → Act → Transact → Earn/Spend Platform Points → Return
 ```
 
 Together they create Aura's marketplace loop:
@@ -3399,7 +3526,7 @@ JOIN → BUILD → ACTIVATE → DISCOVER → CONVERT → FULFILL → RETAIN → 
 
 ### #150 — Financial Preview Before Publication
 
-**Decision:** Businesses can review the expected commercial effects before publishing an Activity.
+**Decision:** Businesses can review the expected commercial effects before publishing an Activity, including illustrative customer cashback under current settings, who funds it (Aura Promo base inside the window vs. merchant-funded after enablement/cover mode/MUCM), and applicable POF treatment.
 
 **Reason:** Financial transparency must exist before commitment, not only after transaction completion.
 
@@ -3423,9 +3550,9 @@ JOIN → BUILD → ACTIVATE → DISCOVER → CONVERT → FULFILL → RETAIN → 
 
 ### #153 — Transaction-Level Financial Transparency
 
-**Decision:** Every completed transaction has an accessible financial breakdown.
+**Decision:** Every completed transaction has an accessible financial breakdown covering MNS, POF, VAT on POF where applicable, gateway pass-through, merchant-funded cashback, the PP Reserve Deposit backing allocation, delivery split where relevant, any PP-vs.-card tender split, and merchant settlement.
 
-**Reason:** The merchant must be able to reconcile what was sold, what was deducted, and what was settled.
+**Reason:** The merchant must be able to reconcile what was sold, what was deducted, what was funded by Aura versus the merchant, and what was settled.
 
 ---
 
@@ -3543,9 +3670,9 @@ JOIN → BUILD → ACTIVATE → DISCOVER → CONVERT → FULFILL → RETAIN → 
 
 ### #168 — Delivery as a Commerce Extension
 
-**Decision:** Where delivery is enabled, the business experience must distinguish the order value, delivery fee, and rider tip.
+**Decision:** Where delivery is enabled, the business experience must distinguish the order value, delivery fee, and rider tip, and show the 11% Aura / 89% rider delivery split with tips passed 100% to the rider. Delivery fees and tips are excluded from MNS and POF.
 
-**Reason:** Delivery is a separate economic component and must not be mixed into the merchant's product/service revenue.
+**Reason:** Delivery is a separate economic component and must not be mixed into the merchant's product/service revenue or cashback base.
 
 ---
 
@@ -3559,25 +3686,25 @@ JOIN → BUILD → ACTIVATE → DISCOVER → CONVERT → FULFILL → RETAIN → 
 
 ### #170 — Delivery Revenue Separation
 
-**Decision:** Aura's delivery revenue share applies to the delivery charge, while the rider tip remains outside Aura's delivery revenue share.
+**Decision:** Aura's delivery revenue is 11% of the delivery fee; the rider receives 89% of the delivery fee plus 100% of tips. Tips are never Aura revenue and are never reduced by Aura's share. Delivery economics are outside MNS, POF, and cashback.
 
-**Reason:** Delivery service revenue and rider gratuity represent different economic flows.
+**Reason:** Delivery service revenue and rider gratuity represent different economic flows, and the split must remain explicitly disclosed.
 
 ---
 
 ### #171 — Subscription Revenue Separate From Transaction Revenue
 
-**Decision:** Business subscriptions are presented and billed separately from transaction-level platform economics.
+**Decision:** Business subscriptions are presented and billed separately from transaction-level platform economics and never change POF, cashback, MUCM, PP class, or Promo Window terms.
 
-**Reason:** Merchants must understand recurring software costs independently from per-transaction costs.
+**Reason:** Merchants must understand recurring software costs independently from per-transaction costs, and plans must not misrepresent transaction-rate discounts.
 
 ---
 
 ### #172 — Subscription Benefits Must Be Visible
 
-**Decision:** Every paid business plan clearly shows its entitlements and commercial effect before upgrade.
+**Decision:** Every paid business plan clearly shows its entitlements and operational/commercial capabilities before upgrade — never a transaction-rate discount or cashback advantage.
 
-**Reason:** Businesses should understand what they are purchasing rather than buying an unexplained tier.
+**Reason:** Businesses should understand what they are purchasing rather than buying an unexplained tier; subscriptions are neutral on transaction economics.
 
 ---
 
@@ -3639,9 +3766,9 @@ JOIN → BUILD → ACTIVATE → DISCOVER → CONVERT → FULFILL → RETAIN → 
 
 ### #180 — Refund Consequences Must Be Visible
 
-**Decision:** Refund workflows explicitly explain associated reward, referral, and settlement adjustments where applicable.
+**Decision:** Refund workflows explicitly explain associated cashback/PP reversal, the Payout Balance cascade status where points were converted via gift/donation, and settlement adjustments where applicable. The merchant sees only its own settlement impact and never recipient identity or Payout Balance details.
 
-**Reason:** Businesses need to understand why a refund may change multiple financial values.
+**Reason:** Businesses need to understand why a refund may change multiple financial values, while customer conversion/Payout data remains private and outside the merchant relationship.
 
 ---
 
@@ -3679,9 +3806,9 @@ JOIN → BUILD → ACTIVATE → DISCOVER → CONVERT → FULFILL → RETAIN → 
 
 ### #185 — Business UX Mirrors Consumer Reality
 
-**Decision:** Merchant-facing Activity, Product, Order, Reward, and Transaction data must remain consistent with the consumer-facing experience.
+**Decision:** Merchant-facing Activity, Product, Order, Platform Points tender split, cashback status, and Transaction data must remain consistent with the consumer-facing experience, without exposing customer PP classes, Payout Balance, or conversion details.
 
-**Reason:** A marketplace cannot maintain separate commercial realities for businesses and customers.
+**Reason:** A marketplace cannot maintain separate commercial realities for businesses and customers, while consumer virtual-item and payout privacy remains compartmentalized.
 
 ---
 
@@ -3731,3 +3858,51 @@ Exposure
 **Decision:** This document becomes the locked Business Experience UX baseline for Phase 7 Technology Stack and subsequent technical architecture work.
 
 **Reason:** Technical decisions should implement an agreed product experience rather than determine the product experience accidentally.
+
+---
+
+### #191 — Promo Window & Cashback Configuration Visibility
+
+**Decision:** The merchant dashboard shows aggregate customers currently in Promo Windows, roll-offs in the next 30 days, Aura monthly promotional budget used/remaining against the EGP 50,000 per-merchant cap, current cashback-enabled flag, MUCM (0% default / 50% / 75% / 100%), effective timestamps, optional merchant monthly cashback cap, cover mode, a pre-enable prompt at least 30 days before the earliest window end, and a server cost simulator. Customer identities and customer PP classes/Payout Balance are never shown.
+
+**Reason:** Merchants must understand cashback funding and make a prospective, informed choice about post-window enablement; the Promo Window is calendar-time and cannot be extended.
+
+---
+
+### #192 — Monetary Referral Surfaces Retired
+
+**Decision:** There is no business referral program, tier, referral link reward, merchant referral match, platform referral subsidy, referral cost, or referral financial reporting. Any invite/share attribution is non-financial analytics only.
+
+**Reason:** The monetary referral architecture is permanently retired; retaining or implying referral earnings would create misleading commercial expectations and hidden liabilities.
+
+---
+
+### #193 — Merchant-Funded Cashback and PP Reserve Deposit Transparency
+
+**Decision:** Transaction detail, statements, and dashboards separately itemize POF, VAT on POF, gateway pass-through, merchant-funded cashback (post-window base, cover base, MUCM), and the PP Reserve Deposit backing allocation. Aura-funded Promo base appears only as an Aura-funded memorandum item, never a merchant deduction. The PP Reserve Deposit is labeled as the backing allocation of merchant-funded cashback, not a second charge.
+
+**Reason:** Merchants must reconcile what was sold, what Aura funded, what the merchant funded, and what was settled; this matches the Phase 3 settlement flow and six-ledger architecture.
+
+---
+
+### #194 — Stage-Gated Business Views
+
+**Decision:** Payout Balance withdrawal, Purchased PP, virtual card POS acceptance, and deferred iOS social monetization are never shown as active business features, never carry launch-date promises, and where referenced in help/support appear as "Not available yet". Businesses never see or handle customer Payout Balance.
+
+**Reason:** Stage-gated capabilities must fail closed and remain honest in UX; customer virtual-item and payout data are outside the merchant relationship.
+
+---
+
+### #195 — Subscription Neutrality on Transaction Economics
+
+**Decision:** Subscription plans sell operational entitlements only and never change POF, VAT, cashback eligibility/formula, MUCM, PP class, or Promo Window. No business plan screen may show a transaction-rate discount or "effective rate" reduction.
+
+**Reason:** Commercial rules make subscriptions neutral on transaction economics; showing a percentage-point discount would be false and could mislead merchants about savings.
+
+---
+
+### #196 — PP Tender Visibility Without Customer Class Exposure
+
+**Decision:** Order records show the customer's PP-vs.-card tender split for reconciliation, but never internal PP classes (`PROMO_PP`, `FUNDED_PP`, `PURCHASED_PP`), customer funding sources, conversion details, or Payout Balance.
+
+**Reason:** Merchants need to reconcile settlement and cashback-eligible card share, while the single-balance consumer model and virtual-item privacy must be preserved.

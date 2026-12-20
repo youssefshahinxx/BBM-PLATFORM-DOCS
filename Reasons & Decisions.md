@@ -4,6 +4,27 @@
 
 ---
 
+## Supersession & Update Notice — Unified v2 (PP-Integrated, Virtual Items Policy Edition, December 19, 2026)
+
+The authoritative economics are in **Phase 3 — Business Model, Economics & Monetization (Unified Final, Virtual Items Policy Edition)**. Downstream v2 documents (Phase 3.3, Phase 4, Phase 4.1, Phase 5, Phase 5.1, Phase 5.2, Phase 6, Phase 6.1) implement that edition. Earlier decisions below are preserved as history; where they conflict with Phase 3 v2 they are **superseded, updated, or retired** as noted inline and in the table below. New alignment decisions are logged as **#197–#212** at the end of this file. (Phase 6.1 carries companion UX decisions #191–#196; legacy duplicate numbering #071–#087 across the Phase 3 and Phase 3.1 sections and non-sequential #089/#092–#099 in the Phase 3.1 section are retained for traceability.)
+
+| Legacy decision | Disposition | Current rule (see §v2 decisions) |
+|---|---|---|
+| #010, #048, #058 merchant referral match default | **Updated** | Renamed MUCM; default 0%, options 0/50/75/100% (#201) |
+| #011, #047, #059 referrer tier architecture | **Retired** | No monetary referral program or referrer tiers (#208) |
+| #014 cashback withdrawal | **Updated** | No direct PP withdrawal; Payout Balance Stage 2 only (#203) |
+| #020 referral architecture | **Retired** | Non-financial attribution only (#208) |
+| #012, #049, #060 inactivity expiry | **Updated** | 24-month inactivity expiry applies to Promo PP only (#199) |
+| #066 volume tiers / 9.5% welcome rate | **Superseded** | Category POF ladder; no welcome rate (#086/#087, #207) |
+| #071 EGP 20,000 monthly cap | **Superseded** | No user-facing cap; risk ceiling EGP 250K/month, EGP 1M/year (#200) |
+| #072 cashback withdrawal prohibited | **Updated** | Payout Balance separate; Stage 2 licensed withdrawal; MVP accrual conditional (#203) |
+| #074 referrer subscriptions | **Retired** | Removed (#208) |
+| #080 referral/crew bonus safety | **Retired** | No referral/RC/PMS/bonus architecture (#208) |
+| #098, #099 5% social fee / chat gift money flow | **Superseded / Updated** | 50% all-in conversion commission; recipient Payout Balance (EGP), not PP (#202/#203) |
+| #096 chat gift & donation surfaces | **Updated** | Gifts/donations conditional at MVP on legal accrual; withdrawal Stage 2 (#202/#203) |
+
+---
+
 ## Phase 1 — Product Strategy & Technical Definition
 
 ### Decision #001 — Product Positioning
@@ -86,6 +107,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 ### Decision #010 — Merchant Referral Match Default
 
+**Status (v2):** **Updated — renamed Merchant User-Cashback Match (MUCM).** Default 0%; options 0/50/75/100% of base UCB; merchant-funded Funded PP. See Decision #201.
+
 **Decision:** MVP default merchant referral match is **0%**. Merchants may optionally enable 50%, 75%, or 100% match.
 
 **Rationale:** The raw default of 100% merchant match created unexpected merchant liability and could discourage merchant onboarding. Optional matching keeps MVP merchant-friendly and commercially safer.
@@ -94,6 +117,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 ### Decision #011 — Referral Tier Complexity
 
+**Status (v2):** **Retired.** No referrer tier architecture exists. See Decision #208.
+
 **Decision:** MVP uses a **single global referrer tier**. Merchant-specific tiering is deferred to Phase 5.1.
 
 **Rationale:** Per-merchant tier calculation added unnecessary complexity for MVP users and engineering. A single global tier is sufficient for MVP validation.
@@ -101,6 +126,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 ---
 
 ### Decision #012 — Cashback Expiry
+
+**Status (v2):** **Updated.** The 24-consecutive-month inactivity expiry applies to **Promo PP only**; Funded PP and Purchased PP have no time-based expiry while the account is open and in good standing. Deletion/ban/termination forfeits remaining PP without refund except where mandatory law requires otherwise. See Decision #199.
 
 **Decision:** Cashback does not expire during active use. If an account is inactive for **24 consecutive months**, credits may expire with prior notice, subject to legal requirements.
 
@@ -117,6 +144,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 ---
 
 ### Decision #014 — Cashback Withdrawal
+
+**Status (v2):** **Updated.** PP is never directly withdrawable. A finalized gift/donation may convert PP to a separate recipient Payout Balance (EGP), withdrawable only at Stage 2 through a licensed partner; MVP accrual is conditional on legal confirmation. See Decision #203.
 
 **Decision:** MVP reward balances are **in-app credits only**. No cash withdrawal in MVP.
 
@@ -165,6 +194,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 ---
 
 ### Decision #020 — Referral Architecture
+
+**Status (v2):** **Retired.** Monetary referral architecture removed permanently; optional non-financial attribution only. See Decision #208.
 
 **Decision:** Referral rewards use a platform-defined commission base with a first-N-purchases / time-limited reward window. Exact percentages and thresholds are defined in Phase 3.
 
@@ -260,6 +291,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 ### Decision #031 — Removal of Financial Values from Phase 2
 
+**Status (v2):** **Historical; current rule expanded.** Financial rates and rules are defined in Phase 3 v2. The monetary referral architecture is retired; merchant-funded cashback/MUCM and per-pair Promo Windows are the current commercial hypotheses. See Decision #208.
+
 **Decision:** All specific financial percentages, thresholds, and monetary caps (cashback rate, referral commission rate, business contribution rate, cashback cap) are removed from Phase 2. They are defined exclusively in Phase 3 and Phase 3.1.
 
 **Rationale:** The raw Phase 2 cited "3.25% business contribution," "1.5% referral commission," "6.5% cashback," and "EGP 100 cap." These values were never locked in revised Phase 1 and belong to the financial specification. Keeping them in Phase 2 reintroduced the phase-separation error corrected in Phase 1.
@@ -283,6 +316,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 ---
 
 ### Decision #034 — Hypothesis Expansion to H1–H10
+
+**Status (v2):** **Updated / replaced.** Legacy H8 (optional business-funded referral) and H10 (single global referrer tier) are retired in Phase 2 v2 and replaced with merchant cashback/MUCM, PP spend, and gift-conversion hypotheses; H11 (Payout Balance) is added. The authoritative validation register is **Phase 4 v2 H1–H11** with no referral hypothesis. See Decision #210.
 
 **Decision:** Expand from 6 hypotheses to **10 (H1–H10)**, covering both behavioral assumptions (H1–H6) and commercial model assumptions (H7–H10). H10 is new and tests merchant preference for a single global referrer tier.
 
@@ -378,6 +413,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 ### Decision #045 — Financial Values Removed from Phase 2.1
 
+**Status (v2):** **Historical; current rule expanded.** Rates, MUCM, conversion commission, and Payout Balance rules are defined in Phase 3 v2; the monetary referral architecture and referrer tiers are retired. See Decision #208.
+
 **Decision:** All specific financial percentages, thresholds, caps, and default values are removed from Phase 2.1. Cashback rates, referral commission rates, merchant match defaults, and platform subsidy formulas are defined exclusively in Phase 3 and Phase 3.1.
 
 **Rationale:** The raw Phase 2.1 stated the 45% of POF cashback, 5% / 10% / 15% referral tiers, 100% merchant match default, EGP 500 subsidy cap, and multiple thresholds. These were already deferred to Phase 3 during the Phase 1 revision. Reintroducing them in Phase 2.1 repeated the phase-separation error corrected in Phase 1.
@@ -385,6 +422,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 ---
 
 ### Decision #046 — UCB Removed (Re-Confirmed)
+
+**Status (v2):** **Updated.** UCB is now explicitly defined in Phase 3 v2 as the User Cash-Back base; the old referral commission base is retired and Phase 2.1 no longer references it.
 
 **Decision:** All references to "UCB" are removed from Phase 2.1. Phase 2.1 refers only to a "platform-defined referral commission base."
 
@@ -394,6 +433,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 ### Decision #047 — Single Global Referrer Tier Locked for MVP
 
+**Status (v2):** **Retired.** No referrer tiers exist; see Decision #208.
+
 **Decision:** MVP uses a single global referrer tier. All qualifying referrers receive the same platform-defined referral commission rate. Merchant-specific tiering and multi-tier progression are deferred.
 
 **Rationale:** The raw Phase 2.1 described merchant-specific referral tiers with three progression levels. Revised Phase 1 locked a single global tier for MVP to reduce complexity for users and engineering. Phase 2.1 now reflects this lock.
@@ -402,6 +443,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 ### Decision #048 — Merchant Match Default Locked to 0%
 
+**Status (v2):** **Updated.** Renamed MUCM; default 0%, options 0/50/75/100% of base UCB. See Decision #201.
+
 **Decision:** MVP default merchant referral match is 0%. Merchants may opt into higher matching values within platform-approved options defined in Phase 3.
 
 **Rationale:** The raw Phase 2.1 set the default merchant match at 100%, contradicting Phase 1's lock. A 0% default reduces merchant liability, is simpler to explain, and keeps MVP merchant-friendly.
@@ -409,6 +452,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 ---
 
 ### Decision #049 — Cashback Inactivity Expiry Rule Added
+
+**Status (v2):** **Updated.** 24-consecutive-month inactivity expiry now applies to Promo PP only; Funded PP and Purchased PP have no time-based expiry while the account is open and in good standing. See Decision #199.
 
 **Decision:** Cashback does not expire during active use. If an account is inactive for 24 consecutive months, cashback credits may expire with prior notice, subject to applicable legal requirements.
 
@@ -450,6 +495,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 ### Decision #054 — MVP Priority Tiers Reconciled
 
+**Status (v2):** **Updated.** The monetary referral architecture is retired; Phase 2.1 P0 now includes PP cashback/spend, PP ledger, non-financial attribution analytics (no financial entry), and merchant financial view; P1 adds merchant cashback configuration and Promo Window dashboard. Gifts/donations, Payout Balance withdrawal, Purchased PP, and virtual card POS are conditional/Stage 2 (see Phase 2.1 §34 and Decisions #202/#203/#205).
+
 **Decision:** P0 / P1 / P2 tiers are reconciled with the Phase 1 MVP boundary (Entertainment-first loop):
 
 - **P0** corresponds to Phase 1's MVP-in list (must block launch): account creation, authentication, location, map with people circles, Stories-style post entry, 24h-active rule, basic circle UI.
@@ -480,7 +527,7 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 ---
 
-## Phase 3 — Business Model & Economics
+## Phase 3 — Business Model, Economics & Monetization (Unified Final)
 
 ### Decision #057 — Chronology Correction
 
@@ -492,6 +539,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 ### Decision #058 — Merchant Match Default Realigned to 0%
 
+**Status (v2):** **Updated.** Renamed MUCM; default 0%; no platform subsidy/match applies. See Decisions #201 and #208.
+
 **Decision:** The MVP default merchant referral match is **0%**. Merchants explicitly opt into 50%, 75%, or 100% match. The platform onboarding subsidy applies only when the merchant has opted into a match greater than 0%.
 
 **Rationale:** The raw Phase 3 set the default merchant match at 100%, contradicting Phase 1 and Phase 2.1. Aligning to 0% simplifies MVP merchant onboarding, avoids unexpected merchant cost, and remains consistent with the locked Phase 1 decision.
@@ -500,6 +549,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 ### Decision #059 — MVP Single Global Referrer Tier Confirmed
 
+**Status (v2):** **Retired.** No monetary referral or referrer tiers exist; see Decision #208.
+
 **Decision:** MVP uses a single global referrer tier at the Starter rate (5% of UCB). Active (10%) and Champion (15%) tiers are marked Stage 2 (Post-MVP).
 
 **Rationale:** The raw Phase 3 used merchant-specific tiers with Starter / Active / Champion progression. Phase 1 and Phase 2.1 locked a single global tier for MVP. The Stage 2 model is retained in the document for architectural completeness, clearly marked as Post-MVP.
@@ -507,6 +558,8 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 ---
 
 ### Decision #060 — Cashback Inactivity Expiry Rule Added
+
+**Status (v2):** **Updated.** 24-consecutive-month inactivity expiry applies to Promo PP only; Funded/Purchased PP do not expire on time while the account is open and in good standing. See Decision #199.
 
 **Decision:** Cashback does not expire during active use. If an account is inactive for 24 consecutive months, cashback credits may expire with prior notice, subject to applicable legal requirements.
 
@@ -576,6 +629,8 @@ Plus the full renumbering to reflect the extended set.
 
 ### Decision #068 — Subscription and Advertising Sections Marked as Summaries
 
+**Status (v2):** **Updated.** Referrer subscription plans are retired; subscriptions sell merchant/AI software entitlements only and never change POF, cashback, MUCM, PP class, or Promo Window. See Decision #207.
+
 **Decision:** Section 4 (Merchant Subscription Plans), Section 8 (Referrer Subscription Plans), Section 23 (Paid Feature Pricing), and Section 26 (Enterprise) are marked as summaries. Full architecture, entitlements, enforcement, and billing belong to Phase 3.1 — Monetization Architecture & Revenue Sources.
 
 **Rationale:** The raw Phase 3 included detailed subscription and advertising content without a clean handoff to Phase 3.1. Marking them as summaries with explicit cross-references clarifies that Phase 3 defines transaction economics only, while Phase 3.1 owns the revenue-layer architecture.
@@ -583,6 +638,8 @@ Plus the full renumbering to reflect the extended set.
 ---
 
 ### Decision #069 — Deferred Items List Extended with Handoff References
+
+**Status (v2):** **Updated.** Referrer/Active/Champion referral tiers are retired; deferred items now include Stage-2-only Purchased PP, virtual card POS, Payout Balance withdrawal, and licensed-partner gates. See Decisions #203/#205/#209.
 
 **Decision:** Section 30 (Deferred Items) now includes explicit handoff references: subscription architecture → Phase 3.1, advertising architecture → Phase 3.1, enterprise contracts → Phase 3.1, crew system → Stage 2, Active/Champion tiers → Stage 2.
 
@@ -608,7 +665,9 @@ The unlock is **step-based, not linear**. A transaction at EGP 999,999 uses the 
 
 ### Decision #071 — Monthly Cashback Credit Limit Retained at EGP 20,000
 
-**Decision:** The EGP 20,000 monthly cashback credit limit per user is retained. It is not removed in the current model.
+**Status (v2):** **SUPERSEDED by Decision #200.** The EGP 20,000 monthly cap is retired. There is no user-facing monthly cashback cap; a per-user risk ceiling of EGP 250,000/month and EGP 1,000,000/year applies as an anti-fraud control, and no cap or program-limit forfeits already-credited PP.
+
+**Decision (historical):** The EGP 20,000 monthly cashback credit limit per user is retained. It is not removed in the current model.
 
 **Rationale:** The monthly cap is a **portfolio-level safety constraint**, not a per-transaction guardrail. Without it, a single user executing many high-value transactions in one month could consume a disproportionate share of the platform's reward budget and generate negative platform contribution in aggregate. The per-transaction tiered CEM cap limits single-transaction exposure; the monthly cap limits total monthly exposure regardless of transaction count. Removing it would require a dynamic monthly cap tied to user lifetime value and referral activity — a Stage 2 enhancement, not an MVP change. The EGP 20,000 cap remains the correct MVP posture.
 
@@ -616,7 +675,9 @@ The unlock is **step-based, not linear**. A transaction at EGP 999,999 uses the 
 
 ### Decision #072 — Cashback Withdrawal Prohibited in MVP
 
-**Decision:** Cashback remains **in-app promotional credit only**. No cash withdrawal, no transfer between users, no cash-out in MVP.
+**Status (v2):** **UPDATED by Decision #203.** No direct PP withdrawal exists in any class at any stage. A finalized gift/donation may credit a separate recipient Payout Balance (EGP); withdrawal of Payout Balance is **OFF at MVP**, Stage 2 only via a licensed remittance/payout partner after KYC/AML, minimum EGP 100, own verified PayPal/bank account, and origin holds. At MVP, a non-withdrawable Payout Balance may accrue only if legal confirms it is permissible; otherwise gifting/conversion defers to Stage 2.
+
+**Decision (historical):** Cashback remains **in-app promotional credit only**. No cash withdrawal, no transfer between users, no cash-out in MVP.
 
 **Rationale:** Under CBE regulations, the moment cashback becomes withdrawable, it **converts from promotional credit into e-money**, which triggers:
 - E-money Issuer License requirement under CBE regulations
@@ -629,6 +690,8 @@ Aura does not hold an e-money license and does not intend to obtain one for MVP.
 ---
 
 ### Decision #073 — Virtual Card POS Payments Added to Phase 3
+
+**Status (v2):** **Updated.** The referral component is retired. Virtual card POS is **Stage 2 and licensing-gated** (semi-open prepaid, no cash withdrawal, CBE-licensed issuer, signed verified business merchants/eligible items only; POF/cashback only at active Aura-signed verified businesses). See Decision #205.
 
 **Decision:** Aura adds **Virtual Card POS Payments** as a Phase 3 capability, enabling users to make in-store payments using a virtual card issued through a **CBE-licensed card issuer partner**. When the merchant is an active Aura-signed merchant, the full Aura economic engine fires (POF, cashback, referral, guardrails). When the merchant is not Aura-signed, the payment completes at normal card processing rates with **no POF, no cashback, and no platform transaction contribution**.
 
@@ -686,7 +749,9 @@ Aura does not hold an e-money license and does not intend to obtain one for MVP.
 
 ### Decision #080 — Bonus Safety Verified and Guardrails Enforced Automatically
 
-**Decision:** Performance bonuses, crew bonuses, and crew leader bonuses are platform-funded and capped at **9% of RC combined**. If any calculated bonus would cause `PTC_Final < 4.25% of MNS` or `Platform-funded incentives > 50% of POF`, the bonus is **automatically reduced** to the maximum amount permitted. The guardrails always take priority over the promotional reward.
+**Status (v2):** **Retired.** Performance bonuses, crew bonuses, crew-leader bonuses, referral commission, and RC/PMS calculations are removed with the monetary referral architecture. See Decision #208.
+
+**Decision (historical):** Performance bonuses, crew bonuses, and crew leader bonuses are platform-funded and capped at **9% of RC combined**. If any calculated bonus would cause `PTC_Final < 4.25% of MNS` or `Platform-funded incentives > 50% of POF`, the bonus is **automatically reduced** to the maximum amount permitted. The guardrails always take priority over the promotional reward.
 
 **Rationale:** At Champion tier (15% of UCB) and 11% POF, the maximum combined bonus is 0.6075% of POF (9% of RC, where RC = 0.7425% of MNS). This is well within the 50% cap. The bonus safety rule ensures that even in edge cases, the guardrails are never violated. Bonuses are paid after month-end reconciliation, calculated only on net eligible RC, and fully clawback-able on refunds, reversals, chargebacks, or fraud.
 
@@ -728,6 +793,8 @@ Aura does not hold an e-money license and does not intend to obtain one for MVP.
 
 ### Decision #085 — Phase 1 Principles → Phase 3 Resolutions Table Extended
 
+**Status (v2):** **Updated.** The associated referral example row is retired; virtual card POS is Stage 2 and licensing-gated, with no cash withdrawal. See Decision #205.
+
 **Decision:** Section 29 now includes a row for "In-store payment capability" resolved as "Virtual card POS via CBE-licensed issuer; conditional on merchant signing status."
 
 **Rationale:** Provides traceability from the Phase 1 principle (physical-world commerce is part of the local commerce layer) to its Phase 3 resolution (virtual card POS with conditional POF/cashback).
@@ -735,6 +802,8 @@ Aura does not hold an e-money license and does not intend to obtain one for MVP.
 ---
 
 ### Decision #086 — Worked Examples Extended for Virtual Card POS
+
+**Status (v2):** **Updated.** The "Champion Referral" example label and referral-match scenario are retired with the monetary referral architecture. Current Phase 3 v2 examples use the category POF ladder, PP classes, pair Promo Window, and Stage-2 virtual card POS economics.
 
 **Decision:** Appendix E now includes:
 - Example 2: Virtual Card POS at Aura-Signed Merchant, No Referral
@@ -746,6 +815,8 @@ Aura does not hold an e-money license and does not intend to obtain one for MVP.
 ---
 
 ### Decision #087 — Deferred Items List Extended with Virtual Card Handoff
+
+**Status (v2):** **Updated.** Virtual card POS remains Stage 2 and licensing-gated; the card is a semi-open prepaid instrument with **no cash withdrawal**. Direct PP withdrawal never exists; Payout Balance withdrawal is Stage 2 only via a licensed remittance/payout partner. See Decisions #203/#205.
 
 **Decision:** Section 30 (Deferred Items) now includes "Virtual card cash withdrawal" deferred to "Future phase + regulatory review (requires E-money license)." Virtual card POS itself is marked as Stage 2 (Post-MVP).
 
@@ -778,6 +849,8 @@ Merchant subscriptions monetize software value without depending entirely on GMV
 ---
 
 ## Decision #074 — Referrer Subscriptions Monetize Professional Referral Tooling
+
+**Status (v2):** **Retired.** Referrer subscriptions and referral tooling are permanently removed; see Decision #208.
 
 Referrer plans do not buy higher RC percentages.
 
@@ -915,6 +988,8 @@ Every revenue event must map to an auditable ledger entry and source reference.
 
 ### Decision #096 — Chat Gift & Streaming Donation Money Surfaces
 
+**Status (v2):** **Updated.** Gifts/donations are funded in PP, convert to the recipient's Payout Balance (EGP) at the default 50% all-in commission, and never credit PP to the recipient. At MVP, social conversion accrues a non-withdrawable Payout Balance only if legal confirms accrual is permissible; otherwise it defers to Stage 2. Withdrawal is Stage 2 only. See Decisions #202 and #203.
+
 **Decision:** Phase 8 §8.9 — chat-gift model and streaming + donations modeled as money surfaces; implemented in Phase 3.1 / Phase 3.3.
 
 **Rationale:** User-confirmed: "Money surfaces: yes, they belong to Phase 3.1/3.3".
@@ -947,7 +1022,9 @@ Every revenue event must map to an auditable ledger entry and source reference.
 
 ### Decision #098 — Chat Gift & Stream Donation Money Surfaces (Phase 3.1 #37–#39)
 
-**Decision:** Chat-as-payment: price per chat start by verified followers tier (0–999 free; 1k–1,999 → 5 EGP; 2k–3,999 → 10 EGP; 4k–7,999 → 15 EGP; ≥8k → 20 EGP). Donations are user-chosen amounts; platform takes a percentage of chat gift revenue and donation revenue (Phase 3.1 §37–§39, §31.1). Platform fee constants proposed at 5%, flagged for user decision.
+**Status (v2):** **Superseded as to fees by Decision #202.** The proposed 5% social platform fee is retired. Gift/donation conversion carries a single default **50% all-in conversion commission** (typically around 50%), disclosed before send and prospective on change; no separate Aura withdrawal fee. Chat minimum gift tiers by verified followers remain as specified, subject to sender age 18+ (19+ South Korea). Donations carry a 7-day decline window.
+
+**Decision (historical):** Chat-as-payment: price per chat start by verified followers tier (0–999 free; 1k–1,999 → 5 EGP; 2k–3,999 → 10 EGP; 4k–7,999 → 15 EGP; ≥8k → 20 EGP). Donations are user-chosen amounts; platform takes a percentage of chat gift revenue and donation revenue (Phase 3.1 §37–§39, §31.1). Platform fee constants proposed at 5%, flagged for user decision.
 
 **Rationale:** User's specs in Phase 8.9: chat price starts at 1k followers (5 EGP); stream donations are user-chosen; revenue = platform % of the transactions (chat gift, donations).
 
@@ -955,8 +1032,148 @@ Every revenue event must map to an auditable ledger entry and source reference.
 
 ### Decision #099 — Chat Gift & Donation Attribution & Money Flow
 
-**Decision:** Attribution: `Chat Gift → Chat Gift Revenue`, `Donation → Stream Donations Revenue` (Phase 3.1 §39.1); money flows viewer → chat fee → recipient (chat), viewer → donation → streamer (donations); Aura Platform % stays with Aura (Prepaid instrument, Phase 3 §27.4).
+**Status (v2):** **Updated by Decisions #202 and #203.** Finalized gift/donation extinguishes the sender's PP and credits the recipient's separate Payout Balance (EGP) after the default 50% all-in conversion commission. No PP is credited to the recipient; Payout Balance is not spendable, transferable, giftable, or convertible back to PP. Withdrawal is Stage 2 only. The old 5% platform fee and 2% Aura withdrawal fee are retired.
+
+**Decision (historical):** Attribution: `Chat Gift → Chat Gift Revenue`, `Donation → Stream Donations Revenue` (Phase 3.1 §39.1); money flows viewer → chat fee → recipient (chat), viewer → donation → streamer (donations); Aura Platform % stays with Aura (Prepaid instrument, Phase 3 §27.4).
 
 ---
 
-**End of Reasons & Decisions — Phase 3.1**
+**End of Reasons & Decisions — Phase 3.1 (historical section)**
+
+---
+
+# Unified v2 Alignment Decisions — December 19, 2026 (PP-Integrated, Virtual Items Policy Edition)
+
+These decisions record and align the authoritative Phase 3 v2 model and its propagation through Phase 3.3, Phase 4, Phase 4.1, Phase 5, Phase 5.1, Phase 5.2, Phase 6, and Phase 6.1. They supersede or update earlier decisions as noted above.
+
+### Decision #197 — Virtual Items Policy Adopted for Platform Points
+
+**Decision:** Platform Points (PP) are a **virtual item** — a limited, revocable license to use a digital item inside Aura — with **no monetary value outside the app**. PP is not currency, e-money, a security, property, or a claim on any external cash balance. `1 PP = EGP 1` only for internal pricing, display, and accounting. PP cannot be withdrawn directly, transferred outside the designated gifting/donation flow, or bought from third parties; third-party resale/trading is prohibited and may result in revocation, freeze, or ban. PP is stored in internal classes (`PROMO_PP`, `FUNDED_PP`, `PURCHASED_PP`) while users see one spendable PP balance; spend order is Promo → Funded → Purchased; class is immutable inside the PP balance. No cashback is earned on any PP-funded purchase share.
+
+**Rationale:** The Virtual Items Policy (TikTok-style) keeps PP clearly non-cash and non-withdrawable, closes the PP recycling loop, and provides a consistent consumer policy across cashback, gifts, donations, refunds, expiry, and closure. Internal class separation preserves correct expiry, reversal, and funding-source accounting without exposing classes to users or merchants.
+
+---
+
+### Decision #198 — Per-User, Per-Merchant Three-Calendar-Month Promo Window
+
+**Decision:** The merchant-wide Active Merchant Month / "launch period" funding clock is **retired**. Every verified `(user_id, merchant_id)` pair has its own **three-calendar-month Promo Window**. The window starts at the pair's first qualifying completed transaction: **MNS ≥ EGP 150, transaction COMPLETED, merchant an active verified business at transaction time, and not fraud-flagged**. `promo_end_at = promo_start_at + 3 calendar months` (end-of-month clamp where applicable). The window is calendar-time and immutable: it does not pause, stretch, reset, or restart on inactivity, refund, chargeback (of the first transaction), re-registration, device change, merchant configuration/subscription change, or non-fraud suspension/reactivation. Fraud can void the window and claw back affected benefits. Inside the window with Aura funding available, Aura funds base cashback as Promo PP; after the window, Aura funds EGP 0 and cashback depends on explicit merchant enablement. Per-merchant Aura budget is **EGP 50,000 per calendar month** across all that merchant's customer Promo Windows; aggregate Guardrail D uses `Launch_Subsidy_Budget` with a hard ceiling of EGP 3,000,000/month unless amended by Phase 3. During an Aura budget pause, pair windows do not extend; merchant cover mode is optional; previously opted-in MUCM continues. The merchant dashboard must show in-window customer counts, pairs rolling off in the next 30 days, Aura budget used/remaining, and prompt pre-enablement ≥30 days before the earliest pair window ends.
+
+**Rationale:** Per-pair windows replace a confusing merchant-wide clock with a fair, auditable, fraud-resistant customer–merchant lifecycle. Calendar-time lock prevents gaming and keeps budget controls bounded while preserving a full three months at each business for each customer.
+
+---
+
+### Decision #199 — Promo PP 24-Month Inactivity Expiry; Closure and Forfeiture Rules
+
+**Decision:** **Promo PP** expires after **24 consecutive months of account inactivity**, with at least **30 days' prior notice** (in-app and email/SMS where available), stating amount and expiry date. Eligible account activity or sign-in resets the inactivity clock before expiry. **Funded PP** and **Purchased PP** have **no time-based expiry** while the account remains open and in good standing. Voluntary deletion has a **30-day grace period**; at effective deletion, all remaining PP (all classes) is **forfeited without refund** except where mandatory law requires otherwise. Ban or termination for violation forfeits remaining PP without refund, subject to mandatory law. Payout Balance is separate: on closure/ban it is frozen and handled under licensed partner rules and applicable law; forfeiture only to the extent legally permitted. **No other forfeiture exists** — no cap, program limit, budget pause, or risk-ceiling truncation voids already-credited PP. Expiry/forfeiture is a liability reduction, never planned revenue or a forecast.
+
+**Rationale:** Time-based expiry is limited to Aura-funded Promo PP that is already an expiring promotional instrument; merchant- and user-funded classes are protected while the account is in good standing. Closure forfeiture closes abuse paths without touching legally protected balances. Reserving breakage out of forecasts keeps the model honest.
+
+---
+
+### Decision #200 — No User-Facing Monthly Cap; Per-User Anti-Fraud Risk Ceiling
+
+**Decision:** The EGP 20,000 monthly cashback cap is **retired**. There is **no user-facing monthly cashback cap**. A per-user **risk ceiling** of **EGP 250,000/month and EGP 1,000,000/year** of total cashback accrual applies as an anti-fraud control (not a cashback mechanic). When the risk ceiling binds, the excess cashback is **not generated**; it is not owed, not carried forward, and does not reduce or forfeit already-credited PP. Tiered per-transaction CEM caps (EGP 100,000 / 1,000,000 / 10,000,000 by MNS milestone) remain permanent. Full reversal within the same calendar month restores that month's headroom; later-month reversal does not reopen a closed month.
+
+**Rationale:** The old 20K cap conflicted with the "no cap or program-limit forfeiture" promise and caused user confusion. The risk ceiling bounds attack exposure at very high volume while leaving ordinary users unaffected and preserving already-credited PP.
+
+---
+
+### Decision #201 — Cashback Funding Defaults, MUCM, and Cover Mode
+
+**Decision:** Post-window merchant cashback is **disabled by default**. MUCM default is **0%**; options are **0% / 50% / 75% / 100%** of base UCB, always `FUNDED_PP`, business merchants only (EGP 0 for individually listed items and PP-funded portions). Inside a normal Promo Window with Aura funding available, Aura funds the base as `PROMO_PP` and a merchant opting into MUCM funds only MUCM as `FUNDED_PP`. After the window, if the merchant explicitly enables cashback, the merchant funds **base + MUCM** as `FUNDED_PP`. During an Aura budget pause inside a window, the merchant's **cover mode** setting may fund base + MUCM; if cover mode/off, Aura base is not generated and already opted-in MUCM continues. Cashback enablement and match rates are versioned with effective timestamps and apply prospectively to future transactions only; completed transactions are never repriced. A merchant may set an optional monthly cashback budget cap. Merchant-funded cashback is deducted into the PP Redemption Reserve at settlement; the **PP Reserve Deposit** is its backing allocation, not a second charge. Merchant-facing surfaces must present total customer cashback as a % of MNS and a worked EGP example, and show the full cost breakdown (POF, VAT, gateway, merchant-funded cashback lines). Subscriptions never change POF, cashback, MUCM, PP class, or Promo Window.
+
+**Rationale:** Explicit default-off post-window funding protects merchants from surprise costs while preserving optional advertising value. Versioned governance and statements make every merchant charge auditable and prevent mis-selling.
+
+---
+
+### Decision #202 — 50% All-In Gift/Donation Conversion Commission; 5% Social and 2% Withdrawal Fees Retired
+
+**Decision:** Gifts and donations are funded in **any PP class** (Promo, Funded, or Purchased). A finalized gift/donation **debits and extinguishes the sender's PP** and credits the recipient's separate **Payout Balance (EGP)** at `Gift_Amount × (1 − conversion_commission_rate)`. The default **conversion commission is 50% all-in** ("typically around 50%"), versioned, disclosed before send, and changes apply prospectively. The previously proposed **5% social platform fee** and separate **2% Aura withdrawal fee** are **retired**; the 50% conversion commission is the only Aura charge on conversion, and Aura adds no separate withdrawal fee. Gifts use a **72-hour escrow**; decline or timeout returns the **exact original PP lots** with no commission. Donations have a minimum of **EGP 5**, a **7-day recipient decline window**, provisional non-withdrawable Payout credit, and finalize on day 7; decline reverses commission and restores exact original PP lots. No recipient ever receives PP from a gift or donation. Anti-abuse controls include no self-gifting/self-donation, gift-ring detection, velocity caps (gross received ≤ EGP 50,000/day and EGP 500,000/month per recipient across all senders), and verified-follower tiers for chat gifts where live.
+
+**Rationale:** One transparent all-in conversion commission replaces layered fees, matches the "typically around 50%" disclosure, prevents buy→gift→payout laundering through KYC/holds/refunds, and protects senders through exact-lot restoration.
+
+---
+
+### Decision #203 — Payout Balance (EGP) Separated from PP; Withdrawal Stage 2 Only
+
+**Decision:** **Payout Balance** is a separate EGP monetary ledger balance created **only** by finalized gift/donation conversion. It cannot be bought, spent at merchants, gifted, transferred to another user, topped up, or converted back to PP. **Payout Balance withdrawal is OFF at MVP**; it is a **Stage 2** feature through a **CBE-licensed remittance/payout partner** to the recipient's **own verified PayPal or Egyptian bank account** (name match; no third-party payout). Minimum withdrawal: **EGP 100**. KYC tiers: None = EGP 0 (cannot withdraw); Tier 1 (standard KYC) ≤ EGP 10,000/month; Tier 2 (enhanced KYC) higher per partner/legal limits. Recipient must be 18+ (local majority; 19+ South Korea) and pass KYC/AML. **Origin holds from conversion finality:** Purchased PP T+30; Funded PP T+21; Promo PP T+14; mixed-source gifts/donations split proportionally with each lot carrying its own hold; donations add the 7-day decline window before the origin hold. Payout is safeguarded with the licensed partner; Aura never holds customer payout funds as operating float. **MVP conditional accrual:** at MVP, finalized gifts/donations may credit a non-withdrawable Payout Balance only if legal confirms accrual is permissible; otherwise gifting/conversion defers to Stage 2. Chargebacks/fraud/erroneous payouts may create negative Payout Balance or debt recoverable from future payouts/PP, subject to partner rules and law. No separate Aura withdrawal fee; actual processor/bank/FX fees are pass-through and disclosed before confirmation.
+
+**Rationale:** Separating the spend-only virtual item (PP) from a withheld, EGP payout obligation keeps the CBE/e-money boundary clean, protects recipients through licensed safeguarding and KYC, and makes Stage 2 a controlled flag-flip rather than a redesign.
+
+---
+
+### Decision #204 — Age Gates: 18+ / Local Majority / 19+ South Korea
+
+**Decision:** Users must be **18 years or older (or the local age of majority; 19+ in South Korea)** to buy PP (Stage 2) or send gifts/donations. Age and, where required, identity verification apply before purchase or sending. Payout Balance withdrawal recipients must also meet the age rule and pass KYC/AML at Stage 2. GTM, campaigns, and acquisition targeting must not target minors for PP purchase, gifting, or donation messaging; age gates are hard gates, not marketing preferences.
+
+**Rationale:** Age restrictions align with minor-protection and consumer rules, app-store requirements, and the virtual-item/payout perimeter. Building the age gate into purchase, gifting, donation, and payout flows prevents underage participation and chargeback/regulatory exposure.
+
+---
+
+### Decision #205 — Purchased PP and Virtual Card POS Are Stage 2; Store Pricing and Refund Rules
+
+**Decision:** **Purchased PP** and **virtual card POS** are **OFF at MVP** and licensing-gated Stage 2 features. Purchased PP (`PURCHASED_PP`) is bought through the iOS App Store, Google Play, or web checkout when enabled; age 18+/local majority/19+ South Korea; subject to spending limits, taxes, and FX disclosure. Store pricing reflects app-store commission: `In_App_Price_pre_tax = P0 ÷ (1 − store_commission_rate)`, rounded to the store's tier plus applicable taxes; e.g., P0 = EGP 100 → **EGP 142.86** at 30% and **EGP 117.65** at 15% before tax, while web avoids store commission. Purchases are generally final; refunds are for **unspent balance only** to the original payment method except where mandatory law requires otherwise. App Store/Google Play refunds are requested through the store (Aura cannot process them); web refunds go through Aura support. Spent/gifted/converted PP is generally non-refundable; chargebacks may freeze balances, create negative balances/debt, and ban the account. Purchased PP is non-expiring on a time basis while the account is open and in good standing. Virtual card POS is a semi-open prepaid instrument issued by a CBE-licensed partner, POS-only with **no cash withdrawal**, and triggers POF/cashback only at an active Aura-signed verified business merchant for eligible items; individually listed items are POF-only with no cashback; non-signed merchants complete at normal card rates with no POF/cashback.
+
+**Rationale:** Licensing, tax, store-rule, and AML gates make both features unsafe to launch at MVP. Documenting the pricing formula and refund paths now ensures honest disclosure and a controlled Stage 2 activation.
+
+---
+
+### Decision #206 — Delivery Fee Split Retained: 11% Aura / 89% Rider + 100% Tips Pass-Through
+
+**Decision:** For completed deliveries, **Aura delivery platform revenue = 11% of the delivery fee**, **rider delivery earnings = 89% of the delivery fee**, and **100% of tips pass to the rider**; tips are never Aura revenue. Delivery fees and tips are **excluded from MNS, POF, cashback, CEM, and Promo Window calculations** and must never contaminate them. Delivery fees are separate line items, never embedded in item prices. No surge pricing and no small-order penalties. Where a third-party rider (e.g., BBM) is used, the user is told before payment that times may exceed merchant-delivered orders. Merchant statements show the delivery split separately.
+
+**Rationale:** The prior 11/89 split was not consistently propagated; retaining it with 100% tip pass-through preserves rider economics and keeps delivery a separate revenue layer, not part of transaction POF or cashback.
+
+---
+
+### Decision #207 — Subscription Neutrality and Retirement of Rate-Discount Claims
+
+**Decision:** Merchant subscriptions sell software entitlements only: Free EGP 0; Growth EGP 2,500/month; Scale EGP 7,500/month; Enterprise custom (minimum target EGP 20,000/month) plus implementation/usage per contract. No subscription plan changes POF, cashback eligibility or formula, MUCM, PP class, or Promo Window. Upgrade/downgrade applies entitlements prospectively from the next billing cycle and never reprices completed transactions. The "-0.25pp / 9.75%" or similar transaction-rate discount is **retired**, as are all volume tiers and the 9.5% welcome rate. AI products are separate paid software (AI Business Assistant Core EGP 1,500/month; AI Sales & Booking EGP 3,500/month; AI Enterprise from EGP 10,000/month custom with bounded usage). Advertising remains merchant-funded, budget-capped, measurable, and labeled; sponsored discovery never alters organic ranking.
+
+**Rationale:** Subscriptions must not undermine the category POF ladder or create hidden discount tiers. Clean entitlement-only plans are easier to sell, price, and explain.
+
+---
+
+### Decision #208 — Monetary Referral Architecture Permanently Retired; Non-Financial Attribution Only
+
+**Decision:** Permanently removed from the model: referral commissions at any rate/tier, merchant-funded referral matching (MRM), platform match subsidy (PMS), referrer subscription plans/tooling, financial Referral Ledger and entries, performance/crew/crew-leader bonuses calculated from referral commission, and referral reward windows/eligibility rules. A referral/invite code may remain **only as non-financial acquisition attribution** for marketing analytics (first-touch/source measurement); it must create no transaction-level liability, credit, commission, reward, or financial-ledger entry, and lives in the analytics domain. Any future non-monetary recognition requires a separate phase decision and must not be convertible to monetary value. All GTM, UX, CX, and validation materials must treat referral as disabled; no referral metrics exist.
+
+**Rationale:** Removing monetary referral eliminates self-referral/collusion/account-farming fraud, removes a permanent acquisition liability, and keeps growth funded by the two parties who benefit: Aura during launch and merchants thereafter.
+
+---
+
+### Decision #209 — Legal/Regulatory Gates Are Stage 2 Prerequisites; Fail Closed
+
+**Decision:** The following require written legal/regulatory confirmation and, where applicable, executed licensed-partner agreements before the dependent feature goes live, and the feature fails closed until then: (1) obliged-entity allocation for program-level AML/CFT (Aura vs licensed partners, MLRO, EMLCU/SAR, record retention ≥5 years, independent audit); (2) remittance/payout perimeter and CBE/partner approvals; (3) permissibility of MVP non-withdrawable Payout Balance accrual (otherwise social conversion defers to Stage 2); (4) forfeiture/escheatment enforceability on deletion/ban/termination; (5) age-control enforceability (18+/19+ South Korea and KYC age verification); (6) store pricing/anti-steering/iOS Guideline 3.1.1 and web external purchase rules; (7) licensed issuer/remittance/PSP/card-issuer agreements; (8) KYC/AML/sanctions/PEP/adverse-media tooling and independent audit; (9) virtual card POS (CBE-licensed issuer, semi-open prepaid, tokenization, no cash withdrawal); (10) ETA/VAT treatment where applicable. Until signed, the affected feature remains OFF and is never marketed with a date.
+
+**Rationale:** Egypt's payments, AML, consumer, privacy, and tax perimeter makes legal certainty a launch safety control, not a post-launch cleanup. Failing closed protects users and the company.
+
+---
+
+### Decision #210 — Phase 4 v2 Validation Protocol, Canonical VAL-011/VAL-012, and Launch_Subsidy_Budget
+
+**Decision:** Phase 4 v2 adopts hypotheses **H1–H11** with no referral hypothesis: H8 Cashback & Platform Points Effectiveness; H9 Promo Window & Merchant-Funded Cashback Lifecycle; H10 Gift/Donation Conversion & Payout Balance; H11 Platform Economic Viability. Canonical definitions: **VAL-011 Value-Creating Transaction** = MNS ≥ EGP 150 AND PTC_Final ≥ category_floor_rate × MNS (×0.70 for individually listed) AND COMPLETED AND not refunded/charged back/fraud-flagged; **VAL-012 Merchant Incremental Value Gate** = for the majority of sufficiently active merchants, Merchant Incremental Gross Profit > Merchant Aura Economic Cost (POF + VAT on POF where applicable + gateway pass-through + merchant-funded cashback + promotion spend + subscription + other directly attributable Aura costs; no referral match). `Launch_Subsidy_Budget` pilot parameter: **EGP 250,000/month for validation Stages 1–3** (GTM Stages 0–2), up to **EGP 1,000,000/month at Stage 4 / local expansion** after evidence, **hard ceiling EGP 3,000,000/month** unless amended by Phase 3; per-merchant Aura budget EGP 50,000/month; per-user risk ceiling EGP 250,000/month and EGP 1,000,000/year. Initial pilot gates include PP Spend Rate ≥40% within 60 days, PP Redeemer Rate ≥50%, user disclosure comprehension ≥80%, pre-enable prompt review ≥60%, post-window enablement ≥40%, D30 ≥20%, 30-day activity survival ≥70%, 60-day merchant retention ≥60%. Stage-2 gated features are validated only via Stage 4B readiness (tabletop, sandbox, legal, partner); no live withdrawal, Purchased PP, POS, or offline social conversion without gates. The pilot budget setting may be reconciled in a later validation decision as long as the hard ceiling is respected.
+
+**Rationale:** Phase 4 v1 relied on referral-effectiveness assumptions and the retired 20K cap. H1–H11 align validation to real PP/Promo/merchant-economics behavior and give the pilot clear, auditable gates and budget bounds.
+
+---
+
+### Decision #211 — Phase 4.1 GTM v2 Aligned to Virtual Items Policy and Phase 4 Gates
+
+**Decision:** Phase 4.1 is rebuilt as a density-before-geography, founder-led GTM playbook aligned to Phase 4 v2 and Phase 3 v2. It maps GTM Stages 0–3 to Phase 4 Stages 1–4 (and Stage 4B separately); removes paid referral growth, referral campaigns, referral settings, and referral metrics; uses Tier 1 merchant-assisted acquisition, Tier 2 non-financial share attribution, Tier 3 organic content, Tier 4 gated paid acquisition. Merchant onboarding includes category POF, cashback funding, cost simulator, MUCM/cover-mode consent, default-off post-window cashback, Promo Window rolling-off prompt ≥30 days, disclosure quiz, and statement/dashboard walkthrough. Consumer/merchant assets must use approved PP Virtual Items disclosures, no-cap-forfeiture language, honest conversion/commission/age/Stage-2 messaging, delivery 11/89 + 100% tips pass-through, and no implied withdrawal or gated-feature dates. GTM budgets are separated: `Launch_Subsidy_Budget` (Aura Promo cashback, not marketing), GTM operating budget, and merchant-funded spend; any monetary incentive outside Phase 3 requires a Phase 3 amendment + ledger/validation design.
+
+**Rationale:** The GTM motion must not reintroduce retired referral economics or create customer/merchant misunderstandings that Phase 4 would then have to measure and fix. Actionable scripts, campaign briefs, and gates make launch execution consistent across teams.
+
+---
+
+### Decision #212 — Individual Seller Exclusion from Cashback and Promo Window
+
+**Decision:** Individually listed items (non-company sellers without commercial registration/business tax ID/VAT registration) have `seller_multiplier = 0.70` applied to the category rate (e.g., C10 vehicles 3.0% × 0.70 = 2.1%; C11 real estate 2.5% × 0.70 = 1.75%; C11 floor 0.875%). They receive **no cashback (`UCB_Gross = EGP 0`, `MUCM = EGP 0`), no Promo Window, no MUCM, and no retroactive cashback on later business reclassification** (prospective only). Individually listed scope is goods, vehicles, and real estate listings; not professional services (services imply a business). Business-like signals trigger manual review, prospective reclassification, and anti-abuse monitoring (10 individually discounted transactions or EGP 25,000 discounted MNS per user per month before review). Businesses must not use individual classification to reduce fees or obtain cashback-free treatment. GTM must not promise cashback/Promo/MUCM to individual sellers.
+
+**Rationale:** The 0.70× multiplier already reduces POF for informal sellers; excluding them from cashback/Promo keeps the Aura-funded window tied to verified business merchants and closes misclassification and gaming paths.
+
+---
+
+**End of Reasons & Decisions — v2 Alignment (December 19, 2026)**
+
+*Document history: legacy decisions retained as historical record; inline status notes mark supersession/retirement; unified v2 decisions #197–#212 align the implementation of the PP-Integrated Virtual Items Policy Edition across the documentation suite.*

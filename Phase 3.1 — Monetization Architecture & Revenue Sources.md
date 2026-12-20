@@ -1,9 +1,11 @@
 # Aura — Phase 3.1: Monetization Architecture & Revenue Sources
 
-**Date:** September 22, 2026<br>
-**Document Status:** Locked Specification<br>
-**Parent Document:** Phase 3 — Business Model & Economics<br>
-**Related Document:** Phase 5 — Commercial & Product Rules v2 
+**Date:** September 22, 2026 · **v2 alignment:** December 20, 2026<br>
+**Document Status:** Locked Specification — v2 aligned (PP-Integrated, Virtual Items Policy Edition)<br>
+**Parent Document:** Phase 3 — Business Model, Economics & Monetization (Unified Final, Virtual Items Policy Edition) — **authoritative economics**<br>
+**Related Documents:** Phase 3.2 — Delivery Monetization & Rider Economics; Phase 3.3 — Strategic Differentiation & Radical Transparency v2; Phase 5 — Commercial & Product Rules v3; Phase 5.1 — Technical Product Rules v2; Phase 5.2 — Business CX Operations FAQ
+
+> **Alignment note:** This version retires referrer subscriptions and the proposed 5% social platform fee / 2% Aura withdrawal fee, and aligns the revenue registry with Phase 3 v2. The monetary referral architecture is permanently retired. Gift/donation conversion carries one default **50% all-in** commission and credits the recipient's separate **Payout Balance (EGP)**, never PP. Purchased PP principal and Payout Balance principal are never Aura revenue. Where this document conflicts with Phase 3 v2, **Phase 3 prevails**.
 
 ---
 
@@ -29,15 +31,15 @@ The objective is to establish a small number of durable revenue engines that:
 
 # 2. Revenue Architecture
 
-Aura's revenue model is divided into five commercial layers.
+Aura's revenue model is organized into six commercial layers (with Stage-2 PP commerce separated as Layer 5b).
 
 ```text
 LAYER 1 — TRANSACTION
 Platform One Fee
+Delivery Platform Fee (11% of delivery fee)
 
 LAYER 2 — RECURRING SOFTWARE
 Merchant subscriptions
-Referrer subscriptions
 AI subscriptions / add-ons
 
 LAYER 3 — MERCHANT MARKETING
@@ -51,15 +53,21 @@ Implementation
 Integrations
 SLA / support
 
-LAYER 5 — FUTURE COMMERCIAL PRODUCTS
+LAYER 5 — SOCIAL PAYMENTS (conditional)
+Gift / donation conversion commission (50% all-in default; Android/web; iOS decision-gated)
+
+LAYER 5b — PP COMMERCE (Stage 2, licensing-gated)
+Purchased PP issuance
+Payout Balance withdrawal
+(principal is safeguarded customer funds, never Aura revenue; only commission is revenue)
+
+LAYER 6 — FUTURE COMMERCIAL PRODUCTS
 Mission campaign management
 Advanced APIs
 Aggregate benchmark products
 ```
 
-The first four layers are approved commercial directions.
-
-The fifth layer remains subject to validation and later release approval.
+Layers 1–4 and Layer 5 (where legally enabled) are approved commercial directions. Layer 5b is Stage 2 and licensing-gated. Layer 6 remains subject to validation and later release approval.
 
 ---
 
@@ -67,24 +75,23 @@ The fifth layer remains subject to validation and later release approval.
 
 | Revenue Source             | Customer            | Model                     | Status                    | Revenue Type         |
 | :------------------------- | :------------------ | :------------------------ | :------------------------ | :------------------- |
-| Platform One Fee           | Merchant            | % of MNS                  | **Core**                  | Transaction          |
+| Platform One Fee           | Merchant            | % of MNS (category ladder) | **Core**                 | Transaction          |
+| Delivery Platform Fee      | Customer            | 11% of delivery fee       | **Core (at delivery launch)** | Transaction / Logistics |
 | Merchant Growth            | Merchant            | Monthly subscription      | **Core**                  | Recurring            |
 | Merchant Scale             | Merchant            | Monthly subscription      | **Core**                  | Recurring            |
-| Enterprise                 | Merchant            | Custom                    | **Core**                  | Recurring / Contract |
-| Referrer Pro               | Referrer            | Monthly subscription      | **Approved**              | Recurring            |
-| Referrer Advanced          | Referrer            | Monthly subscription      | **Approved**              | Recurring            |
-| Referrer Elite             | Referrer            | Monthly subscription      | **Approved**              | Recurring            |
+| Enterprise                 | Merchant            | Custom (min EGP 20,000/mo) | **Core**                 | Recurring / Contract |
 | Promotional Push           | Merchant            | CPM / campaign            | **Core**                  | Marketing            |
 | Banner / Time-Limit Ads    | Merchant            | CPM                       | **Core**                  | Advertising          |
 | Sponsored Discovery        | Merchant            | Sponsored CPM             | **Approved**              | Advertising          |
 | AI Business Assistant      | Merchant            | Monthly add-on            | **Approved**              | Software             |
 | AI Sales / Booking         | Merchant            | Monthly add-on            | **Approved**              | Software             |
 | Enterprise AI              | Enterprise Merchant | Custom                    | **Approved**              | Software             |
+| Gift / Donation Conversion Commission | User     | 50% default all-in on gross gift/donation at finalization | **Approved (Android/web; iOS decision-gated)** | Social payment / Service |
 | Mission Campaign Suite     | Merchant            | Future fee/subscription   | **Deferred**              | Campaign Software    |
 | Integration / API Services | Enterprise          | Setup + contract          | **Deferred / Enterprise** | Services             |
 | Aggregate Benchmarking     | Merchant            | Subscription / Enterprise | **Deferred**              | Analytics            |
-| Chat as Payment (Gift)     | User                | Platform % of chat gift revenue | **Approved**        | Social / Transaction-like |
-| Streaming Donations        | User                | Platform % of donation revenue | **Approved**         | Social / Transaction-like |
+
+**Retired registry rows:** Referrer Pro / Advanced / Elite subscriptions; the separate Chat Gift and Streaming Donation 5% platform fees; and the separate 2% PP Withdrawal Fee. There is one all-in conversion commission and no separate Aura withdrawal fee. Purchased PP is not a revenue row at issuance: purchase principal is a safeguarded customer/prepaid balance; only POF on merchant redemption or conversion commission on a finalized gift is revenue.
 
 ---
 
@@ -141,12 +148,14 @@ Merchant subscriptions monetize software value rather than forcing Aura to incre
 
 ## 5.1 Price Card
 
-| Plan           |     Monthly Fee |   POF Discount |
-| :------------- | --------------: | -------------: |
-| **Free**       |           EGP 0 |           0 pp |
-| **Growth**     |       EGP 2,500 |       −0.25 pp |
-| **Scale**      |       EGP 7,500 |       −0.75 pp |
-| **Enterprise** | From EGP 20,000 | Up to −1.00 pp |
+| Plan           |     Monthly Fee | What it sells |
+| :------------- | --------------: | :------------ |
+| **Free**       |           EGP 0 | Marketplace participation |
+| **Growth**     |       EGP 2,500 | Software entitlements |
+| **Scale**      |       EGP 7,500 | Advanced software entitlements |
+| **Enterprise** | From EGP 20,000 | Custom software/contract entitlements |
+
+**Subscriptions sell software only.** No plan changes POF, cashback eligibility or formula, MUCM, PP class, or a Promo Window. There is no POF-discount axis, no volume tier, and no welcome rate. The old “−0.25 pp / 9.75%” and similar transaction-rate discount claims are retired; changes apply prospectively and never reprice completed transactions.
 
 ---
 
@@ -245,87 +254,50 @@ Enterprise contracts may also include one-time implementation fees.
 
 ---
 
-# 9. Revenue Source #3 — Referrer Subscriptions
+# 9. Revenue Source #3 — Gift & Donation Conversion Commission (Social Payments)
 
-Referrers are monetized through professional tooling rather than by selling permanently higher transaction commission rates.
+**Referrer subscriptions are retired.** There is no referrer plan, referral commission, referral match, platform referral subsidy, or referral ledger. A referral/invite code may exist only as non-financial acquisition attribution in the analytics domain.
 
-## 9.1 Price Card
+## 9.1 What the revenue source is
 
-| Plan     |     Monthly Fee | Rewardable Referred Users / Month |
-| :------- | --------------: | --------------------------------: |
-| Free     |           EGP 0 |                                25 |
-| Pro      |         EGP 500 |                               100 |
-| Advanced |       EGP 1,500 |                               300 |
-| Elite    |       EGP 4,000 |                             1,000 |
-| Business | From EGP 10,000 |                            Custom |
+Gifts and donations are funded in **Platform Points (PP)**, a spend-only virtual item. A finalized gift or donation debits and extinguishes the sender's PP and credits the recipient's separate **Payout Balance (EGP)** after Aura's conversion commission. The recipient never receives PP.
 
-The plans do **not** change:
+```text
+Conversion_Commission = Gross_Gift_or_Donation × conversion_commission_rate   # default 50% all-in
+Payout_Credit         = Gross_Gift_or_Donation − Conversion_Commission
+```
 
-* RC percentage
-* UCB percentage
-* merchant match
-* platform subsidy
+The default commission is **50% all-in** (“typically around 50%”), versioned, disclosed before send, and prospective on change. The former **5% social platform fee** and separate **2% Aura withdrawal fee** are retired. Aura adds no separate withdrawal fee; actual processor/bank/FX fees are pass-through and disclosed.
 
----
+## 9.2 Scope and eligibility
 
-## 9.2 Free
+- **Funding:** any PP class (Promo, Funded, or Purchased), consumed in the Promo → Funded → Purchased spend order. No cashback is earned on PP-funded purchases.
+- **Age:** sender must be 18+ (or local age of majority; **19+ South Korea**). Stage-2 Payout Balance withdrawal recipients must meet the same age rule and pass KYC/AML.
+- **MVP:** social conversion may credit a **non-withdrawable** Payout Balance only if legal confirms accrual is permissible; otherwise gifting/conversion defers to Stage 2. **Payout Balance withdrawal is OFF at MVP.**
+- **iOS:** social monetization is decision-gated; Android/web are the baseline where live.
 
-Purpose:
+## 9.3 Gift and donation mechanics
 
-* create referrals,
-* prove the referral mechanism,
-* grow the network,
-* create future paid demand.
+- **Gifts (story/chat):** 72-hour escrow. Sender PP is debited into PP Escrow with original class lots; release converts the full amount to the recipient's Payout Balance at the disclosed commission. Decline or timeout returns the **exact original PP lots** with no commission.
+- **Chat gifts:** minimum tiers by verified follower count (Phase 3 §14.1); the tier is a minimum and the sender may send more. One gift per chat start or first reply after conversation expiry.
+- **Donations:** user-chosen amount, minimum **EGP 5**. At donation, the Payout credit is provisional (`PENDING_DECLINE`) for **7 days** and non-withdrawable. Decline reverses the commission and restores the exact original PP lots; otherwise the conversion finalizes on day 7.
+- **Origin holds from finality:** Promo PP **T+14**, Funded PP **T+21**, Purchased PP **T+30**. Mixed-source gifts/donations split proportionally, with each lot carrying its own hold. Donations add the 7-day decline window before the origin hold.
 
----
+## 9.4 Payout Balance and withdrawal (Stage 2)
 
-## 9.3 Pro — EGP 500
+Payout Balance is a separate EGP ledger. It cannot be bought, spent at merchants, gifted, transferred to another user, topped up, or converted back to PP. Withdrawal is **Stage 2 only**, through a CBE-licensed remittance/payout partner to the recipient's **own verified PayPal or Egyptian bank account** (name match; no third-party payout), with a **minimum EGP 100** and KYC/AML.
 
-Includes:
+| KYC tier | Requirement | Withdrawal limit |
+|---|---|---|
+| None | No KYC | EGP 0 (cannot withdraw) |
+| Tier 1 | Standard KYC (national ID, liveness/selfie, sanctions/PEP/adverse media) | ≤ EGP 10,000/month |
+| Tier 2 | Enhanced KYC (proof of address, source of funds/wealth, enhanced review) | Higher, per partner/legal limits |
 
-* Higher referral volume
-* Earnings analytics
-* Referral performance history
-* Campaign tracking
-* Advanced referral dashboard
+Funds are safeguarded with the licensed partner; Aura never holds customer payout funds as operating float. Purchased PP principal and Payout Balance principal are never Aura revenue.
 
----
+## 9.5 Anti-abuse
 
-## 9.4 Advanced — EGP 1,500
-
-Adds:
-
-* Larger referral capacity
-* Merchant-level performance analytics
-* Audience management
-* Referral campaign tools
-* Advanced reports
-
----
-
-## 9.5 Elite — EGP 4,000
-
-Adds:
-
-* Professional referral management
-* High-volume analytics
-* Campaign optimization
-* Multi-merchant reporting
-* Priority support
-
----
-
-## 9.6 Business — From EGP 10,000
-
-For professional referral organizations, teams, agencies, or network operators.
-
-Custom features may include:
-
-* Team management
-* Reporting
-* API
-* Custom campaigns
-* Dedicated support
+No self-gifting, self-chat, self-donation, gift rings, third-party resale, or trading. Velocity caps: gross received gifts/donations ≤ **EGP 50,000/day** and ≤ **EGP 500,000/month** per recipient across all senders, before commission. Promo-funded gifts receive the same commission, KYC, hold, velocity caps, ring detection, and clawback; collusive conversion is fraud. Account-takeover controls apply before high-value gifts, donations, and payouts.
 
 ---
 
@@ -741,9 +713,9 @@ Aura does not sell personal user data.
 
 ---
 
-## 21.5 Permanent Referral Commissions
+## 21.5 Monetary Referral Programs
 
-Aura does not use lifetime referral commissions as a core monetization or acquisition structure.
+Aura does not operate a monetary referral program of any kind — no referral commission, merchant referral match, platform subsidy, referral bonus, referrer tier, referrer subscription, or financial referral ledger. A referral/invite code may exist only as non-financial acquisition attribution in analytics.
 
 ---
 
@@ -775,8 +747,8 @@ The commercial architecture is therefore:
           │             Software            │
           │                │                │
          POF       Merchant Plans       Push
-                       Referrer Plans    Banner
-                       AI Plans          Sponsored
+       Delivery       AI Plans          Banner
+    Gift Conversion                     Sponsored
           │                │
           └────────────────┼────────────────┘
                            │
@@ -798,12 +770,10 @@ The sources are not equally important.
 | AI add-ons             | High-value recurring software     |
 | Advertising            | Scalable merchant marketing       |
 | Sponsored Discovery    | High-value discovery monetization |
-| Referrer subscriptions | Network monetization              |
+| Gift / donation conversion commission | Small-pool user-to-user monetization (default 50% all-in; conditional) |
 | Enterprise             | High-value account revenue        |
 | Mission Suite          | Future product monetization       |
 | Aggregate Benchmarking | Future strategic revenue          |
-| Chat as Payment (User) | User-to-user monetization (small pool) |
-| Streaming Donations (User) | User-to-user monetization (small pool) |
 
 The model deliberately avoids making advertising the primary revenue engine.
 
@@ -854,9 +824,6 @@ Transaction
 Merchant subscription
 → Merchant subscription revenue
 
-Referrer subscription
-→ Referrer subscription revenue
-
 Push campaign
 → Advertising revenue
 
@@ -872,11 +839,10 @@ AI plan
 Enterprise contract
 → Enterprise revenue
 
-Chat gift
-→ Chat Gift Revenue
-
-Stream donation
-→ Stream Donations Revenue
+Finalized gift / donation
+→ Gift / donation conversion commission revenue
+  (only the commission; recipient Payout Balance principal is not revenue;
+   declined/timed-out gifts and declined donations reverse with no revenue)
 ```
 
 No revenue may be attributed to multiple sources.
@@ -983,24 +949,33 @@ Launch first:
 4. Scale Plan
 5. Promotional Push
 6. Banner Advertising
+7. PP cashback (Promo + Funded), PP spend, and Promo Window lifecycle
+8. Gift / donation conversion commission on Android/web
+   (only if legal confirms MVP accrual of a non-withdrawable Payout Balance;
+    otherwise social conversion defers to Stage 2; withdrawal remains OFF)
 ```
 
 These are the simplest monetization mechanisms and rely on already-required marketplace functionality.
 
 ---
 
-## Stage 2 — Network and Software Monetization
+## Stage 2 — Software, Discovery, PP Commerce and Payout
 
 Add:
 
 ```text
-7. Referrer subscriptions
-8. AI Core
-9. AI Sales / Booking
-10. Sponsored Discovery
+9.  AI Core
+10. AI Sales / Booking
+11. Sponsored Discovery
+12. Delivery layer (11% Aura / 89% rider + 100% tips pass-through)
+13. Virtual card POS (CBE-licensed issuer; POS-only, no cash withdrawal)
+14. Purchased PP (web and app stores; store-commission pricing; age/KYC; refunds)
+15. Payout Balance withdrawal (licensed remittance partner; KYC Tier 1/2; holds;
+    pass-through processor fees; no Aura withdrawal fee)
+16. iOS social (decision-gated)
 ```
 
-These should launch after the respective product behaviors have demonstrated sufficient usage.
+These should launch only after the respective product behaviors have demonstrated sufficient usage and the Stage 2 legal/partner gates are signed.
 
 ---
 
@@ -1061,8 +1036,9 @@ A proposed monetization feature is approved only when:
 | Activity       | Transaction                  |
 | Catalog        | Transaction                  |
 | Social         | Engagement / retention       |
-| Cashback       | Acquisition / retention cost |
-| Referrals      | Acquisition / network growth |
+| PP cashback    | Acquisition / retention cost (Aura Promo + merchant-funded) |
+| Gift / donation conversion | Small-pool user monetization (conditional) |
+| Delivery       | Independent logistics revenue (11% of fee) |
 | Streaks        | Retention cost               |
 | Missions       | Merchant-funded promotion    |
 | Merchant Score | Product quality / retention  |
@@ -1085,9 +1061,9 @@ Total Revenue
 =
 POF Revenue
 +
-Merchant Subscription Revenue
+Delivery Revenue
 +
-Referrer Subscription Revenue
+Merchant Subscription Revenue
 +
 Advertising Revenue
 +
@@ -1097,16 +1073,19 @@ AI Revenue
 +
 Enterprise Revenue
 +
-Chat Gift Revenue
-+
-Stream Donations Revenue
+Gift Conversion Commission Revenue
 +
 Future Approved Revenue
+
+Delivery Revenue              = Σ(Delivery Fee × 11%) over completed deliveries (tips excluded)
+Gift Conversion Commission    = Σ(Finalized gross gift/donation × conversion_commission_rate)
+                                # default 50% all-in; recognized only at finalization
+                                # declined/timed-out gifts and declined donations reverse
 ```
 
 This is **gross Aura revenue before Aura operating costs**.
 
-VAT and gateway pass-through amounts are not included in Aura revenue.
+VAT, gateway/store/issuer fees, payout-partner/processor/FX fees, rider tips, merchant-funded cashback, PP reserve deposits, Purchased PP principal, and Payout Balance principal are not included in Aura revenue.
 
 ---
 
@@ -1117,12 +1096,12 @@ MRR
 =
 Merchant Subscription MRR
 +
-Referrer Subscription MRR
-+
 AI Subscription MRR
 +
 Enterprise Recurring MRR
 ```
+
+There is no Referrer Subscription MRR; referrer plans are retired.
 
 ---
 
@@ -1212,11 +1191,17 @@ This creates a more resilient commercial relationship.
 
 ---
 
-# 37. Revenue Source #12 — Chat as Payment (Gift Model)
+# 37. Revenue Source #12 — Social Payments: Chat Gifts, Streaming, and Donations
 
-## 37.1 Price Tiers by Profile Metrics (Followers)
+Social payments are funded in **Platform Points (PP)**, a spend-only virtual item (Phase 3 §2.7). A finalized gift or donation **debits and extinguishes the sender's PP** and credits the recipient's separate **Payout Balance (EGP)** after the conversion commission. No recipient ever receives PP from a gift or donation.
 
-| User Followers | Chat Price (EGP) |
+**Conversion commission:** default **50% all-in** (“typically around 50%”), versioned, disclosed before send, and prospective on change. The former 5% social platform fee and separate 2% Aura withdrawal fee are retired. There is no separate Aura withdrawal fee; actual processor/bank/FX fees are pass-through and disclosed.
+
+**Age gate:** sender must be **18+ (local age of majority; 19+ South Korea)**. Stage-2 Payout Balance withdrawal recipients must meet the same age rule and pass KYC/AML. **MVP scope:** social conversion may accrue a non-withdrawable Payout Balance only if legal confirms accrual is permissible; otherwise gifting/conversion defers to Stage 2. **Withdrawal is OFF at MVP** and Stage 2 only. iOS social monetization is decision-gated.
+
+## 37.1 Chat as Payment (Gift Model) — Price Tiers by Verified Followers
+
+| Verified followers | Minimum chat gift (PP) |
 | :------------- | :--------------: |
 | < 1,000        | 0 (free)         |
 | 1,000 – 1,999  | 5                |
@@ -1226,28 +1211,26 @@ This creates a more resilient commercial relationship.
 
 ## 37.2 Pricing Rules
 
-- One fee per chat start (or first reply after conversation expiry).
-- **Below 1,000 followers: free chat.**
-- The follower count used is the **verified follower count** — user-chosen "Follow" actions from accounts, tracked against verified accounts (see 37.3.1 / flag for product team); fake/unverified followers must not inflate tiers.
-- Price may only change when followers cross the thresholds above.
+- One gift per chat start (or first reply after conversation expiry).
+- **Below 1,000 verified followers: free chat.**
+- The tier is a **minimum**; the sender may send more. The price uses the **verified follower count** — a follower account that is KYC Tier 1+ verified, at least 90 days old, and not fraud-flagged. Fake/unverified followers must not inflate tiers.
+- Tier changes only when the verified count crosses a threshold.
+- Funding may use any PP class (Promo, Funded, or Purchased) in the Promo → Funded → Purchased spend order. The sender's PP is debited into escrow at initiation.
 
-### 37.3.1 Verified Follower Count — Flag
-
-- Track: `followers_count` = count of distinct verified follower accounts.
-- Each tier uses the threshold of its band; price = the EGP of the row the count falls in.
-- Open flag: how fake followers are filtered (allSeeOne/trust score) — to be pinned at launch.
-
-## 37.3 Money Flow (Chat Gift)
+## 37.3 Money Flow (Chat Gift / Story Gift)
 
 ```text
-Viewer (Prepaid Balance)
+Sender PP (any class, original lots)
         ↓
-Chat Gift (platform fee = chat fee × PLATFORM_FEE %)
-        ↓
-Recipient Balance
+PP Escrow (72 hours)
+        ↓  accept / release
+Conversion: 50% default all-in commission → Aura conversion commission revenue
+Remainder → recipient Payout Balance (EGP; separate ledger, origin-lot holds)
+        ↓  decline or timeout within 72h
+Exact original PP lots returned to sender; no commission
 ```
 
-**Platform fee (Aura):** `plat_fee% × chat fee` — decided at launch (proposed 5%).
+Chat initiation debits the minimum gift into escrow on chat start; release occurs after the recipient's first reply or at 72-hour escrow release, whichever is earlier. If the recipient never replies within 72 hours, the full gift returns in the original PP class.
 
 ---
 
@@ -1255,55 +1238,74 @@ Recipient Balance
 
 ## 38.1 Streams
 
-Any user can start/schedule live streams on the map (Phase 8.1–8.2). Streams are product surfaces for the donation layer.
+Any eligible user can start/schedule live streams on the map (Phase 8). Streams are product surfaces for the donation layer.
 
 ## 38.2 Donations
 
-- Viewers donate to a streamer; donation amount is **user-chosen at the moment of the transaction** (no fixed tiers).
-- Donations are user-to-user; **platform takes a percentage** of each donation.
+- Viewers donate user-chosen amounts, **minimum EGP 5**, from any PP class (spending order applies).
+- At donation, sender PP is debited and extinguished; Aura records a **provisional** conversion at the 50% default commission and credits the recipient's Payout Balance as `PENDING_DECLINE` for **7 days**. The provisional credit is not withdrawable.
+- Decline within 7 days reverses the conversion and commission and restores the **exact original PP lots** to the sender. If not declined, the conversion finalizes on day 7 and the origin hold begins.
 
 ## 38.3 Money Flow (Donations)
 
 ```text
-Viewer (Prepaid Balance)
+Sender PP (any class, original lots)
         ↓
-Donation (Aura revenue: plat_fee% of donation)
-        ↓
-Streamer Balance
+Provisional Payout Balance credit (PENDING_DECLINE, 7 days, non-withdrawable)
+        ↓  day 7 finality (no decline)
+Commission (default 50% all-in) → Aura conversion commission revenue
+Remainder → recipient Payout Balance (EGP; origin-lot holds from finality)
+        ↓  decline within 7 days
+Full reversal + exact original PP lots restored; no revenue
 ```
 
-**Platform fee (Aura):** `plat_fee% × donation` — decided at launch (proposed 5%).
+## 38.4 Origin Holds and Anti-Abuse
 
-## 38.4 Anti-Abuse
-
-- Rate caps on chat/donation per user per day.
-- Minimum donation amount (flag: proposed minimum).
-- Two-step consent on chat start (user types chat; system asks "Start chat with X?" and streams the effect after confirmation).
+- **Origin holds from finality:** Promo PP **T+14**, Funded PP **T+21**, Purchased PP **T+30**. Mixed-source gifts/donations split proportionally, with each lot carrying its own hold. Donations add the 7-day decline window before the origin hold.
+- No self-gifting, self-chat, self-donation, gift rings, third-party resale, or trading.
+- Velocity caps: gross received gifts/donations ≤ **EGP 50,000/day** and ≤ **EGP 500,000/month** per recipient across all senders, before commission.
+- Two-step consent on chat start (user types chat; system asks "Start chat with X?" and confirms before sending).
+- Account-takeover controls before gifts, donations, or payouts; Promo-funded gifts receive no exception.
 
 ---
 
-# 39. Chat Gift & Donation — Guardrails & Attribution
+# 39. Payout Balance, Withdrawal, and Guardrails & Attribution
 
-## 39.1 Attribution
+## 39.1 Payout Balance and Withdrawal (Stage 2)
+
+Payout Balance is a separate EGP ledger created only by finalized gift/donation conversion. It cannot be bought, spent at merchants, gifted, transferred to another user, topped up, or converted back to PP.
+
+**Withdrawal is OFF at MVP; Stage 2 only**, through a CBE-licensed remittance/payout partner to the recipient's **own verified PayPal or Egyptian bank account** (name match; no third-party payout), **minimum EGP 100**, with KYC/AML:
+
+| KYC tier | Requirement | Withdrawal limit |
+|---|---|---|
+| None | No KYC | EGP 0 (cannot withdraw) |
+| Tier 1 | Standard KYC | ≤ EGP 10,000/month |
+| Tier 2 | Enhanced KYC | Higher, per partner/legal limits |
+
+Funds are safeguarded with the licensed partner; Aura never holds customer payout funds as operating float. Processor/bank/FX fees are pass-through and disclosed; there is no separate Aura withdrawal fee.
+
+## 39.2 Attribution
 
 ```text
-Chat Gift → Chat Gift Revenue
-Donation → Stream Donations Revenue
+Finalized gift / donation → Gift / Donation Conversion Commission Revenue
+  (commission only, default 50% all-in; recipient Payout Balance principal is not revenue)
+Declined / timed-out gift or declined donation → no revenue; exact original PP lots restored
 ```
 
-## 39.2 Revenue Quality Hierarchy Additions
+## 39.3 Revenue Quality Hierarchy Additions
 
 | Revenue Source | Strategic Role |
 | :------------- | :------------- |
-| Chat as Payment (User) | User-to-user monetization (small pool) |
-| Streaming Donations (User) | User-to-user monetization (small pool) |
+| Gift / Donation Conversion Commission | User-to-user monetization (small pool; conditional; default 50% all-in) |
 
-## 39.3 Platform Fee Constants
+## 39.4 Removed Constants
 
-| Setting | Value | Status |
-| :------ | :---: | :----- |
-| Chat gift platform fee | 5% (proposed) | Flag for user decision |
-| Donation platform fee | 5% (proposed) | Flag for user decision |
+| Setting | Disposition |
+| :------ | :---------- |
+| Chat gift platform fee 5% (proposed) | **Retired** — replaced by the 50% all-in conversion commission |
+| Donation platform fee 5% (proposed) | **Retired** — replaced by the 50% all-in conversion commission |
+| Separate Aura withdrawal fee 2% | **Retired** — no separate Aura withdrawal fee; pass-through partner/processor/FX fees only |
 
 ---
 
@@ -1320,8 +1322,8 @@ Aura's monetization model is therefore:
    TRANSACTION   SOFTWARE     MARKETING
         │            │            │
        POF      Merchant Plans   Push
-                Referrer Plans   Banner
-                AI Plans        Sponsored
+     Delivery     AI Plans        Banner
+   Gift Conv.                    Sponsored
         │            │            │
         └────────────┼────────────┘
                      │

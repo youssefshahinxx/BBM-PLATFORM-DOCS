@@ -7,6 +7,8 @@
 **Continues with:** `Phase 7.3` → repository, Supabase, migrations, env, auth
 **Ends with:** a running monorepo, a local or cloud database, both apps connected, first Git commit
 
+> **v2 alignment note (December 20, 2026):** This onboarding walkthrough predates the PP-Integrated, Virtual Items Policy Edition. Where starter schema snippets mention a `referrer` role or referral tables/attribution, the 12-table starter, five ledgers, prepaid/wallet accounts, the EGP 20,000 cap, old fee percentages, or MVP withdrawal, those references are **superseded by Phase 3 v2 and Phase 5.1 v2**. The setup tooling and tracks remain current; adopt the v2 six-ledger/PP/Payout/Promo Window schema from Phase 5.1 v2 and remove the `referrer` role and financial referral references before implementation. Where conflicts remain, **Phase 3 v2 and Phase 5.1 v2 prevail**.
+
 **Two complete tracks:**
 
 | Track | Stack | Database | Sections |

@@ -1,11 +1,13 @@
-# Aura — Phase 6: User Experience (UX) — Detailed Specification
+# Aura — Phase 6: User Experience (UX) — Detailed Specification — v2 (PP-Integrated, Virtual Items Policy Edition)
 
-**Date:** September 25, 2026
-**Document Status:** Locked Specification
-**Parent Document:** Phase 5.1 — Technical Product Rules
-**Previous Phase:** Phase 5 — Commercial & Product Rules
+**Date:** December 19, 2026
+**Document Status:** Locked Specification — Version 2
+**Supersedes:** Phase 6 — User Experience (UX) — Detailed Specification v1 (September 25, 2026): cashback wallet and referral surfaces, withdrawal/transfer implications, and pre-Virtual-Items reward language.
+**Authoritative Economics:** Phase 3 — Business Model, Economics & Monetization (Unified Final), Virtual Items Policy Edition
+**Parent Document:** Phase 5.1 — Technical Product Rules v2
+**Previous Phase:** Phase 5 — Commercial & Product Rules v3
 **Next Phase:** Phase 6.1 — Business Experience (UX) — Detailed Specification
-**Related Documents:** Phase 1 — Product Strategy & Technical Definition; Phase 2.1 — Product Definition, Validation & Specification; Phase 3 — Business Model & Economics; Phase 3.1 — Monetization Architecture & Revenue Sources; Phase 4 — Validation Framework & Success Metrics; Phase 4.1 — Go-to-Market Strategy
+**Related Documents:** Phase 5.2 — Business CX Operations FAQ; Phase 1 — Product Strategy & Technical Definition; Phase 2.1 — Product Definition, Validation & Specification; Phase 4 — Validation Framework & Success Metrics; Phase 4.1 — Go-to-Market Strategy
 
 ---
 
@@ -41,6 +43,8 @@ It does not define:
 Merchant-facing UX is defined in:
 
 > **Phase 6.1 — Business Experience (UX) — Detailed Specification**
+
+**v2 alignment note.** This edition translates the Virtual Items Policy architecture into consumer UX: a single spendable **Platform Points (PP)** balance (internal classes never shown), no monetary referral surfaces, checkout tender in PP, a disclosed **per-user–merchant three-calendar-month Promo Window**, gifts/donations that convert into a recipient's separate **Payout Balance (EGP)** at a disclosed all-in conversion commission (default 50%), Stage-2-gated withdrawal, Purchased PP and virtual card POS, age gates, and Promo PP inactivity expiry / closure forfeiture disclosures. Where this document conflicts with Phase 3, Phase 3 prevails.
 
 ---
 
@@ -170,6 +174,48 @@ The interface must communicate:
 
 ---
 
+## UX-013 — Platform Points Are Not Cash
+
+Never present Platform Points as a wallet balance, bank account, cash, e-money, or withdrawable money. Show PP as points with an EGP equivalent for in-app pricing/display only, and disclose that PP is a virtual item with no monetary value outside Aura and cannot be withdrawn directly.
+
+---
+
+## UX-014 — Conversion Is Disclosed Before Send
+
+Before a user sends a gift or donation, show the gross amount, the applicable conversion commission (default 50% all-in, "typically around 50%"), the net amount the recipient will receive as **Payout Balance (EGP)** — not PP — and the decline/escrow rule. Never show a preview computed on the client.
+
+---
+
+## UX-015 — Stage Honesty
+
+Features not live at the current stage (Payout Balance withdrawal, Purchased PP purchases, virtual card POS, iOS social monetization where deferred) must not be advertised, teased with dates, or shown as active actions. Where explained, label them clearly as not yet available and never imply a launch date.
+
+---
+
+## UX-016 — No Cap or Program-Limit Forfeiture Language
+
+Never tell a user that cashback was "voided" or "forfeited" because a monthly cap, budget, or program limit was hit. Explain that cashback above an applicable limit or eligibility condition was not generated. Only disclosed events remove credited PP: inactivity expiry of Promo PP, refund/chargeback/fraud clawback, and deletion/ban/termination forfeiture (except where mandatory law requires otherwise).
+
+---
+
+## UX-017 — Age and Eligibility Clarity
+
+Gift/donation senders, PP purchasers (Stage 2), and recipients who accrue or withdraw a Payout Balance must be 18+ (or local age of majority; 19+ in South Korea). If an account is not age-eligible or verification is incomplete, explain the requirement and the next step without shaming or exposing compliance details.
+
+---
+
+## UX-018 — Promo Window Disclosure Without Internal Mechanics
+
+Customer surfaces disclose that Aura funds base cashback for the first three calendar months of a user's relationship with each business, starting from the first qualifying completed purchase, and that afterward cashback depends on the merchant enabling it. Do not use merchant-wide or "active merchant month" language and do not expose funding-class internals.
+
+---
+
+## UX-019 — Transparency for Prices and Fees
+
+Show all-in payable amounts before confirmation. Where store pricing differs (Stage 2 Purchased PP), explain that in-app prices are higher because Apple/Google commissions (up to 30%) apply while web checkout avoids them; taxes and third-party FX fees are shown where applicable. No hidden fees.
+
+---
+
 # 4. Consumer Information Architecture
 
 Aura is organized around five primary surfaces:
@@ -212,7 +258,7 @@ Recommended structure:
 | **Discover** | Nearby map and live activities                |
 | **Explore**  | Broader discovery                             |
 | **Social**   | Followed businesses and social content        |
-| **User**     | Profile, rewards, orders, referrals, settings |
+| **User**     | Profile, Platform Points, gifts/Payout Balance, orders, settings |
 
 The Business surface is accessed contextually from:
 
@@ -267,11 +313,11 @@ Contains:
 Contains:
 
 * profile,
-* reward balance,
+* Platform Points balance,
+* gifts and Payout Balance (where present),
 * orders,
 * saved activities,
 * followed businesses,
-* referrals,
 * notifications,
 * settings,
 * support.
@@ -588,7 +634,7 @@ Where applicable:
 * minimum spend,
 * participation conditions.
 
-Reward information may show the **actual expected EGP cashback**, but internal percentage calculations are not exposed.
+Reward information may show the **actual expected EGP equivalent cashback**, but internal percentage calculations are not exposed. Where cashback is shown, the surface links to the cashback terms: minimum purchase (EGP 150), card-paid share only, the per-user–merchant three-calendar-month Aura window, post-window dependence on merchant enablement, and that Promo Points expire only after 24 consecutive months of inactivity (with notice).
 
 ---
 
@@ -1064,72 +1110,75 @@ Primary sections:
 
 ```text
 Profile
-Rewards
+Points
+Gifts
+Payout Balance (shown only when a balance exists)
 Orders
 Saved
 Following
-Referrals
 Notifications
 Settings
 Support
 ```
 
+There is no referral section. Invite links, where present, are non-financial sharing options only and never display earnings or progress toward rewards.
+
 ---
 
-# 25. Reward Wallet
+# 25. Platform Points (PP) Balance
 
-The reward area shows:
-
-```text
-Available Cashback
-Pending Rewards
-Recent Activity
-```
-
-Example:
+The Points area shows **one spendable balance**. Users do not see internal classes (Promo / Funded / Purchased) or separate class wallets.
 
 ```text
-Cashback
-EGP 246.50
-
-Available
-EGP 210.00
+Platform Points
+120.00 PP  (≈ EGP 120.00)
 
 Pending
-EGP 36.50
+EGP 18.50
+
+[Points activity]
 ```
 
-The interface should prioritize actual EGP amounts.
+Copy requirements:
+
+* "Platform Points are a virtual item you can spend in Aura. They are not cash and can't be withdrawn directly."
+* PP is displayed with its EGP equivalent for in-app pricing and display only; it is not a guarantee of external value.
+* Cashback pending until the transaction completes (or pending risk clearance) is shown separately as Pending and does not appear available.
+* No "Cashback Wallet", "Withdraw", or transfer action exists on the Points surface.
+* Promo expiry notice (where relevant): "Unused Promo Points expire after 24 consecutive months of account inactivity. We'll notify you at least 30 days before any expiry."
+* If points were reversed (refund/chargeback), show an adjustment entry; if the reversal exceeds current points, show a clear explanation that the difference will offset future cashback (see §38).
 
 ---
 
-# 25.1 Reward Transaction
+# 25.1 Points Activity Entry
 
-Each reward entry can display:
+Each points entry may display:
 
-* amount,
-* source merchant,
+* amount in PP and EGP equivalent,
+* source merchant where applicable,
 * transaction date,
-* status,
-* whether available/pending/reversed.
+* status (Pending / Available / Spent / Reversed / Expired / Forfeited),
+* link to the related order or gift/donation where applicable.
+
+Internal funding source, class label, formula, or conversion-commission internals are not shown on the sender's points entry. The recipient's Payout Balance entry shows the conversion amount and commission (§27).
 
 ---
 
-# 25.2 Reward Spend
+# 25.2 Using Points at Checkout
 
-When cashback is usable during checkout, the user sees:
+When points are usable during checkout, the user sees:
 
 ```text
-Available Cashback: EGP 210.00
+Platform Points available: 210.00 PP (≈ EGP 210.00)
 
-Use Cashback
+Use Points
 [ Toggle ]
 
-Applied
-− EGP 50.00
+Applied: − EGP 50.00 in Points
+Remaining to pay by card: EGP 70.00
 ```
 
-The UI must make clear how much cashback is being used.
+The toggle shows the exact PP applied and the resulting card amount before confirmation (server-authoritative). Points can be applied partially or fully. A brief note states: "Points used on this purchase don't earn cashback." The payable total and primary CTA reflect the remaining card amount once points are applied.
 
 ---
 
@@ -1137,76 +1186,111 @@ The UI must make clear how much cashback is being used.
 
 The user should be able to understand:
 
-* how much cashback was earned,
-* when it became available,
+* how much cashback was earned (in PP),
+* when it became available (after the transaction completes),
 * where it came from,
 * how it was spent,
-* and when it was reversed.
+* and when it was reversed or adjusted.
 
-The user does not need to see the internal 45%-of-POF formula.
+The user does not see the internal 45%-of-POF formula, CEM tiers, card-funded-share computation, MUCM, or funding-class labels. The help/terms surfaces explain in plain language:
+
+* cashback applies on eligible purchases at business merchants with a minimum purchase (EGP 150), on the card-paid portion only;
+* each user–merchant pair has a three-calendar-month Aura-funded cashback window starting from the first qualifying completed purchase, and after that window cashback depends on the merchant enabling and funding it;
+* there is no monthly user cashback cap; a tiered per-transaction eligible-amount limit and a per-user anti-fraud ceiling (EGP 250,000/month, EGP 1,000,000/year) may stop excess cashback from being generated on a transaction — excess is not generated and is never deducted from existing points;
+* individually listed sellers do not offer cashback;
+* Promo Points expire after 24 consecutive months of account inactivity with at least 30 days' notice; merchant-funded and purchased points do not expire on a time basis while the account is open and in good standing;
+* deleting an account starts a 30-day grace period and then forfeits remaining points without refund except where mandatory law requires otherwise; a ban or termination forfeits remaining points.
 
 ---
 
-# 27. Referral Experience
+# 27. Gifts, Donations, Conversion and Payout Balance
 
-The referral section includes:
+Gifts and donations are the only path by which PP becomes withdrawable value, and the recipient always receives a separate **Payout Balance (EGP)** — never PP. There is no free-form PP transfer, no referral earnings surface, and no PP withdrawal.
+
+## 27.1 Entry Points and Eligibility
+
+Entry points:
+
+* **Gift** — from a chat or story composer when the recipient is eligible. Chat gift minimums follow the recipient's verified follower tier: < 1,000 free; 1,000–1,999 → PP 5; 2,000–3,999 → PP 10; 4,000–7,999 → PP 15; ≥ 8,000 → PP 20. One gift per chat start (or first reply after conversation expiry).
+* **Donation** — from an active or scheduled live stream; minimum EGP 5.
+
+Eligibility gate: sender and recipient must be 18+ (local age of majority; 19+ in South Korea) and verified where required. If not eligible, disable sending with a plain explanation and next step; no payment is initiated.
+
+## 27.2 Send Preview and Disclosure (Before Commitment)
+
+Before confirmation, the server-rendered preview shows:
+
+* gross amount in PP (and EGP equivalent),
+* conversion commission rate and amount (default 50% all-in),
+* the net amount the recipient will receive as Payout Balance (EGP) — not PP,
+* that there is no separate social platform fee and no separate Aura withdrawal fee,
+* gift escrow rule: 72-hour escrow; if declined or not accepted/released within 72 hours, the exact points return to the sender with no commission,
+* donation rule: recipient may decline within 7 days; if declined, the sender's exact points are restored and the provisional conversion is reversed; if not declined, the conversion finalizes on day 7,
+* withdrawal availability notice: "Payout Balance withdrawal isn't available yet" (MVP) or the Stage 2 eligibility summary,
+* that third-party processor/bank/FX fees may apply at withdrawal (Stage 2).
+
+If the rate or configuration changed since preview, the app refreshes the preview rather than applying a stale rate.
+
+## 27.3 Gift Flow States
 
 ```text
-Your Referral Link
-Referral Activity
-Merchant Progress
-Earnings
+Compose gift
+→ Preview & confirm
+→ Sent — held in escrow (72h)
+→ Recipient sees gift
+   → Accepted/released → Converted: recipient's Payout Balance credited; sender's points spent
+   → Declined → Returned: exact points restored to sender
+   → No acceptance/release within 72h → Returned: exact points restored to sender
 ```
 
----
+The sender sees "Points returned" on decline/timeout. The recipient sees the gift and a decline option while escrow is open. No PP is ever credited to the recipient.
 
-# 27.1 Referral Dashboard
-
-Example:
+## 27.4 Donation Flow States
 
 ```text
-Referral Activity
-
-12 successful referrals
-
-Pizza House
-Active
-8 / 10
-
-Beauty Studio
-Champion
-25 / 25
+Donate (min EGP 5)
+→ Preview & confirm
+→ Provisional conversion (non-withdrawable)
+→ Recipient may decline within 7 days
+   → Declined → fully reversed: sender's exact points restored; recipient provisional credit removed
+   → Day 7, no decline → Finalized; recipient Payout Balance origin hold clock starts
 ```
 
-The exact commission percentage is not displayed in the user-facing experience.
+During the 7-day window the recipient sees the credit labeled "Pending decline window — not yet withdrawable." After day 7 the conversion is final and the recipient cannot decline it (except through refund/chargeback/fraud clawback).
 
-Actual EGP earnings are displayed.
+## 27.5 Payout Balance (Recipient)
 
----
+Payout Balance is a separate EGP balance shown only when the recipient has a credit. It is not Points: it cannot be spent with merchants, gifted, transferred, or converted back to points.
 
-# 27.2 Referral Sharing
+Each credit entry shows:
 
-Primary action:
+* gross converted amount, commission deducted, and net Payout Balance credit,
+* state: Provisional (decline window) / On hold (with maturity date by origin: Promo T+14, Funded T+21, Purchased T+30 days from finality) / Available / Withdrawn / Reversed,
+* for mixed-origin conversions, proportional lots with their separate maturity dates (e.g., "EGP 30 available [date]; EGP 20 available [date]"),
+* for converted donations, the post-decline-window maturity date.
 
-> **Share Your Referral**
+At MVP, if the legal-accrual gate is not approved, the surface does not offer conversion; if accrual is approved, the balance is shown as **non-withdrawable** and the withdrawal action is absent/disabled with "Withdrawals aren't available yet."
 
-Secondary:
+## 27.6 Withdrawal UX (Stage 2 Only)
 
-> Copy Link
+Withdrawal is OFF at MVP and Stage 2 only. When enabled, the flow shows:
 
-The experience should prioritize native sharing.
+1. **Available to withdraw** — matured, KYC-cleared lots only, and the minimum withdrawal of EGP 100.
+2. **KYC status and limits** — No KYC cannot withdraw; Tier 1 (standard KYC) up to EGP 10,000/month; Tier 2 (enhanced KYC) higher limits per partner and law. KYC is completed through secure compliance surfaces.
+3. **Destination** — the recipient's own verified PayPal or Egyptian bank account, name-matched to identity. Adding or changing a destination starts a cooling period; third-party accounts are rejected.
+4. **Fee disclosure** — no Aura withdrawal fee; the conversion commission was already applied at conversion finality; any partner/processor/FX fees are shown before confirmation.
+5. **Confirmation and states:**
 
----
+```text
+Requested → Validated → Processing with payout partner → Paid
+                                      ↘ Failed — returned to Payout Balance (with reason)
+```
 
-# 27.3 Referral Progress
+Failed payouts return to the Payout Balance; repeated failures may require re-verification. A negative Payout Balance (after clawback) blocks withdrawals and offsets future credits, with a clear explanation.
 
-Progress should be expressed in behavioral terms.
+## 27.7 Prohibited Activity and Reporting
 
-Example:
-
-> 8 of 10 successful referrals
-
-rather than exposing the underlying economic rate.
+Surfaces must not offer free-form PP transfer, PP cash-out, third-party payout, or resale/trading. Self-gifting, self-donation, ring gifting, or buy→gift→payout attempts are blocked with a generic policy message; support explains the policy without revealing detection signals. Users can report suspected abuse via the standard report flow.
 
 ---
 
@@ -1251,10 +1335,12 @@ Order detail contains:
 * purchased items,
 * price,
 * discount,
+* points applied (PP) where used,
 * total paid,
 * transaction status,
 * redemption instructions,
-* reward outcome,
+* points earned, pending, or reversed,
+* refund/chargeback adjustment note where applicable,
 * support action.
 
 ---
@@ -1274,7 +1360,9 @@ Discount
 ↓
 Payable Total
 ↓
-Reward Information
+Points Applied (optional)
+↓
+Points Earned Preview
 ↓
 Payment Method
 ↓
@@ -1289,8 +1377,9 @@ The user must know:
 
 * what they are buying,
 * from whom,
-* how much they pay,
-* what reward they receive,
+* how much they pay (including any points applied and the remaining card amount),
+* whether points were applied (and that points-paid portions do not earn cashback),
+* what points they will earn, if any,
 * and what happens next.
 
 ---
@@ -1329,6 +1418,18 @@ The user should not be encouraged to initiate another payment while the current 
 
 ---
 
+# 29.5 Points Tender States
+
+When points are used at checkout:
+
+* **Points applied:** show `Points applied: − EGP X.XX (Y PP)` and `Card payment: EGP Z.ZZ`, with a single payable total before confirmation. The CTA shows the card amount (`Pay EGP Z.ZZ`) when points cover part, or `Pay with Points` when they cover the full amount.
+* **Insufficient points:** the toggle caps at the server-provided available balance; the user cannot apply more than available.
+* **Server revalidation:** if the balance or price changed before confirmation, the app refreshes the tender split and shows the updated payable amount before re-confirming.
+* **Pending/unknown payment:** if card authorization is pending while points were reserved, show "We're checking your payment" and do not let the user spend points elsewhere; if the card payment fails, reserved points return to the balance and the app says so.
+* **Success:** show points applied and points earned (if any) as separate lines. Points-paid portions earn no cashback.
+
+---
+
 # 30. Payment Success
 
 After verified payment success:
@@ -1343,7 +1444,7 @@ EGP 120
 [View Order]
 ```
 
-Reward information may be shown where applicable.
+Reward information may be shown where applicable. Where points were used, show `Points applied: −Y PP` and `Points earned: +Z PP (pending)` separately.
 
 ---
 
@@ -1523,10 +1624,11 @@ The user can request a refund through the order where eligible.
 
 The interface displays:
 
-* refund eligibility,
+* refund eligibility and the applicable policy (merchant refund policy; for Purchased PP, App Store/Google Play vs web rules in §37.4),
 * relevant deadline,
-* refund amount,
-* reward reversal consequences where applicable.
+* refund amount and destination (original payment method),
+* points reversal consequences where applicable (§37.1, §37.3),
+* delivery fee and tip handling where applicable (delivery-fee refunds reverse the delivery revenue/tip separately and never recalculate MNS/POF).
 
 ---
 
@@ -1536,7 +1638,7 @@ Before submission:
 
 > Request refund?
 
-> This may reverse the cashback or referral rewards associated with this transaction.
+> This may reverse the Platform Points earned on this transaction. Points you earned and already spent may create a negative points adjustment against future cashback.
 
 Primary:
 
@@ -1559,20 +1661,73 @@ Refund Rejected
 
 ---
 
-# 38. Reward Reversal UX
+# 37.3 Points Reversal and Payout Cascade UX
 
-If a transaction is refunded after reward credit:
+If a transaction is refunded or charged back after points were credited:
 
-> **Cashback adjusted**
+* the user sees a points adjustment entry: original points, reversed amount, reason (refund/chargeback), and resulting balance;
+* if the points were already spent, the app explains that the reversal creates a points adjustment that offsets future cashback (a negative balance), not a cash charge;
+* if the points were gifted or donated and converted, the recipient's Payout Balance is reduced by the corresponding credit and the commission reverses; if the recipient already withdrew, the recipient sees a negative Payout Balance/offset notice and further withdrawals are blocked pending recovery;
+* the app never says the reward was "deleted" without explanation and never uses the word "forfeiture" for a refund/chargeback reversal.
+
+---
+
+# 37.4 Purchased PP Refund UX (Stage 2 Only)
+
+Purchased PP is not available at MVP. When enabled:
+
+* **App Store / Google Play purchases:** the refund action directs the user to Apple/Google (the store handles and decides the refund). Aura displays a clear message that Aura cannot directly refund store purchases and shows how to request it from the store. If the store approves, Aura reverses only the unspent Purchased PP.
+* **Web purchases:** the user submits a support ticket; refunds are generally final except where local law requires otherwise, are for **unspent** balance only, and return to the original payment method, less any non-refundable payment/FX fees. FX differences are disclosed.
+* **Spent/gifted/converted points:** shown as generally non-refundable except where mandatory law requires otherwise.
+* **Chargeback:** the surface warns that disputing with a bank instead of the store/support may freeze points and Payout Balance, create a negative balance, require recovery, and lead to account suspension or ban.
+
+Ids used in UI: `REFUND_REQUESTED`, `REFUND_PROCESSING`, `REFUNDED`, `REFUND_REJECTED`, `REFUND_STORE_REDIRECT`, `REFUND_UNSPENT_ONLY`.
+
+---
+
+# 38. Points Reversal, Expiry and Forfeiture UX
+
+## 38.1 Reversal (Refund / Chargeback)
+
+If a transaction is refunded after points were credited:
+
+> **Points adjusted**
 
 The user should see:
 
-* original reward,
+* original points,
 * reversed amount,
 * reason,
-* resulting balance.
+* resulting balance or negative adjustment.
 
-The system should avoid language that suggests the reward was deleted without explanation.
+The system should avoid language that suggests points vanished without explanation.
+
+## 38.2 Promo Points Inactivity Expiry
+
+Promo Points expire only after 24 consecutive months of account inactivity, with at least 30 days' prior notice (in-app and email/SMS where available). The notice states:
+
+* the Promo Points amount that will expire,
+* the expiry date,
+* that signing in or completing eligible account activity (spending points, sending a gift/donation, or a completed transaction) resets the inactivity clock,
+* that merchant-funded and purchased points do not expire on a time basis while the account is open and in good standing.
+
+If the user signs in or completes eligible activity before expiry, the clock resets and the notice is withdrawn. Expiry is shown as a points entry "Promo Points expired — account inactive", never as cash or revenue to the user.
+
+## 38.3 Voluntary Account Deletion (30-Day Grace)
+
+Deleting an account is a destructive action (§76). The UX shows a confirmation explaining:
+
+* a **30-day grace period** begins; the user can cancel deletion during this period and keep the account;
+* normal rules apply during grace (points can be spent; matured Payout Balance may be withdrawn only if Stage 2 withdrawal is live and the account is not frozen);
+* if deletion becomes effective, **all remaining Platform Points are forfeited without refund**, except where mandatory law requires otherwise;
+* if a Payout Balance exists, unpaid amounts are handled under the licensed partner's rules and applicable law (not automatically erased or treated as cash by Aura);
+* required financial/AML/tax records are retained as required by law while personal data is removed or de-identified.
+
+State surface: `Account active → Deletion scheduled (grace ends [date]) → [Cancel deletion] · [Account deleted]`.
+
+## 38.4 Ban or Termination
+
+If an account is banned or terminated, the notice explains that remaining Platform Points are forfeited without refund except where mandatory law requires otherwise, and that any Payout Balance is frozen and handled under partner rules and applicable law. Proven fraud/chargeback losses may be offset. The support route is shown.
 
 ---
 
@@ -1584,9 +1739,10 @@ Categories:
 
 ```text
 Transactions
-Rewards
+Points
+Gifts & Donations
+Payout Balance
 Businesses
-Referrals
 Promotions
 Account
 ```
@@ -1643,21 +1799,33 @@ CTA:
 
 ---
 
-## Rewards
+## Points
 
-> **No rewards yet**
+> **No points yet**
 
-> Your cashback will appear here after eligible transactions.
+> Your cashback will appear here as Platform Points after eligible purchases.
 
 ---
 
-## Referrals
+## Gifts & Donations
 
-> **No referral activity yet**
+> **No gifts or donations yet**
 
-CTA:
+> Gifts you send or receive, and donations on live streams, will appear here with their status.
 
-> **Start Sharing**
+CTA (only where eligible and live):
+
+> **Explore Live**
+
+---
+
+## Payout Balance
+
+Shown only when the recipient has a credit:
+
+> **No Payout Balance yet**
+
+> When a gift or donation is converted, the net amount appears here as Payout Balance (EGP).
 
 ---
 
@@ -1962,7 +2130,7 @@ Privacy
 Language
 Appearance
 Payments
-Rewards
+Points & Payout
 Security
 Support
 ```
@@ -2011,6 +2179,8 @@ EGP 1,250.00
 Actual formatting is standardized across the application.
 
 Users should not be exposed to unnecessary internal financial precision.
+
+Platform Points are displayed as points with an EGP equivalent for in-app pricing/display (e.g., `120 PP (≈ EGP 120.00)`). Foreign-currency displays are indicative at the daily reference rate and never a guaranteed conversion. Where Purchased PP is available (Stage 2), the price screen shows the total payable including applicable taxes and notes that in-app prices are higher than web because store commissions (up to 30%) apply; the price is rounded to the store's available price tier and displayed before purchase.
 
 ---
 
@@ -2061,8 +2231,8 @@ Aura links should support direct opening of:
 * product,
 * service,
 * post,
-* referral,
-* order.
+* gift or donation (where available),
+* order or Payout Balance activity.
 
 If the user is not authenticated:
 
@@ -2178,22 +2348,44 @@ Redeem
 
 ---
 
-# 65. Core Journey — Referral
+# 65. Core Journey — Send a Gift, Convert and Receive Payout Balance
 
 ```text
-Personal Purchase
+Chat / Story / Live Stream
  ↓
-Referral Eligibility
+Compose Gift / Donation (eligible 18+, min amount)
  ↓
-Referral Dashboard
+Server Preview: commission, net Payout Balance, decline/escrow rule
  ↓
-Share
+Confirm
  ↓
-Referred User
+Gift held in escrow 72h  |  Donation provisional 7 days
  ↓
-Qualifying Transaction
+Recipient accepts / releases  |  Recipient does not decline by day 7
  ↓
-Reward
+Conversion finalizes: recipient Payout Balance (EGP) credited
+ ↓
+Recipient sees Payout Balance and origin hold maturity
+ ↓
+[Stage 2] KYC + withdrawal to own verified PayPal / bank (min EGP 100)
+```
+
+---
+
+# 65A. Core Journey — Earn, Spend and Expire Points
+
+```text
+Discover / Activity
+ ↓
+Complete eligible purchase at business merchant (MNS ≥ EGP 150)
+ ↓
+Card-paid share earns cashback in Platform Points (Aura-funded inside the pair's 3-calendar-month window; merchant-funded after if enabled)
+ ↓
+Points available after completion
+ ↓
+Spend points at checkout (fully or partially) OR gift/donate (→ recipient Payout Balance)
+ ↓
+If unused Promo Points: 24 consecutive months inactivity → ≥30-day notice → expiry
 ```
 
 ---
@@ -2332,14 +2524,17 @@ Package Card
 CTA Button
 Filter Chip
 Status Badge
-Reward Balance
+Points Balance
+Points Tender Control
+Payout Balance Card
+Gift Preview Sheet
+Conversion Disclosure
 Order Card
 Order Timeline
 QR Redemption View
 Notification Item
 Comment Card
 Post Card
-Referral Progress
 Empty State
 Error State
 Loading State
@@ -2416,7 +2611,9 @@ Buy Pizza
 Book Service
 Claim Offer
 Reserve Spot
-Use Cashback
+Use Points
+Send Gift
+Donate
 ```
 
 Payment CTAs may additionally include amount:
@@ -2456,8 +2653,10 @@ Claim
 Book
 Reserve
 Purchase
-Cashback
-Referral
+Platform Points
+Gift
+Donation
+Payout Balance
 Order
 Redeem
 ```
@@ -2480,11 +2679,16 @@ Avoid exposing terms such as:
 
 * POF,
 * UCB,
+* CEM,
+* CFEM,
+* MUCM,
 * RC,
 * MRM,
-* platform contribution.
+* PP class labels (`PROMO_PP`, `FUNDED_PP`, `PURCHASED_PP`),
+* platform contribution,
+* budget guardrails.
 
-These belong to internal or merchant-facing financial contexts, not normal consumer UX.
+These belong to internal or merchant-facing financial contexts, not normal consumer UX. Exception: the conversion commission, the escrow/decline windows, origin hold durations, minimum withdrawal, and store-pricing explanation must be disclosed in plain language before commitment.
 
 ---
 
@@ -2500,19 +2704,134 @@ Examples:
 
 > Cashback is pending.
 
-> Cashback available.
+> Cashback available as Platform Points.
 
 > Offer expired.
 
 > Refund requested.
 
+> Points adjusted after refund.
+
+> Your gift is held for 72 hours. If it isn't accepted, your points return to you.
+
+> Your gift was converted. The recipient received Payout Balance, not points.
+
+> Payout Balance withdrawal isn't available yet.
+
+> Unused Promo Points expire after 24 consecutive months of account inactivity. We'll notify you at least 30 days before expiry.
+
+> Deleting your account starts a 30-day grace period. After that, remaining Platform Points are forfeited without refund, except where the law requires otherwise.
+
 Avoid ambiguous wording such as:
 
 > Something happened.
 
+Also avoid banned wording:
+
+> Withdraw your cashback / points.
+
+> Cashback forfeited because you hit the monthly cap.
+
+> The merchant's first three months (merchant-wide clock).
+
+> Referral earnings. (Monetary referral is retired.)
+
 ---
 
-# 80. Final UX Architecture
+# 80. PP, Gifting and Payout Balance Surface Requirements
+
+## 80.1 Surface Map
+
+| Surface | Must show | Must not show / do |
+|---|---|---|
+| Points balance (§25) | One spendable PP amount with EGP equivalent, pending separately, points activity | Internal classes, "wallet", "withdraw", cash framing |
+| Points activity entry (§25.1) | Amount, merchant/source, date, status, order/gift link | Funding formula, class tags |
+| Checkout points tender (§25.2, §29.5) | Toggle, applied PP and EGP, remaining card amount, note that points-paid portion earns no cashback | Cashback estimate computed on points-paid share |
+| Gift composer / preview (§27.2) | Gross PP, commission rate/amount, net Payout Balance, 72h escrow, decline rule, withdrawal not live | "Recipient receives your Points"; hidden fees |
+| Gift status (§27.3) | Sent/held, accepted/converted, declined/returned, timed out/returned | Conversion without commission disclosure |
+| Donation composer / preview (§27.2, §27.4) | Minimum EGP 5, commission, net Payout Balance, 7-day decline window | Promise of immediate withdrawable cash |
+| Payout Balance (§27.5) | Net credit, commission, state (provisional/hold/available/withdrawn/reversed), maturity dates per origin lot | Points/PP mixing; "bank account"; spend/gift/transfer actions; withdrawal when Stage 2 is off |
+| Withdrawal (§27.6, Stage 2) | Available matured amount, EGP 100 minimum, KYC tier limit, own verified destination, pass-through fees disclosure, states | Withdrawal when stage flag off; third-party destination; launch-date promises |
+| Account closure (§38.3) | 30-day grace, cancellation path, forfeiture disclosure, Payout handling | One-tap deletion without consequence disclosure |
+| Store pricing (Stage 2) | Total price incl. tax, rounded store tier, higher-than-web explanation due to store commissions up to 30% | Undisclosed tax; blaming Aura for store commission |
+| Expiry notice (§38.2) | Amount, expiry date, reset condition, 30-day notice | Expiry of Funded/Purchased points; expiry without notice |
+
+## 80.2 Mandatory Copy
+
+* "Platform Points are a virtual item you can spend in Aura. They have no cash value outside Aura, are not transferable except through designated gifting, and can't be withdrawn directly."
+* "When a gift or donation is converted, the recipient receives Payout Balance in EGP — not Platform Points. Aura's all-in conversion commission is [rate] (typically around 50%); no separate Aura withdrawal fee applies. Third-party processor or bank fees may apply at withdrawal."
+* "Payout Balance is not spendable, giftable, transferable, or convertible back to Points."
+* "Payout Balance withdrawal is not available at MVP." / "Not available yet — planned for a later stage." (no date promises)
+
+## 80.3 Accessibility and Inclusion
+
+Gift previews, points tender controls, and Payout Balance cards must meet the accessibility rules in §45 (screen reader labels include PP and EGP amounts; state is not conveyed by color alone; bottom sheets remain scrollable with large text/RTL). Error states for age/KYC must be plain-language and localizable in Arabic and English.
+
+---
+
+# 81. Age, KYC and Restricted States
+
+## 81.1 Age Gate
+
+* Surfaces: sending or receiving a gift/donation, buying Purchased PP (Stage 2), and accruing/withdrawing a Payout Balance.
+* Requirement: 18+ (or local age of majority; **19+ in South Korea**), verified where required. Age status comes from the server-side compliance store.
+* Not verified: show a clear explanation of why the feature requires age eligibility, the local threshold, and how to verify; disable the action; never initiate payment.
+* Verified: proceed normally; do not re-prompt unnecessarily.
+
+## 81.2 KYC States (Stage 2 Withdrawal)
+
+```text
+Not started
+In progress (document capture / liveness)
+Pending review
+Verified — Tier 1 (≤ EGP 10,000 withdrawal per month)
+Verified — Tier 2 (higher limits per partner/legal)
+More information needed
+Rejected (reason + appeal/support route)
+```
+
+KYC capture uses secure, compliant surfaces; documents are never shown to merchants or other users, and are retained only per `DAT-016` / `PPT-031`. Users see tier limits and monthly usage in plain language.
+
+## 81.3 Blocked and Restricted States
+
+| State | UX |
+|---|---|
+| Self-gift / self-donation | Generic "This gift can't be sent" — never reveal detection logic |
+| Gift/donation velocity cap | Explain the daily/monthly receive limit without disclosing risk thresholds |
+| Risk hold / account freeze | "This action is temporarily unavailable while we review your account. Contact support." Show no sensitive signals |
+| Destination name mismatch | "The payout account name must match your verified identity." Offer re-entry/verification |
+| Processing / partner outage | "We're checking your payout" — do not imply success or failure; no duplicate request |
+
+---
+
+# 82. Promo Window, Expiry and Forfeiture Disclosure Surfaces
+
+## 82.1 Promo Window Disclosure
+
+* Customer-facing reward terms state: "Aura funds base cashback for your first three calendar months with each business, starting from your first qualifying completed purchase at that business (minimum purchase EGP 150). After that, cashback at that business depends on the business enabling it."
+* Activity/business/cashback surfaces must not imply a merchant-wide clock or "three active months"; the window does not pause or extend.
+* When a pair's window ends, the app does not need a pop-up; the terms and help center remain accurate. Where cashback is no longer offered because the merchant disabled it, show "No cashback at this business right now" rather than "cashback expired".
+* Where Aura budget pauses apply, the customer-facing effect is simply that Aura-funded cashback is unavailable on affected transactions; no "extension" is promised.
+
+## 82.2 Promo Expiry Notice
+
+* Sent at least 30 days before expiry, in-app and email/SMS where available.
+* Shows affected Promo Points amount, expiry date, and how to reset the inactivity clock (sign in or complete eligible activity).
+* If activity resets the clock, retire the notice and show the updated status in Points terms.
+* User-facing terms must state: Promo Points expire after 24 consecutive months of inactivity; merchant-funded and purchased points do not expire on a time basis while the account is open and in good standing.
+
+## 82.3 Closure and Forfeiture Disclosures
+
+* Signup and terms disclose: deletion has a 30-day grace period; after effective deletion remaining points are forfeited without refund except where mandatory law requires otherwise; ban/termination forfeits remaining points; Payout Balance is frozen and handled under the licensed partner's rules and applicable law.
+* Destructive-action screens follow §76 and §38.3.
+
+## 82.4 Stage-Gated Feature Labels
+
+Help-center and settings entries for Stage 2 features (withdrawal, Purchased PP, virtual card POS) may exist only if labeled "Not available yet" and describing eligibility, age, KYC, holds, fees, and store-pricing rules without promising dates or suggesting they are live. iOS social gifting follows the current platform-availability decision and is not advertised on iOS while deferred.
+
+---
+
+# 83. Final UX Architecture
 
 Aura's consumer experience is organized as:
 
@@ -2545,14 +2864,14 @@ Aura's consumer experience is organized as:
           │
         USER
           │
-   Rewards / Orders /
-   Saves / Referrals /
+   Points / Gifts / Orders /
+   Payout Balance / Saves /
    Following / Settings
 ```
 
 ---
 
-# 81. UX Definition of Done
+# 84. UX Definition of Done
 
 Phase 6 is complete when every MVP consumer journey has:
 
@@ -2593,8 +2912,12 @@ The UX must cover at minimum:
 * claim,
 * payment,
 * redemption,
-* cashback,
-* referrals,
+* cashback / Platform Points,
+* points tender at checkout,
+* gifts and donations (preview, escrow, decline, conversion),
+* Payout Balance (provisional, hold, available; withdrawal disabled state at MVP),
+* expiry and forfeiture disclosures,
+* age/KYC eligibility states,
 * social,
 * notifications,
 * profile,
@@ -2603,7 +2926,7 @@ The UX must cover at minimum:
 
 ---
 
-# 82. Phase 6 Final Position
+# 85. Phase 6 Final Position
 
 Aura's UX is built around one continuous experience:
 
@@ -2629,7 +2952,7 @@ The Business is the destination for deeper evaluation.
 
 Commerce turns discovery into measurable action.
 
-Rewards create an additional reason to return.
+Platform Points, gifting and conversion create an additional reason to return while remaining honest that points are virtual items, conversion is disclosed, and Payout Balance withdrawal is a later stage.
 
 Social and following create persistent relationships.
 
@@ -2641,4 +2964,4 @@ The intended user perception is simple:
 
 ---
 
-**End of Phase 6 — User Experience (UX) — Detailed Specification**
+**End of Phase 6 — User Experience (UX) — Detailed Specification (Version 2)**

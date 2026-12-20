@@ -1,10 +1,11 @@
 # Aura — Phase 3.2: Delivery Monetization & Rider Economics
 
-**Date:** September 24, 2026
-**Document Status:** Locked Specification
-**Parent Document:** Phase 3 — Business Model & Economics
-**Related Document:** Phase 3.1 — Monetization Architecture & Revenue Sources
-**Related Document:** Phase 5 — Commercial & Product Rules v2
+**Date:** September 24, 2026 · **v2 alignment:** December 20, 2026
+**Document Status:** Locked Specification — v2 aligned (PP-Integrated, Virtual Items Policy Edition)
+**Parent Document:** Phase 3 — Business Model, Economics & Monetization (Unified Final, Virtual Items Policy Edition) — **authoritative economics**
+**Related Documents:** Phase 3.1 — Monetization Architecture & Revenue Sources v2; Phase 5 — Commercial & Product Rules v3; Phase 5.1 — Technical Product Rules v2; Phase 5.2 — Business CX Operations FAQ
+
+> **Alignment note:** Delivery remains a separate revenue layer: Aura earns **11% of the completed delivery fee**, the rider receives **89% of the fee plus 100% of tips**, and tips are never Aura revenue. Delivery fees and tips are excluded from **MNS, POF, cashback, CEM, and Promo Window** calculations. **No surge pricing and no small-order penalties** apply (Phase 3 TRA-009/TRA-010). Referrer-subscription lines and the old flat “8.5–11%” merchant POF example are removed. Where this document conflicts with Phase 3 v2, **Phase 3 prevails**.
 
 ---
 
@@ -173,6 +174,8 @@ Customer Tip
 Aura must not apply the merchant POF to the delivery fee.
 
 This prevents double monetization of the same delivery value.
+
+**Exclusion from transaction economics:** Delivery fees and tips are excluded from **MNS, POF, cashback eligibility/formula, cashback-eligible MNS (CEM), CEM per-transaction caps, and Promo Window** calculations (Phase 3 §13). A delivery order's merchant transaction economics are computed only on the item/subtotal MNS; the delivery fee and tip are separate line items and never enter the cashback or Promo funding base.
 
 ---
 
@@ -351,7 +354,7 @@ Customer Tip
       ↓
 Tip Ledger
       ↓
-Rider Wallet / Earnings
+Rider Earnings Ledger / Earnings Balance
 ```
 
 No portion of the tip is recognized as Aura revenue.
@@ -534,11 +537,11 @@ Any mandatory fee must be:
 
 ---
 
-# 19. Dynamic Pricing Guardrail
+# 19. No Surge Pricing; Predictable Delivery Pricing
 
-Aura may eventually use operational pricing adjustments where necessary to maintain delivery availability.
+**Aura does not use surge pricing** on delivery fees (Phase 3 v2 TRA-009). **Small-order penalties are prohibited** (TRA-010). The delivery model prioritizes transparent, predictable pricing.
 
-However, any dynamic pricing mechanism must follow these rules:
+Any delivery pricing mechanism must still follow these rules:
 
 ```text
 Must be calculated before confirmation
@@ -549,9 +552,7 @@ Must not be manually changed by riders
 Must not create hidden charges
 ```
 
-Dynamic pricing is not required for the initial MVP.
-
-The initial delivery model should prioritize predictable pricing.
+No surge or dynamic-demand multiplier is permitted under this edition. Any future change requires a Phase 3 amendment.
 
 ---
 
@@ -577,7 +578,7 @@ Final Delivery Fee
 Minimum Delivery Fee
 ```
 
-The minimum must be determined using actual operating economics rather than arbitrary pricing.
+The minimum must be determined using actual operating economics (route, distance, time, and service cost) rather than arbitrary pricing. It must never operate as a **small-order penalty** tied to order value (Phase 3 TRA-010) or as **surge pricing** (TRA-009).
 
 ---
 
@@ -761,10 +762,10 @@ Rider Earnings
 Consider:
 
 ```text
-Order Value = EGP 500
+Order Value (MNS) = EGP 500
 Delivery Fee = EGP 100
 Tip = EGP 20
-Merchant POF Rate = 11%
+Category = C1 (Food & Beverage), POF = 8.5% (category ladder; illustrative)
 ```
 
 Merchant transaction economics:
@@ -772,10 +773,12 @@ Merchant transaction economics:
 ```text
 POF
 =
-EGP 500 × 11%
+EGP 500 × 8.5%
 =
-EGP 55
+EGP 42.50
 ```
+
+VAT on POF, where applicable, is separate (illustrative 14% = EGP 5.95 and is not Aura revenue).
 
 Delivery economics:
 
@@ -799,7 +802,7 @@ EGP 89
 = EGP 109 total rider earnings
 ```
 
-Aura's gross commercial revenue from the transaction is therefore:
+Aura's gross commercial revenue from the transaction plus delivery is therefore:
 
 ```text
 POF Revenue
@@ -807,15 +810,15 @@ POF Revenue
 Delivery Revenue
 
 =
-EGP 55
+EGP 42.50
 +
 EGP 11
 
 =
-EGP 66
+EGP 53.50
 ```
 
-The EGP 20 tip is not included in Aura revenue.
+The EGP 20 tip is not included in Aura revenue. The delivery fee and tip are excluded from MNS, POF, cashback, CEM, and Promo Window calculations; only EGP 500 is the merchant MNS. POF rates follow the Phase 3 category ladder (C1/C2 8.5% down to C11 2.5%; individually listed items ×0.70), not a flat 11%.
 
 ---
 
@@ -858,7 +861,6 @@ Delivery Platform Fee
 
 LAYER 2 — RECURRING SOFTWARE
 Merchant subscriptions
-Referrer subscriptions
 AI subscriptions / add-ons
 
 LAYER 3 — MERCHANT MARKETING
@@ -872,7 +874,15 @@ Implementation
 Integrations
 SLA / support
 
-LAYER 5 — FUTURE COMMERCIAL PRODUCTS
+LAYER 5 — SOCIAL PAYMENTS (conditional)
+Gift / donation conversion commission (50% all-in default; Android/web; iOS decision-gated)
+
+LAYER 5b — PP COMMERCE (Stage 2, licensing-gated)
+Purchased PP issuance
+Payout Balance withdrawal
+(principal is safeguarded customer funds, never Aura revenue)
+
+LAYER 6 — FUTURE COMMERCIAL PRODUCTS
 Mission campaign management
 Advanced APIs
 Aggregate benchmark products
@@ -895,8 +905,6 @@ Delivery Revenue
 +
 Merchant Subscription Revenue
 +
-Referrer Subscription Revenue
-+
 Advertising Revenue
 +
 Sponsored Discovery Revenue
@@ -904,6 +912,8 @@ Sponsored Discovery Revenue
 AI Revenue
 +
 Enterprise Revenue
++
+Gift Conversion Commission Revenue
 +
 Future Approved Revenue
 ```
@@ -916,7 +926,7 @@ Delivery Revenue
 Σ(Delivery Fee × 11%)
 ```
 
-Tips are excluded from this formula.
+Tips are excluded from this formula. Also excluded from Aura revenue: VAT, gateway/store/issuer/payout-processor/FX pass-through fees, rider tips, merchant-funded cashback, PP reserve deposits, Purchased PP principal, and Payout Balance principal.
 
 ---
 
@@ -1367,11 +1377,9 @@ Aura must validate delivery profitability using the 11% platform allocation with
 
 ---
 
-## Decision #100 — Predictability Is the Initial Delivery Principle
+## Decision #100 — Predictability Is the Delivery Pricing Principle
 
-The MVP prioritizes transparent and predictable delivery pricing.
-
-Dynamic pricing may be introduced later only if it is explicitly disclosed, bounded, and economically justified.
+Aura prioritizes transparent and predictable delivery pricing. **No surge pricing and no small-order penalties** apply (Phase 3 v2 TRA-009/TRA-010). Any future change requires a Phase 3 amendment.
 
 ---
 
@@ -1390,7 +1398,7 @@ Aura's complete transaction monetization architecture is now:
               MNS                         Delivery Fee
                 │                               │
                 ▼                               ▼
-              POF 8.5–11%                    11%
+              POF 2.5–8.5% (ladder)          11%
                 │                               │
                 ▼                               ▼
               AURA                            AURA

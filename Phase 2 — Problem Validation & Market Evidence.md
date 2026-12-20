@@ -3,9 +3,11 @@
 ## Phase 2 — Problem Validation & Market Evidence
 
 **Document Type:** Public-Facing Market Evidence & Hypothesis Foundation
-**Status:** Definitive
+**Status:** Definitive — v2 alignment (December 20, 2026)
 **Precedes:** Phase 2.1 — Product Definition, Validation & Specification
 **Chronology:** Follows Phase 1 — Product Strategy & Technical Definition
+
+> **Supersession note (December 20, 2026):** The monetary referral architecture is retired. Legacy Phase 2 hypotheses **H8** (optional business-funded referral commission) and **H10** (single global referrer tier) are **retired** and replaced below with merchant cashback/MUCM, PP spend, and gift-conversion hypotheses; a Payout Balance hypothesis is added as H11. The authoritative validation hypothesis register is **Phase 4 v2 H1–H11** (H8 Cashback & Platform Points Effectiveness; H9 Promo Window & Merchant-Funded Cashback Lifecycle; H10 Gift/Donation Conversion & Payout Balance; H11 Platform Economic Viability). Financial rates are defined in **Phase 3 — Business Model, Economics & Monetization (Unified Final, Virtual Items Policy Edition)**. Evidence and market findings below are otherwise retained as the historical research foundation.
 
 ---
 
@@ -23,7 +25,7 @@ The conclusion of Phase 2 is deliberately conservative:
 
 > Local demand and local supply already exist in Egypt. The mechanisms connecting them are fragmented. Aura's MVP tests whether a dedicated live local commerce layer can reduce that fragmentation and generate measurable value on both sides of the market.
 
-Phase 2 does not lock financial rates. Cashback percentages, referral commissions, merchant match values, and gateway fee structures are defined in Phase 3 and Phase 3.1. Phase 2 tests only whether the **principles** behind those models are accepted by the market.
+Phase 2 does not lock financial rates. Category POF rates, cashback percentages, merchant match (MUCM) values, gift/donation conversion commission, and gateway fee structures are defined in Phase 3 (Unified Final, Virtual Items Policy Edition). The monetary referral architecture is retired. Phase 2 tests only whether the **principles** behind the current model are accepted by the market.
 
 ---
 
@@ -168,7 +170,7 @@ The following require internal field validation and are Tier 3 hypotheses:
 - The specific percentage of Cairo businesses with unused short-term capacity.
 - The specific willingness of Cairo consumers to transact through a discovery-first mobile platform.
 - The specific price sensitivity of Cairo businesses toward a platform-governed cashback model.
-- The specific adoption rate of an optional business-funded referral commission.
+- The specific adoption rate of optional merchant-funded cashback/MUCM and PP spend / gift-conversion behavior (see Phase 2 H8, H10–H11; authoritative Phase 4 v2 H8–H11).
 
 These are addressed in Section 7 as hypotheses with explicit validation thresholds.
 
@@ -176,7 +178,7 @@ These are addressed in Section 7 as hypotheses with explicit validation threshol
 
 ## 5. Competitive Landscape
 
-Aura operates in a market with established players across adjacent categories. No Egyptian player currently combines real-time geospatial discovery with a unified transaction, cashback, and referral engine for local businesses.
+Aura operates in a market with established players across adjacent categories. No Egyptian player currently combines real-time geospatial discovery with a unified transaction, Platform Points cashback, and local merchant value engine for local businesses.
 
 | Category | Example Players | What They Do | Aura's Differentiation |
 |---|---|---|---|
@@ -184,21 +186,21 @@ Aura operates in a market with established players across adjacent categories. N
 | Deals / coupons | Waffarha, Cobone | Pre-purchased vouchers, batch campaigns | Aura is real-time, location-native, and continuous |
 | Social commerce | Instagram, Facebook Shops | Unstructured posts, no map, no transaction ledger | Aura is structured, geospatial, and commerce-native |
 | Maps | Google Maps | Static directory listings, no live activity layer | Aura is live, activity-driven, and transactional |
-| Cashback | Bank loyalty programs | Card-tied, closed-loop, limited merchant network | Aura is open-loop, business-funded, and universal |
+| Cashback | Bank loyalty programs | Card-tied, closed-loop, limited merchant network | Aura combines open discovery with centrally governed, platform- and merchant-funded PP cashback |
 | Telecom / bank super-apps | Vodafone Cash, Etisalat Cash | Wallet-first, payments-centric, limited merchant content | Aura is discovery-first and commerce-native |
 | Hyperlocal delivery | Breadfast, Rabbit | Vertical-specific delivery (grocery, pharmacy) | Aura is category-agnostic and activity-driven |
 | Merchant SaaS | Foodics, Ordable | Back-office operations for merchants | Aura is demand-facing and consumer-acquisition focused |
 
 ### 5.1 Locked Positioning Statement
 
-> **Aura is the only Egyptian platform combining real-time geospatial discovery with a unified transaction, cashback, and referral engine for local businesses.**
+> **Aura is the only Egyptian platform combining real-time geospatial discovery with a unified transaction, Platform Points cashback, and local merchant value engine for local businesses.**
 
 ### 5.2 Competitive Moats
 
 - **Two-sided transaction ledger** — Immutable, auditable, shared between business and user.
-- **Platform-governed cashback** — A centrally managed reward mechanism that no Egyptian competitor currently operates at scale.
+- **Platform-governed cashback and PP** — A centrally managed virtual-item reward system with per-user, per-merchant Promo Windows; no Egyptian competitor currently operates it at scale.
 - **Activity-first map** — Live business opportunities, not static pins.
-- **Optional business-funded referral** — A growth engine that is opt-in and self-financing for the business.
+- **Merchant-funded cashback and MUCM (opt-in)** — A self-financing growth engine merchants enable prospectively after their Promo Window; the monetary referral model is retired.
 
 ---
 
@@ -250,9 +252,10 @@ These hypotheses test **acceptance of model principles**, not specific rates. Al
 | ID | Hypothesis | Validation Threshold | Invalidation Threshold | Measurement |
 |---|---|---|---|---|
 | **H7** | Businesses accept a platform-governed cashback model in which Aura centrally determines the reward rate rather than leaving it merchant-configurable. | ≥70% of pilot businesses accept the principle | <40% accept | Signed contracts |
-| **H8** | A meaningful minority of businesses will enable an optional, business-funded referral commission when offered. | ≥20% of businesses enable it | <5% enable | Settings data |
+| **H8** | Merchants will opt into merchant-funded cashback and MUCM (0/50/75/100% of base UCB) after their per-customer Promo Window when offered cost transparency and a pre-enable prompt. | ≥40% of eligible merchants enable by first month-4 transaction; ≥80% cost comprehension | <15% enable by month 6 or <50% comprehension | Merchant settings, prompt funnel, MUCM/cover distribution, quiz |
 | **H9** | Businesses accept a pass-through gateway fee model in which actual provider charges are billed at cost, without markup. | ≥80% accept the pass-through principle | <50% accept | Signed contracts |
-| **H10** | Merchants prefer a single global referrer tier over merchant-specific tiering in MVP. | ≥60% prefer global tier | <30% | Post-pilot survey |
+| **H10** | Users will spend Platform Points at eligible merchants and use PP-funded gifts/donations when live, treating PP as a spendable virtual item rather than dormant credit. | PP spend ≥40% within 60 days of grant; PP Redeemer Rate ≥50%; gift/donation conversion correctness 100% and comprehension ≥80% | <15% spend within 60 days or conversion/escrow errors in sandbox | PP ledger, spend funnel, gift/donation ledger, disclosure quiz |
+| **H11** | Where legal confirms MVP accrual, a non-withdrawable Payout Balance is understood and safely accounted; Stage-2 withdrawal demand does not drive MVP behavior or imply premature withdrawal. | 100% age gate, exact-lot restoration, 50% default all-in commission correctness; zero live withdrawal; MVP legal gate passed | Any live withdrawal at MVP, escrow/decline error, or comprehension <60% | Legal opinion, sandbox/ledger tests, disclosure quiz |
 
 ---
 
@@ -348,7 +351,7 @@ From this phase onward, all product documentation follows a strict five-tier evi
 | **Tier 1A** | Direct verified evidence | Peer-reviewed, government, or regulator data specific to the target market | CAPMAS, CBE, Egyptian Tax Authority |
 | **Tier 1B** | Analogical verified evidence | Credible third-party research from comparable markets | SOCi, BrightLocal, Baymard |
 | **Tier 2** | Internal measured evidence | Data generated by Aura's own MVP, pilots, or surveys | Conversion rates, onboarding data |
-| **Tier 3** | Product hypothesis | Stated assumption not yet tested | H1–H10 |
+| **Tier 3** | Product hypothesis | Stated assumption not yet tested | H1–H11 |
 | **Tier 4** | Anecdotal / informal | Interviews, observations, unstructured feedback | Founder conversations |
 
 **Rule:** No unsupported percentage is presented as market evidence. If a number cannot be traced to a credible source or generated from measured data, it is not used as a factual statistic. Every statistic in this document carries a tier tag.
@@ -438,9 +441,10 @@ Each of these is measured against explicit thresholds, mapped to the validation 
 | H5 | Businesses value outcomes over exposure | Untested | ≥70% cite sales | — | — |
 | H6 | Two-sided value without ad marketplace | Untested | Positive unit economics on 100 txns | — | — |
 | H7 | Platform-governed cashback accepted | Untested | ≥70% accept principle | — | — |
-| H8 | Optional referral adopted | Untested | ≥20% enable | — | — |
+| H8 | Merchant cashback opt-in/MUCM after window | Untested | ≥40% enable by month 4; ≥80% comprehension | — | — |
 | H9 | Pass-through gateway fee accepted | Untested | ≥80% accept | — | — |
-| H10 | Merchants prefer global referrer tier | Untested | ≥60% prefer global | — | — |
+| H10 | PP spend and gift/donation conversion | Untested | PP spend ≥40% in 60 days; redeemer ≥50%; conversion correct | — | — |
+| H11 | Payout Balance (MVP non-withdrawable) | Untested | Legal gate; 100% escrow/age/commission correctness; zero live withdrawal | — | — |
 
 This scorecard is updated after each validation stage (V1–V4).
 

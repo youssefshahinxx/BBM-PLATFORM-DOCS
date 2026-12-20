@@ -8,6 +8,8 @@
 **Next Phase:** Phase 7.2 — Technical Implementation Roadmap
 **Followed By:** Phase 7.3 — Repository & Infrastructure Setup
 
+> **v2 alignment note (December 20, 2026):** This architecture document predates the PP-Integrated, Virtual Items Policy Edition. Architectural principles (server authority, modular monolith, one canonical database, RLS, integer-piaster append-only ledger, idempotency, provider abstraction) remain current, but every financial/domain example below that mentions **referral functions/roles/tables, five logical ledgers, `prepaid_accounts`, the EGP 20,000 cap, old chat-gift/donation fee percentages, or MVP withdrawal** is **superseded by Phase 3 v2 and Phase 5.1 v2**. Required replacements include: six logical ledgers (User Reward, Merchant, Platform + Payment Clearing, Tax, PP, Payout Balance); PP three-class/lot accounting and Payout Balance origin-lot ledger; pair Promo Window state; gift/donation conversion at the default 50% all-in commission with 72h escrow / 7-day donation decline and Stage-2-only Payout withdrawal; no referral role, function, table, or event; Purchased PP (`PURCHASED_PP`) and virtual card POS as Stage-2 licensing-gated features. Where conflicts remain, **Phase 3 v2 and Phase 5.1 v2 prevail**; rebuild the financial schema/functions from Phase 5.1 v2 before implementation.
+
 ---
 
 # 1. Purpose

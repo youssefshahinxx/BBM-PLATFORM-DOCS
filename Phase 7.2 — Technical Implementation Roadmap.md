@@ -7,6 +7,8 @@
 **Depends On:** Phase 1, Phase 2, Phase 2.1, Phase 3, Phase 3.1, Phase 3.3, Phase 4, Phase 4.1, Phase 5, Phase 5.1, Phase 6, Phase 6.1, Phase 7, Phase 7.1, Phase 8
 **Next Phase:** Phase 7.3 — Repository & Infrastructure Setup
 
+> **v2 alignment note (December 20, 2026):** This roadmap predates the PP-Integrated, Virtual Items Policy Edition. Steps that reference referral UI/attribution/payout, five logical ledgers, prepaid wallets, the EGP 20,000 cap, old chat-gift/donation percentages, or MVP withdrawal are **superseded by Phase 3 v2 and Phase 5.1 v2**. The build order and TypeScript/Supabase/Expo/SvelteKit tooling remain current; implement the v2 financial/domain slices instead: PP three-class ledger (one visible balance), Payout Balance Origin-Lot ledger, pair Promo Window state, gift/donation escrow and 7-day donation decline, default 50% all-in conversion commission, Stage-2-only Payout withdrawal, Purchased PP/virtual card POS behind Stage-2 legal gates, and **no referral financial slice** (non-financial attribution analytics only). Rebuild schema/functions from Phase 5.1 v2; where conflicts remain, **Phase 3 v2 and Phase 5.1 v2 prevail**.
+
 ---
 
 # 1. Purpose

@@ -7,6 +7,8 @@
 **Depends On:** Phase 1, Phase 2, Phase 2.1, Phase 3, Phase 3.1, Phase 3.3, Phase 4, Phase 4.1, Phase 5, Phase 5.1, Phase 6, Phase 6.1, Phase 7, Phase 7.1, Phase 7.2, Phase 8
 **Application Repo:** **separate** `aura` monorepo (this documents workspace stays docs-only). Nothing is scaffolded into the phase-docs repo.
 
+> **v2 alignment note (December 20, 2026):** The repository structure, Supabase/Expo/Cloudflare setup, RLS approach, migrations workflow, and CI/CD below remain current, but the starter financial SQL/functions/views/Edge Functions predate the PP-Integrated, Virtual Items Policy Edition. Replace before implementation: `roles` include no `referrer`; referral tables/events/functions and `referral_attribution` are removed (non-financial acquisition attribution lives in analytics only); **six logical ledgers** replace five and remove the Referral Ledger; add PP Ledger (three classes/lots, reserve, escrow, issuer mirror), Payout Balance Ledger (origin lots, holds, partner mirror), and Promo Window state; no `prepaid_accounts` wallet model; gift/donation tables reflect 72h escrow, 7-day donation decline, default 50% all-in conversion commission, and Stage-2-only Payout withdrawal; Purchased PP, virtual card POS, and Payout withdrawal are Stage-2 licensing-gated; the EGP 20,000 cap is retired (per-user risk ceiling applies). Rebuild the financial schema/functions from **Phase 5.1 v2**; where conflicts remain, **Phase 3 v2 and Phase 5.1 v2 prevail**.
+
 ---
 
 # 1. Purpose
