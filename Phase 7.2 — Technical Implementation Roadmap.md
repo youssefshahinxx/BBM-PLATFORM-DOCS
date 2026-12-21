@@ -7,7 +7,7 @@
 **Depends On:** Phase 1, Phase 2, Phase 2.1, Phase 3, Phase 3.1, Phase 3.3, Phase 4, Phase 4.1, Phase 5, Phase 5.1, Phase 6, Phase 6.1, Phase 7, Phase 7.1, Phase 8
 **Next Phase:** Phase 7.3 — Repository & Infrastructure Setup
 
-> **v2 alignment note (December 20, 2026):** This roadmap predates the PP-Integrated, Virtual Items Policy Edition. Steps that reference referral UI/attribution/payout, five logical ledgers, prepaid wallets, the EGP 20,000 cap, old chat-gift/donation percentages, or MVP withdrawal are **superseded by Phase 3 v2 and Phase 5.1 v2**. The build order and TypeScript/Supabase/Expo/SvelteKit tooling remain current; implement the v2 financial/domain slices instead: PP three-class ledger (one visible balance), Payout Balance Origin-Lot ledger, pair Promo Window state, gift/donation escrow and 7-day donation decline, default 50% all-in conversion commission, Stage-2-only Payout withdrawal, Purchased PP/virtual card POS behind Stage-2 legal gates, and **no referral financial slice** (non-financial attribution analytics only). Rebuild schema/functions from Phase 5.1 v2; where conflicts remain, **Phase 3 v2 and Phase 5.1 v2 prevail**.
+> **v3 architecture and model alignment (December 21, 2026):** Phase 3 v2 and Phase 5.1 v2 are authoritative for all financial and product rules. Legacy examples in this roadmap and its appendices—including referral roles/payouts, five-ledger and prepaid-wallet schemas, EGP 20,000 cap, old gift fees, and MVP withdrawal—are historical scaffolding, **not executable implementation instructions**. Generate migrations, APIs, and tests from the current six-ledger PP/Payout Balance model before running any sample SQL. Keep the React Native + Expo, SvelteKit, Supabase/PostgreSQL/PostGIS, and MapLibre stack. Production uses managed Supabase for authoritative data, Cloudflare for web/CDN/WAF, and a durable outbox/queue with replaceable stateless workers for long-running work; do not make a single VPS the production data plane. Track B's detailed walkthrough is not changed by this update.
 
 ---
 
@@ -37,7 +37,7 @@ Phase 7 locked **technologies**. Phase 7.1 defined **architecture**. **Phase 7.2
 
 ## PHASE 1 — Requirements & Scope (already largely done)
 
-* Re-affirm **Phase 1** MVP (Entertaining-first + commerce pay-through; loop **Entertain→Discover→Link→Transact→Reward→Return**; **People Activity** §11; map circles; 24h-active; no-scrolling), **Phase 2/2.1**, **Phase 3/3.1** (POF + cashback + referrals + prepaid + **chat-gift** + **donation** + subs + ads + AI + ETA-visible + no e-money MVP), **Phase 4/4.1**, **Phase 5/5.1**, **Phase 6/6.1**, **Phase 8**. 
+* Re-affirm **Phase 1** MVP (Entertaining-first + commerce pay-through; loop **Entertain→Discover→Link→Transact→Reward→Return**; People Activity; map circles; 24h-active; no-scrolling), **Phase 2/2.1**, **Phase 3 v2/3.1** (POF + cashback/PP + pair Promo Windows + Payout Balance + gifts/donations + subscriptions + ads + AI), **Phase 4/4.1**, **Phase 5/5.1 v2**, **Phase 6/6.1**, **Phase 8**. Referral attribution, if used, is analytics-only.
 * Choose **thin vertical slice** for first demo + a **portfolio narrative**. 
 * Write **acceptance criteria** per feature (testable; tie to Phase 4 + §79 E2E). **No financial logic in client.**
 
@@ -77,61 +77,63 @@ mkdir -p supabase/migrations supabase/functions
 Ordered:
 1. **Schema migrations** `supabase/migrations/*.sql` (App C starter; then full; `supabase db reset`). 
 2. **Conventions** (UUID, `timestamptz`, `created_at/updated_at`, `updated_at` trigger, CHECK/FK/UNIQUE, `BIGINT` piasters, `geography`, `active`, `active_at`, `append-only`). 
-3. **`supabase gen types`**. 
-4. **RLS** `ENABLE ROW LEVEL SECURITY` + policies (App F); **tests** (anon + 2 users + cross-business + service-role separation). 
-5. **Auth** Supabase + roles + business_members + `auth.uid()` + secure-store + SSR + guards (App G); `SUPABASE_SERVICE_ROLE_KEY` server-only. `?/auth`→wired. 
-6. **SQL functions + triggers + views** (Phase 7.1 §11; generated + tested). 
-7. **pg_cron** (24h-active sweep, presence, analytics, recon, notifications, subs, campaigns, rewards). 
-8. **Edge Functions (TS)** (App H starter `paymob-webhook` + list Phase 7.1 §10); `supabase functions deploy`. `?/functions`,`?/REST`→generated. 
-9. **Storage** buckets + policies. **Realtime** enable. **Vault** secrets + Supabase secrets. 
-10. **Migration discipline** (`supabase db diff/push`, review, commit; no manual prod; `supabase db lint`; `supabase test db` style; **`?/database design`,`?/triggers`,`?/views`→generated + tested**).
+3. Add the transactional outbox and durable queue boundary for post-commit jobs; generate schema and financial operations from Phase 5.1 v2. **Do not run the legacy Appendix C SQL as a current schema.**
+4. **`supabase gen types`**.
+5. **RLS** `ENABLE ROW LEVEL SECURITY` + policies (App F); **tests** (anon + 2 users + cross-business + service-role separation).
+6. **Auth** Supabase + current roles + business_members + `auth.uid()` + secure-store + SSR + guards (App G); `SUPABASE_SERVICE_ROLE_KEY` server-only. `?/auth`→wired.
+7. **SQL functions + triggers + views** (Phase 7.1 §11; generated from Phase 5.1 v2 + tested).
+8. **pg_cron** for bounded schedules; queue workers handle durable/long-running jobs with retries and dead-letter monitoring.
+9. **Edge Functions (TS)** for short authenticated operations and verified webhooks (Phase 7.1 §10); `supabase functions deploy`. `?/functions`,`?/REST`→generated.
+10. **Storage** private/public derivative buckets + policies + signed uploads. **Realtime** for bounded events, not durable jobs or high-frequency location transport. **Vault** secrets + Supabase secrets.
+11. **Migration discipline** (`supabase db diff/push`, review, commit; no manual prod; `supabase db lint`; test restore/rollback procedure; **`?/database design`,`?/triggers`,`?/views`→generated + tested**).
 
 ## PHASE 6 — Consumer app (RN+Expo+TS), build slices
 
 * **Shell:** Expo Router + auth guards + roles; Sentry; env; `@aura/core`; TanStack+Zustand; `@supabase/supabase-js`+secure-store; `expo-notifications`; `expo-location`; `expo-linking` deep links; NativeWind; i18n EN/AR RTL; a11y; loading/empty/error; theming; offline-safe. 
 * **Auth.** 
-* **Phase-8 map core:** MapLibre; location + manual fallback; **people circles** (profile/emoji; border segments; dots overflow>3); **24h-active stories**; **post story** (`expo-image-picker`+upload+**one-time label**); **medium view** (skip + profile + prev/next); **follow/unfollow**; **like**; **zoom filtering** (zoomed-out high-engagement / zoomed-in lower); **follow-persistence**; **live location only while app open**; **no infinite scroll**; **24h sweep**. 
-* **Commerce opt-in "Link":** business pin → business → activity → select → checkout → **Paymob** (Edge Fn) → verified webhook → order → **reward + referral** → ledger → fulfillment; **cashback**; **referral UI**; **chat-gift** + **donation** (Phase 3.1; prepaid; server ledger; verified-follower tier; user-chosen; no withdrawal); prepaid. 
-* **Notifications, saved, referral, AI (optional), settings + PDPL (consent/DSR/delete), i18n, a11y, perf, polish.** 
+* **Phase-8 map core:** MapLibre; location + manual fallback; people circles; 24h-active stories; controlled upload; medium view; follow/unfollow/like; zoom filtering; live location only while app is open; no infinite scroll; 24h sweep. Query only the visible viewport, bound results, preserve viewport state, lazy-load media, and profile render and tile performance on representative devices.
+* **Commerce opt-in "Link":** business pin → business → activity → select → checkout → Paymob → verified webhook → order → PP award and six-ledger postings → fulfillment; gifts/donations follow PP escrow/conversion and Payout Balance rules. No referral financial UI or payout.
+* **Notifications, saved, AI (optional), settings + PDPL (consent/DSR/delete), i18n, a11y, performance, polish.**
 * **Vertical slices end-to-end** + test as you go. **EAS Build/Submit.**
 
 ## PHASE 7 — Business console (SvelteKit+Tailwind+TS; `??`)
 
-Shell + `@supabase/ssr` + auth + roles; SSR; dashboards; **JOIN→BUILD→ACTIVATE→DISCOVER→CONVERT→RETAIN→OPTIMIZE**; activity + catalog + orders + **financial (server-authoritative read-only ledger views)** + **analytics** (first-party) + **campaigns/ads** + **referral** + **team** + **AI add-ons** + **people-activity** + settings; **same `@aura/core` + generated types + RLS + Edge Functions; no client money writes**; Cloudflare; i18n; a11y; Sentry. **`?/DB`/`?/RLS` safe (server views + generated).**
+Shell + `@supabase/ssr` + auth + roles; SSR; dashboards; **JOIN→BUILD→ACTIVATE→DISCOVER→CONVERT→RETAIN→OPTIMIZE**; activity + catalog + orders + financial (server-authoritative read-only views) + analytics + campaigns/ads + team + AI add-ons + people-activity + settings; no monetary referral surfaces; same `@aura/core` + generated types + RLS + Edge Functions; no client money writes; Cloudflare; i18n; a11y; Sentry.
 
 ## PHASE 8 — Payments, AI, Notifications, Automation
 
 * **Payments:** Paymob sandbox→prod; `PaymentProvider`; intention + **HMAC verify** + **idempotent** + no secret to client; test all states (§80 Phase 7). `?/REST`,`?/auth`→wired. 
 * **AI:** OpenAI `AIProvider`; approved context; pgvector; metering; caps; no key to client. `?/LLM APIs`→wired; `??` AI agents; **optional n8n behind backend** `??`. `??` image-gen/STT/TTS optional. 
 * **Notifications:** Expo→FCM+APNs; consent; server. 
-* **Premium/prepaid/chat-gift/donation/subscription/ad/AI** ledger paths server-side. **No hidden revenue; no multi-attribution; no withdrawal MVP; no e-money.**
+* PP, Payout Balance, gift/donation conversion, subscription, advertising, and AI billing paths are server-side and follow Phase 3 v2/5.1 v2. Stage-gate Purchased PP, virtual card POS, and payout withdrawal; do not model PP as a cash wallet.
 
 ## PHASE 9 — Testing (production-grade; calibrated; Phase 7 §75–§82)
 
-* **Unit:** Vitest/Jest; **integer-piaster financial**, reward, referral, eligibility, Zod, 24h-active, ledger invariants, chat-gift/donation, presence; **highest coverage**. 
-* **Component:** RNTL + Svelte. **Integration:** app↔Supabase↔Auth↔DB↔Edge Fns; **RLS**; **SQL/pgTAP-style**; **concurrency** (claim, inventory, webhook replay, reward, refund, referral, campaign, settlement, chat-gift, donation, 24h sweep, follow). **E2E:** **Maestro** consumer + **Playwright** console; **commerce + people-story + business** (§79). **Security + payment (§80/§82) + a11y + perf + regression.** CI gate. `??` TS → tests; **`?/database design`,`?/triggers`,`?/RLS`→scaffolded + tested.**
+* **Unit:** Vitest/Jest; integer-piaster financial, PP class/lot rules, Promo Window, eligibility, Zod, 24h-active, ledger invariants, gift escrow/donation decline and conversion; highest coverage.
+* **Component:** RNTL + Svelte. **Integration:** app↔Supabase↔Auth↔DB↔Edge Fns/workers; RLS; SQL/pgTAP-style; concurrency (claim, inventory, webhook replay, PP credit/spend, refund, campaign, settlement, outbox retry, gift escrow, donation finalization, 24h sweep, follow). E2E: Maestro consumer + Playwright console; commerce + map/story + business. Security + payment + a11y + performance + recovery + regression. CI gate.
 
 ## PHASE 10 — CI/CD, environments, infra (GitHub Actions + EAS + Cloudflare + Supabase; `?/Docker`,`?/WSL2` safe)
 
-* **`.github/workflows` (App I scaffold):** PR `tsc`, ESLint, Prettier, tests, generated-types check, `supabase db lint`, **migration check**, build; release integration + **EAS Build/Submit** + **Cloudflare** + `supabase db push` + `functions deploy` + Playwright/Maestro. 
-* **Supabase:** `supabase db push`, `supabase functions deploy`, **migration-based**, **separate projects** Dev/Staging/Prod, **Vault + Supabase secrets**, backups, PDPL. 
+* **`.github/workflows` (App I scaffold):** PR `tsc`, ESLint, Prettier, tests, generated-types check, `supabase db lint`, migration check, build; release integration + EAS Build/Submit + Cloudflare + reviewed migrations/functions + Playwright/Maestro.
+* **Supabase:** migration-based, separate Dev/Staging/Prod projects, Vault + Supabase secrets, encryption, backup/PITR plan, and restore validation.
+* **Async compute:** transactional outbox → durable queue → stateless worker service; separate deployment, retry/dead-letter handling, health checks, and queue-depth scaling. Select managed container hosting or replaceable VPS workers after region, legal, cost, and recovery review.
 * **Mobile:** **EAS Build + EAS Submit**, channels `development|staging|production`, OTA `eas update`, app-store prep (icons/splash/privacy/listings; **After Effects + Premiere**; `??`). 
 * **Web:** SvelteKit + **Cloudflare Pages/Workers**; preview + prod; per-env. 
 * **Environments:** Dev (local Supabase + **Docker + WSL2 + commands**; test pay; mocks) → Staging → Prod. **Secrets isolation.** **`.env`/`.env.example`.**
 
 ## PHASE 11 — Security & Compliance hardening (Phase 7.1 §21; Phase 7 §111–§112)
 
-RLS verified; server authority; **no service-role in client**; webhook verify; idempotency; Zod; file-upload; rate limits; CSRF/XSS/injection; secrets; audit; append-only; **PDPL 2020** (consent/DSR/delete/anonymize/retention); **no e-money withdrawal MVP**; provider isolation; least privilege; **no PII in logs**; **`?/auth`,`?/database design`→generated + tested.** `SECURITY.md`. **Security tests.**
+RLS verified; server authority; no service-role in client; webhook verification; idempotency; Zod; signed file upload; rate limits; CSRF/XSS/injection controls; secrets; audit; append-only ledgers; PDPL (consent/DSR/delete/anonymize/retention); stage-gated payout; provider isolation; least privilege; no PII in logs. `SECURITY.md` and security tests.
 
 ## PHASE 12 — Performance, observability, cost
 
-* **Perf:** PostGIS GiST + indexes; query review; TanStack cache; Realtime scope; **map clustering + viewport + circle/zoom batching + cached styles + debounced + controlled reverse geocoding + MapTiler budget**; image opt; bundle; `expo-image`; budgets. 
-* **Observability:** Sentry RN+SvelteKit+Edge Fn; structured logs (no PII); correlation; Supabase; Cron; provider health; **business + people-engagement + financial**; runbook. 
+* **Perf:** PostGIS GiST + bounded viewport queries; TanStack cache; scoped realtime; map clustering/tiles as measured, circle/zoom batching, cached styles, debounced geocoding, lazy media, bundle and device profiling. Initial targets: p95 viewport query ≤300 ms; p95 core API ≤500 ms excluding provider time; realtime publication ≤1 sec after commit. Validate client-observed experience separately under local network conditions.
+* **Observability:** Sentry RN+SvelteKit+Edge Fn+workers; structured logs (no PII); correlation; Supabase and queue health; backup status; provider health; business + people-engagement + financial dashboards; alerts and runbook. Test restore procedures before production.
 * **Cost:** DB/storage/map/payment/AI/push/monitoring + **AI/map/edge/ad caps** + 24h volume. `?`→safe. (Phase 7 §94–§98.)
 
 ## PHASE 13 — Staging, QA, pilot, launch + portfolio/demo
 
-* **Staging E2E + provider sandbox** (Paymob/MapTiler/OpenAI/FCM/APNs). **QA + a11y + i18n AR RTL + responsive + offline.** **Pilot** (Phase 4.1; Cairo density; founder-led concierge; `??` marketing). **App store** (iOS+Android; EAS Submit; privacy; listings; **After Effects + Premiere**; Figma; `??`). **Production checklist** (migrations, secrets, RLS, monitoring, backups, runbook, docs + **Reasons & Decisions** + ADRs, CI green, SemVer). **Portfolio pack** (repo, README, architecture, schema+RLS+functions, E2E, CI/CD, test report, Figma, **demo video**, deployed demo, full-stack TS+SvelteKit+RN/Expo+Supabase+payments+AI+Phase-8 narrative).
+* **Staging E2E + provider sandbox** (Paymob/MapTiler/OpenAI/FCM/APNs); QA + a11y + i18n AR RTL + responsive + offline; pilot; app stores. Production checklist includes migrations, secrets, RLS, queue/worker health, monitoring, backups, successful restore drill, runbook, docs/ADRs, CI green, SemVer.
 
 ## PHASE 14 — Iteration & maintenance
 
@@ -150,7 +152,7 @@ CI/CD; intentional upgrades (must pass); migration discipline; monitoring→fixe
 5. Commerce slice: order + Paymob intention + verified webhook + transaction + ledger + cashback (one item)
 6. Business console: business + activity + orders + analytics (minimal)
 7. tests + CI + staging + EAS/Cloudflare + Sentry + PDPL minimal
-→ then expand slices (referrals, ads, subs, AI, chat-gift, donations, …)
+→ then expand slices (non-financial attribution, ads, subscriptions, AI, gifts/donations, …)
 ```
 
 ---
@@ -197,7 +199,7 @@ npx eas submit --profile production --platform all
 npx eas update --channel production
 npx expo-doctor
 ```
-(`npx sv create` for SvelteKit; Cloudflare `wrangler pages deploy` / adapter; `npx wrangler pages dev`.) 
+(`npx sv create` for SvelteKit; use the selected Cloudflare adapter and deploy target consistently—`wrangler deploy` for Workers, or the Pages adapter and `wrangler pages deploy` when Pages is selected; use the matching local preview command.)
 
 **Git:** `git checkout -b feat/...`, Conventional Commits, PR review, `git push` → GitHub Actions.
 
@@ -230,7 +232,7 @@ begin new.updated_at = now(); return new; end $$;
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text, avatar_url text, locale text default 'en',
-  role text not null default 'consumer' check (role in ('consumer','business','staff','admin','referrer')),
+  role text not null default 'consumer' check (role in ('consumer','business','staff','admin')),
   verified boolean not null default false,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
@@ -314,7 +316,7 @@ create policy "follows_own" on public.follows for insert with check (follower_id
 create policy "follows_unfollow" on public.follows for delete using (follower_id = auth.uid());
 ```
 
-*(`follows` + `people_stories.active` + `PRIVACY_EVENT` + full ledger + payments + `chat_gifts` + `donations` + `prepaid` + Phase-3.1 tables generated next; **all money server-authoritative + append-only + idempotent + `BIGINT` piasters + UTC + no withdrawal MVP; `?/database design`,`?/RLS`,`?/triggers`,`?/views`,`?/functions`→generated + tested**.)*
+*(`follows` + `people_stories.active` + `PRIVACY_EVENT` + Phase-5.1-v2 six-ledger/PP/Payout Balance model + payments + gift escrow + donations + pair Promo Window + transactional outbox/queue; **all money server-authoritative + append-only + idempotent + `BIGINT` piasters + UTC; no financial referral slice; `?/database design`,`?/RLS`,`?/triggers`,`?/views`,`?/functions`→generated + tested**.)*
 
 ---
 
@@ -410,13 +412,13 @@ serve(async (req) => {
   return new Response("ok", { status: 200 });
 });
 
-async function verifyPaymobHmac(headers: Headers, raw: string, secret: string): Promise<boolean> {
+async function verifyPaymobHmac(_headers: Headers, _raw: string, _secret: string): Promise<boolean> {
   // implement exact Paymob HMAC scheme; constant-time compare; fail-closed; (generated + tested)
-  return true; // replaced by generated implementation
+  throw new Error("Implement and test Paymob's documented HMAC verification before enabling this endpoint.");
 }
 ```
 
-*(`apply_verified_payment` SQL `SECURITY DEFINER` + `SELECT FOR UPDATE` + idempotency + append-only ledger + reward/referral/settlement + **no POF on non-MNS / no chat-gift-as-POF** + guardrails; **generated + tested; secret server-only; no client; no service-role in client**.)* `?/REST`,`?/functions`,`?/triggers`,`?/auth`,`?/database design`→covered. 
+*(`apply_verified_payment` SQL `SECURITY DEFINER` + `SELECT FOR UPDATE` + idempotency + append-only ledgers + PP award/settlement + **no POF on non-MNS / no gift-as-POF** + guardrails; outbox event emitted in the same transaction; **generated + tested; secret server-only; no client; no service-role in client**.)* `?/REST`,`?/functions`,`?/triggers`,`?/auth`,`?/database design`→covered.
 
 ---
 
@@ -471,9 +473,9 @@ Secrets via **GitHub Actions secrets + Supabase secrets + Vault**; **no secrets 
 
 # 4. Phase 7.2 Boundary & Next
 
-Phase 7.2 = **ordered concrete build sequence + commands + generated-artifact appendices + skill map.** Not every line of generated code (full migrations/RLS/functions/CI are produced at scaffold time in **Phase 7.3** + implementation; appendices are ready-to-run starters). 
+Phase 7.2 defines the ordered build sequence and validation gates. Its legacy SQL/config appendices are historical examples, not current ready-to-run artifacts. Phase 7.3 defines repository and production infrastructure setup; implement schema, RLS, functions, and tests from the current Phase 3 v2 and Phase 5.1 v2 model.
 
-**Next:** **Phase 7.3 — Repository & Infrastructure Setup** (full repo skeleton + complete migrations + RLS + auth + Edge Functions + CI/CD + env + secrets + Cloudflare + EAS + Supabase + PDPL + runbook). **I'll generate everything ready to run.** Say **proceed**. 
+**Next:** **Phase 7.3 — Repository & Infrastructure Setup** (repo skeleton, reviewed migrations, RLS, Auth, Edge Functions, outbox/queue/workers, CI/CD, environments, secrets, Cloudflare/EAS, privacy, backups/recovery, and runbooks).
 
 ---
 
