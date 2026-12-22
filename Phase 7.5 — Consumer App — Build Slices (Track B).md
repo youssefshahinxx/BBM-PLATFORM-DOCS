@@ -1,7 +1,7 @@
 # Phase 7.5 — Consumer App — Build Slices (Track B)
 
-**Status:** Implementation guide  
-**Date:** December 21, 2026  
+**Status:** Step-by-step implementation guide
+**Date:** December 22, 2026
 **Audience:** Aura application builder  
 **Continues from:** Phase 7.4 §27, using **Track B** (pnpm + Turborepo + Docker Desktop/WSL2 + local Supabase)  
 **Application repository:** `aura` (this guide belongs in the separate documentation repository)
@@ -15,7 +15,7 @@ Build the consumer app in `apps/consumer` with React Native, Expo, TypeScript, E
 This phase covers:
 
 1. Consumer sign-up, sign-in, sign-out, session restoration/guard, and profile.
-2. Authenticated business onboarding: create a business and establish its owner membership.
+2. Authenticated business onboarding: create a business owned by the authenticated user.
 3. A native map shell with user-location permission/fallback and business pins.
 4. The people layer: 24-hour-active stories, circles, medium view, follow, and like.
 
@@ -59,7 +59,7 @@ Confirm the current migrations provide, at minimum:
 - Businesses and business memberships with an owner relationship, enforced by database constraints and RLS.
 - Business discovery fields and a PostGIS location index, plus a bounded viewport query that does not expose private/unpublished records.
 - People stories with server-defined active/expiry state, private media access rules, follows, likes, and presence/consent fields required by the approved product model.
-- RLS enabled for every client-accessible table, explicit grants/policies, and tests for anonymous access, two unrelated users, cross-business access, and owner membership.
+- RLS enabled for every client-accessible table, explicit grants/policies, and tests for anonymous access, two unrelated users, cross-business access, and business ownership.
 - No retired referrer role, `prepaid_accounts` model, or financial referral objects.
 
 Generate types from the local database after the reviewed migrations are applied:
@@ -73,6 +73,29 @@ pnpm check
 If the schema or authorization contract is not ready, stop here and implement/review the required migration and RLS tests before proceeding. Do not make the client compensate for missing server authorization.
 
 **Checkpoint 0 passes when:** the local database can be rebuilt from reviewed migrations, generated types match it, RLS tests pass, the consumer app still starts, and no privileged key is present in client configuration.
+
+### Checkpoint 0 — Do the work
+
+1. From the `aura` root, inspect `supabase/migrations/`, `supabase/config.toml` (or `config.jsonc`), `packages/supabase/package.json`, and the generated type file. Confirm which migration created each existing table; do not assume the Phase 7.4 sample tables match the current product model.
+2. Compare the existing schema and policies with Phase 3 v2, Phase 5.1 v2, Phase 7.1 §§7–8 and §15, and Phase 8 §§8.2–8.6. Record missing columns, constraints, indexes, functions, and RLS behavior before writing SQL.
+3. Create a forward migration for the required changes; do not rewrite a migration already applied to a shared database. Keep auth/business foundation changes separate from later map and people-layer migrations.
+
+   ```powershell
+   supabase migration new consumer_auth_business_foundation
+   ```
+
+4. Implement the profile role restrictions, business ownership rules, and only the first-slice tables/policies in that migration. Add the SQL authorization tests before wiring screens. Do not create the people/map tables early unless they are needed by this verified foundation.
+5. Rebuild the local database and regenerate types:
+
+   ```powershell
+   supabase db reset
+   pnpm db:types
+   pnpm check
+   ```
+
+   `db reset` drops local database contents. If you need any local test data, export or record it first.
+6. Run the SQL tests using the repository's existing test setup (for example, `supabase test db` when pgTAP tests are configured). Exercise anonymous, User A, User B, and cross-business cases; do not treat "RLS enabled" alone as proof that access is correct.
+7. Review the migration and type diff, then commit this checkpoint before implementing the auth UI.
 
 ## 4. Slice 1 — Consumer auth screens and profile
 
@@ -92,6 +115,17 @@ If the schema or authorization contract is not ready, stop here and implement/re
 - Treat UI guards as navigation behavior only. RLS protects profile access; role, verification, and session authorization are not determined by editable client profile data.
 - Handle profile creation according to the reviewed database/auth trigger design. Do not silently create a second conflicting profile from the client.
 - Avoid blocking or awaiting database calls inside the Supabase auth-state callback; update auth state and perform follow-up work safely outside it.
+
+### Slice 1 — Implement in this order
+
+1. Confirm the app's Expo Router entry and existing alias/client paths. Reuse `apps/consumer/src/lib/supabase.ts`; do not create a second Supabase client. Keep the existing `(tabs)` group and put authentication routes in a separate `(auth)` group.
+2. Add an auth state provider in `apps/consumer/src/features/auth/AuthProvider.tsx`. On mount, load the persisted session once with `supabase.auth.getSession()`, subscribe to `supabase.auth.onAuthStateChange`, update provider state synchronously in the callback, and unsubscribe on unmount. Represent startup as `loading | signedOut | signedIn`; surface session-load errors.
+3. Add `apps/consumer/app/(auth)/_layout.tsx`, `sign-in.tsx`, and `sign-up.tsx`. Use controlled email/password fields, shared validation from `@aura/core` where available, disabled submit/loading states, and visible error text. Call `signInWithPassword` and `signUp`; use `options.data.display_name` only for non-authoritative profile display data.
+4. Add an authenticated route layout around the existing app routes, for example `apps/consumer/app/(app)/_layout.tsx`. While session state is loading, render a loading screen; when signed out, `router.replace` to sign-in; when signed in, render the protected routes. Add the inverse redirect for an already signed-in user opening sign-in.
+5. Move or group the current tab home under the authenticated route group without changing unrelated screens. Keep a root `apps/consumer/app/_layout.tsx` responsible for providers and route-stack setup.
+6. Add `apps/consumer/src/features/profile/useProfile.ts` (or the app's existing query convention) to select only the signed-in user's safe profile fields by `auth.uid()`. Add a profile screen/form that updates only `display_name`, `avatar_url`, and `locale`; never send `role`, `verified`, or another user's ID.
+7. Add a sign-out button that calls `supabase.auth.signOut()`, handles errors, and lets the auth-state listener drive navigation. Do not separately clear navigation state while the sign-out request fails.
+8. Run `pnpm check`, start with `pnpm dev:consumer`, then test sign-up, sign-in, profile update, app restart/session restoration, and sign-out on the Track B Android/Expo target. Use two users to verify profile isolation. Fix failures before committing Checkpoint 1.
 
 ### Tests and checkpoint
 
@@ -113,17 +147,28 @@ Provide an authenticated onboarding path to enter a business name, category, and
 
 ### Authorization and data rules
 
-- The server/database must bind the created business to `auth.uid()` and atomically establish the owner's `business_members` record. Prefer a narrowly scoped, validated database operation or an existing reviewed server path; do not rely on client-supplied `owner_id`.
-- Do not promote or mutate the user's global profile role to grant ownership. Business access is derived from business membership; an account may remain a consumer while owning a business.
+- The current architecture models the owner with `businesses.owner_id`; `business_members` governs additional business staff. In the create operation, the database must set `owner_id = auth.uid()` and apply owner authorization. Do not invent an `owner` membership role unless a reviewed schema decision adds and governs that role.
+- Do not promote or mutate the user's global profile role to grant ownership. An account remains a consumer while owning a business; business ownership is a business-level relationship.
 - RLS must prevent another user from creating membership for themselves in someone else's business or editing a business they do not own.
 - Validate name/category/location at the boundary using shared schemas where appropriate. Use a manual location entry or map selection; location permission is optional.
 - Keep onboarding separate from business verification. A newly created business is not verified merely because the user owns it.
+
+### Slice 2 — Implement in this order
+
+1. Add a separate, forward migration only if the reviewed business schema/RLS is missing an onboarding requirement. Define required fields, allowed categories from Phase 3, owner linkage, and uniqueness/idempotency behavior; regenerate types after applying it.
+2. Implement the recommended `create_business_for_current_user` PostgreSQL function/RPC. It must set `owner_id` from `auth.uid()`, validate inputs, create the business atomically, and return the created row. Do not accept a client-supplied owner ID. Pin `search_path`, grant execute only to `authenticated`, and add negative authorization tests; use `SECURITY DEFINER` only if required to satisfy the reviewed RLS design and secure it accordingly.
+3. Add shared input validation in `packages/core` (or reuse an existing business schema). Reject blank/oversized names and categories outside the authoritative set. Treat the location as optional and validate coordinates/range before sending.
+4. Add `apps/consumer/app/(app)/business/onboarding.tsx` with name/category inputs, optional location choice, submit/cancel, field-level errors, and a pending state that prevents accidental double-submit.
+5. Add `apps/consumer/src/features/business/createBusiness.ts` as the single typed mutation entry point. Call `supabase.rpc('create_business_for_current_user', ...)`, return the typed business record, and pass server errors to the form; do not optimistically claim creation succeeded.
+6. On success, navigate to a basic business-owner summary/details route and show the saved name/category/location. Keep verification status visibly separate from ownership.
+7. Add/execute database tests for atomic owner assignment, anonymous denial, User B denial, and attempted cross-business membership escalation. Add UI validation/retry checks.
+8. Run `pnpm db:types` if a migration changed, then `pnpm check` and the existing SQL tests. Verify User A can manage only the business they own and User B cannot alter it; commit Checkpoint 2.
 
 ### Tests and checkpoint
 
 Verify:
 
-- An authenticated user can create one business and receives owner membership exactly once.
+- An authenticated user can create one business with `owner_id` set to their account exactly once.
 - Missing/invalid fields show actionable errors and do not create partial business/member records.
 - Anonymous creation is rejected.
 - A second user cannot list private management data, edit, delete, or claim membership in the first user's business.
@@ -136,6 +181,32 @@ Verify:
 ### Native setup
 
 MapLibre React Native requires a native development build. Add only the Expo-compatible MapLibre and location dependencies selected for the current Expo SDK; use `expo install` for Expo-managed native packages and follow the MapLibre package's current native setup instructions. Reinstall with pnpm and rebuild the Android development client after native dependency/config changes. Do not use Expo Go as proof that native map support works.
+
+### Slice 3 — Implement in this order
+
+1. Check the Expo SDK and current package versions. From the repository root, install location support through Expo's version resolver and MapLibre in the consumer workspace:
+
+   ```powershell
+   pnpm --filter consumer exec expo install expo-location
+   pnpm --filter consumer add @maplibre/maplibre-react-native
+   ```
+
+   If the installed MapLibre release has additional native peer dependencies or a config plugin, follow that release's setup notes and keep the dependency versions compatible with the current Expo SDK.
+2. Configure only the foreground location permission text in `apps/consumer/app.json`/`app.config.*`. Do not add background location permissions. Add a restricted public map-style token only if the chosen provider requires one.
+3. Add `apps/consumer/src/features/map/MapScreen.tsx`, `useCurrentLocation.ts`, `useBusinessViewport.ts`, and `BusinessMarker.tsx` (adapt to established casing/naming). Keep the map view, permission flow, viewport query, and pin UI separate.
+4. Create the reviewed database viewport query/RPC in a migration if one does not exist. It accepts viewport bounds and approved filters, applies visibility/eligibility server-side, orders/clusters as specified, and caps returned rows. Do not query all businesses and filter client-side.
+5. Add an Expo Router map route and make it the authenticated landing screen. Request location only after the user taps the locate/nearby action; if permission is denied or times out, keep the map usable at a documented default/manual viewport.
+6. Subscribe to map camera/viewport changes with a debounce; cancel or ignore stale requests. Fetch only the current viewport using TanStack Query. Render distinct loading, empty, permission-denied, and retryable-error states.
+7. Add a simple business preview interaction that opens on pin tap and preserves camera center/zoom when dismissed. Do not add checkout or payment behavior in this slice.
+8. Build and launch the native Android development app:
+
+   ```powershell
+   pnpm --filter consumer exec expo prebuild --platform android
+   pnpm --filter consumer exec expo run:android
+   ```
+
+   Rebuild after any native dependency or config-plugin change. Confirm the current physical device/emulator can reach the local Supabase API before debugging map queries.
+9. Test permission grant/deny, manual fallback, viewport bounds/cap, stale request handling, pin preview/return, and network failure. Record map/query performance; run `pnpm check` and SQL tests, then commit Checkpoint 3.
 
 ### Scope
 
@@ -185,6 +256,17 @@ Record viewport-query latency and map render/tap-to-preview performance on the t
 - Upload media through the approved private storage flow with validation and access controls; do not expose private originals through a public bucket by default.
 - Likes and follows are social interactions, not financial/reward events. No PP award or money write is triggered by either action.
 - RLS must prevent cross-user mutation of stories, follows, and likes; expiry and derived presence are enforced by server/database state.
+
+### Slice 4 — Implement in this order
+
+1. Compare current story/presence/follow/like tables and Storage policies with Phase 3 v2, Phase 5.1 v2, Phase 8 §§8.2–8.6, and Phase 7.1 §§7.2/15. Create separate migrations for people data and its policies; do not enable broad public reads or client-controlled expiry.
+2. Represent active stories and map-visible people through a server query/view/RPC that uses database time and the agreed visibility rules. Enforce a 24-hour active window server-side; the client receives only eligible people and active story metadata.
+3. Add a private media bucket/policy and a signed upload/read flow. Install `expo-image-picker` through Expo's package resolver. Validate file type/size and ownership at the server/storage policy boundary; upload first, then create the story record through the reviewed path.
+4. Implement the people map layer in `apps/consumer/src/features/people/PeopleLayer.tsx` and the circle component in `PeopleCircle.tsx`. Consume the same bounded viewport query contract as the map shell; render the profile image/emoji and story-count ring/dots according to Phase 8.
+5. Add `apps/consumer/src/features/people/MediumView.tsx` as a bounded overlay/modal: current person's story items, left/right story navigation, previous/next person, profile action, close action. Preserve the map camera state; do not add an infinite list.
+6. Add follow/unfollow mutations that use the authenticated user ID at the database boundary and obey the unique follower/followed constraint. Update TanStack Query cache only after success or use a rollback-safe optimistic update. Unfollow must remove follow-based persistent map visibility.
+7. Add like/unlike mutations with a unique `(story_id, user_id)` constraint and owner-scoped RLS. Likes/follows must not call reward, ledger, or payout operations.
+8. Test two accounts for visibility, private media, follow/unfollow, like/unlike, and cross-user denial. Test expired story exclusion using database time, location opt-out/manual discovery, medium-view navigation, and map camera restoration. Run `pnpm db:types` after migrations, `pnpm check`, and SQL tests; commit Checkpoint 4 only after all pass.
 
 ### Tests and checkpoint
 
