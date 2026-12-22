@@ -92,6 +92,7 @@ Ordered:
 * **Shell:** Expo Router + auth guards + roles; Sentry; env; `@aura/core`; TanStack+Zustand; `@supabase/supabase-js`+secure-store; `expo-notifications`; `expo-location`; `expo-linking` deep links; NativeWind; i18n EN/AR RTL; a11y; loading/empty/error; theming; offline-safe. 
 * **Auth.** 
 * **Phase-8 map core:** MapLibre; location + manual fallback; people circles; 24h-active stories; controlled upload; medium view; follow/unfollow/like; zoom filtering; live location only while app is open; no infinite scroll; 24h sweep. Query only the visible viewport, bound results, preserve viewport state, lazy-load media, and profile render and tile performance on representative devices.
+* **Detailed, checkpointed consumer slices:** Phase 7.5 continues Track B with schema/RLS readiness, then consumer auth, business onboarding, native map shell, and the people layer; complete and verify one checkpoint before starting the next.
 * **Commerce opt-in "Link":** business pin → business → activity → select → checkout → Paymob → verified webhook → order → PP award and six-ledger postings → fulfillment; gifts/donations follow PP escrow/conversion and Payout Balance rules. No referral financial UI or payout.
 * **Notifications, saved, AI (optional), settings + PDPL (consent/DSR/delete), i18n, a11y, performance, polish.**
 * **Vertical slices end-to-end** + test as you go. **EAS Build/Submit.**

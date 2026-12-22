@@ -2478,6 +2478,8 @@ The foundation is done. The next slice is:
 
 We do them one at a time, with a checkpoint after each.
 
+The Track B continuation is **Phase 7.5 — Consumer App — Build Slices (Track B)**. Start with its schema/RLS readiness checkpoint; the legacy SQL examples in this walkthrough are historical and must not be used as the feature schema.
+
 ---
 
 ## 28. Track A command cheat sheet
