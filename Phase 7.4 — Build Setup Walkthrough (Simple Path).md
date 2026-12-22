@@ -2478,7 +2478,7 @@ The foundation is done. The next slice is:
 
 We do them one at a time, with a checkpoint after each.
 
-The Track B continuation is **Phase 7.5 — Consumer App — Build Slices (Track B)**. Start with its schema/RLS readiness checkpoint; the legacy SQL examples in this walkthrough are historical and must not be used as the feature schema.
+The Track B continuation is [**Phase 7.4.1 — Auth & Business Schema Foundation (Track B)**](Phase%207.4.1%20%E2%80%94%20Auth%20%26%20Business%20Schema%20Foundation%20(Track%20B).md), which replaces the legacy starter SQL with a reviewed baseline and RLS checkpoint. Complete it before continuing to **Phase 7.5 — Consumer App — Build Slices (Track B)**. Do not apply the historical SQL examples in this walkthrough as the current feature schema.
 
 ---
 

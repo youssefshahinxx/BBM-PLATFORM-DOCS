@@ -51,15 +51,14 @@ After a slice, run its targeted checks plus `pnpm check`, review the diff, and c
 
 ## 3. Checkpoint 0 — Verify schema, types, and access rules
 
-Do this before implementing feature queries. Phase 7.4 includes legacy schema examples that are explicitly marked historical and non-deployable. Do not apply or extend them as the feature schema. Reconcile migrations against Phase 3 v2, Phase 5.1 v2, and Phase 7.1, then generate local Supabase types.
+Do this before implementing auth/profile or business-onboarding queries. Follow [Phase 7.4.1 — Auth & Business Schema Foundation (Track B)](Phase%207.4.1%20%E2%80%94%20Auth%20%26%20Business%20Schema%20Foundation%20(Track%20B).md) and its [reference SQL migration](sql/phase-7.4.1-auth-business-foundation.sql) for schema reconciliation and local validation. Phase 7.4 includes legacy schema examples that are historical and non-deployable; do not apply or extend them as the feature schema. Map and people-layer schemas are added and tested in their own later slices. Return here for Slice 1 after the foundation checkpoint passes.
 
 Confirm the current migrations provide, at minimum:
 
-- Auth-linked profiles with a server-controlled `consumer` default; client profile edits cannot change roles or verification state.
+- Auth-linked, owner-private profiles with no client-controlled authorization role or verification flag; business ownership and staff authorization use separate database relationships.
 - Businesses and business memberships with an owner relationship, enforced by database constraints and RLS.
-- Business discovery fields and a PostGIS location index, plus a bounded viewport query that does not expose private/unpublished records.
-- People stories with server-defined active/expiry state, private media access rules, follows, likes, and presence/consent fields required by the approved product model.
-- RLS enabled for every client-accessible table, explicit grants/policies, and tests for anonymous access, two unrelated users, cross-business access, and business ownership.
+- Business owner linkage and staff-membership tables, with database constraints preventing clients from assigning or escalating membership.
+- RLS enabled on these foundation tables, least-privilege grants/policies, and tests for anonymous access, two unrelated users, and cross-owner access.
 - No retired referrer role, `prepaid_accounts` model, or financial referral objects.
 
 Generate types from the local database after the reviewed migrations are applied:
@@ -84,7 +83,7 @@ If the schema or authorization contract is not ready, stop here and implement/re
    supabase migration new consumer_auth_business_foundation
    ```
 
-4. Implement the profile role restrictions, business ownership rules, and only the first-slice tables/policies in that migration. Add the SQL authorization tests before wiring screens. Do not create the people/map tables early unless they are needed by this verified foundation.
+4. Implement profile-field restrictions and business ownership rules in this migration. Add the SQL authorization tests before wiring screens. Do not create map/people tables or discovery policies in this foundation migration.
 5. Rebuild the local database and regenerate types:
 
    ```powershell
@@ -123,7 +122,7 @@ If the schema or authorization contract is not ready, stop here and implement/re
 3. Add `apps/consumer/app/(auth)/_layout.tsx`, `sign-in.tsx`, and `sign-up.tsx`. Use controlled email/password fields, shared validation from `@aura/core` where available, disabled submit/loading states, and visible error text. Call `signInWithPassword` and `signUp`; use `options.data.display_name` only for non-authoritative profile display data.
 4. Add an authenticated route layout around the existing app routes, for example `apps/consumer/app/(app)/_layout.tsx`. While session state is loading, render a loading screen; when signed out, `router.replace` to sign-in; when signed in, render the protected routes. Add the inverse redirect for an already signed-in user opening sign-in.
 5. Move or group the current tab home under the authenticated route group without changing unrelated screens. Keep a root `apps/consumer/app/_layout.tsx` responsible for providers and route-stack setup.
-6. Add `apps/consumer/src/features/profile/useProfile.ts` (or the app's existing query convention) to select only the signed-in user's safe profile fields by `auth.uid()`. Add a profile screen/form that updates only `display_name`, `avatar_url`, and `locale`; never send `role`, `verified`, or another user's ID.
+6. Add `apps/consumer/src/features/profile/useProfile.ts` (or the app's existing query convention) to select only the signed-in user's safe profile fields by `auth.uid()`. Add a profile screen/form that updates only `display_name`, `avatar_path`, and `locale`; `avatar_path` is a private storage object path, not an arbitrary URL. Never send authorization fields or another user's ID.
 7. Add a sign-out button that calls `supabase.auth.signOut()`, handles errors, and lets the auth-state listener drive navigation. Do not separately clear navigation state while the sign-out request fails.
 8. Run `pnpm check`, start with `pnpm dev:consumer`, then test sign-up, sign-in, profile update, app restart/session restoration, and sign-out on the Track B Android/Expo target. Use two users to verify profile isolation. Fix failures before committing Checkpoint 1.
 
@@ -133,7 +132,7 @@ Verify with two test accounts:
 
 - New user can register, gets one profile, and can sign in/out.
 - A restored valid session reaches the protected app route; a signed-out session cannot.
-- A profile update persists after reload and cannot change role/verification fields.
+- A profile update persists after reload and cannot alter authorization or verification state.
 - One user cannot read or modify the other user's protected profile data.
 - Loading, invalid credentials, offline/network failure, and sign-out states are usable and recoverable.
 

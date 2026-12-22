@@ -174,7 +174,7 @@ Each domain: own tables; explicit contracts; **no cross-domain PII leakage**; **
 
 ## 7.2 Core table groups (schema scaffolded in Phase 7.3; shapes here)
 
-**Identity/Auth:** `profiles` (`id`→`auth.users`, display, avatar, locale, `role`, `verified`, `created_at`), `user_devices`, `consent`, `data_subject_request`, `privacy_event` (Phase 3 Appendix I: `VISIBILITY_CHANGE|ACTIVE_EXPIRY`, `point`, `consent_action`, `timestamp`).
+**Identity/Auth:** `profiles` (`id`→`auth.users`, display, avatar storage path, locale, timestamps; no client-controlled authorization role or verification flag), `user_devices`, `consent`, `data_subject_request`, `privacy_event` (Phase 3 Appendix I: `VISIBILITY_CHANGE|ACTIVE_EXPIRY`, `point`, `consent_action`, `timestamp`). Public profile discovery uses an explicitly scoped view/RPC; direct profile rows remain private by default.
 
 **Businesses:** `businesses` (id, owner, name, category C1–C11 + individual 0.70×, hours, `location`, `visible`, `verified`, ETA-visible, `created_at`), `business_members` (role staff/admin; RLS), `business_settings`, `catalog_items`, `activities` (Offer/Event/Product/Service/Booking/other + lifecycle DRAFT→PUBLISHED→ACTIVE→EXPIRED/SUSPENDED + claim limits + eligibility), `locations`.
 
@@ -211,8 +211,8 @@ Phase 8 entertainment and commerce share the **same map + PostGIS + Supabase**, 
 
 ## 8.1 Authentication (Supabase Auth)
 
-* **Supabase Auth**; consumer + business + staff; email/OTP/social; **JWT**; session; **secure-store** (mobile) + **SSR** (SvelteKit); **`auth.uid()`**.
-* **Roles:** `consumer`, `business`, `staff`, `admin`. Referral attribution does not create a user role. **Business membership** (`business_members`) governs business staff.
+* **Supabase Auth** authenticates accounts using the enabled email/OTP/social providers; **JWT**; session; **secure-store** (mobile) + **SSR** (SvelteKit); **`auth.uid()`**.
+* Consumer is the default account experience, not a client-editable authorization role. Business ownership is `businesses.owner_id`; staff access comes from `business_members`. Platform-admin authority must use trusted server-managed claims/policies, never user metadata or profile fields. Referral attribution does not create a role.
 * Skill `?/auth` → **I generate auth wiring + callbacks + RLS; you review; no client service-role.**
 
 ## 8.2 Authorization (two layers; Phase 7 §19)
