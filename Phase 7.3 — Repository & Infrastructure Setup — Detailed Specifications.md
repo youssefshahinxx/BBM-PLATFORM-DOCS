@@ -13,7 +13,7 @@
 
 # 1. Purpose
 
-Phase 7.2 gives the ordered build steps. **Phase 7.3 defines the repository structure, environment boundaries, production topology, and operational controls** for Aura's separate application repo: monorepo skeleton, Supabase local/managed workflow, schema/RLS generated from Phase 5.1 v2, Auth, bounded Edge Functions, outbox/queue/workers, CI/CD, secrets, Cloudflare, EAS, PDPL/data lifecycle, observability, backup/recovery, and runbooks. The legacy SQL appendices are illustrative migration fragments, not a current deployable schema. **No secrets in repo; no service-role in client.**
+Phase 7.2 gives the ordered build phases and exit criteria; Phase 7.4.1 reconciles the schema migration baseline before consumer work. **Phase 7.3 defines the repository structure, environment boundaries, production topology, and operational controls** for Aura's separate application repo: monorepo skeleton, Supabase local/managed workflow, schema/RLS generated from Phase 5.1 v2, Auth, bounded Edge Functions, outbox/queue/workers, CI/CD, secrets, Cloudflare, EAS, PDPL/data lifecycle, observability, backup/recovery, and runbooks. The legacy SQL appendices are illustrative migration fragments, not a current deployable schema. **No secrets in repo; no service-role in client.**
 
 **App repo location:** create **`aura`** as a **new git repo** (separate from this docs workspace). Apply schema and security policy only after the current Phase 5.1 v2 model has been translated into reviewed migrations and tests.
 
@@ -666,11 +666,11 @@ No service-role in client; no provider key to client; no model key to client; RL
 
 # 12. Phase 7.3 Boundary & Locked Outcome
 
-Phase 7.3 locks the repository structure, production topology, environments, and operational controls. It does **not** make the legacy SQL appendices a deployable schema; generate and review current migrations from Phase 5.1 v2. Pin tool and dependency versions when the application repository is scaffolded; keep actual secret values in managed secret stores.
+Phase 7.3 locks the repository structure, production topology, environments, and operational controls. It does **not** make the legacy SQL appendices a deployable schema; Phase 7.4.1 reconciles the consumer migration baseline against Phase 3 v2, Phase 5.1 v2, and Phase 7.1, and full financial/domain migrations follow Phase 5.1 v2. Pin tool and dependency versions when the application repository is scaffolded; keep actual secret values in managed secret stores.
 
 > **Separate `aura` monorepo (RN+Expo+TS consumer + SvelteKit console + stateless worker + shared TypeScript packages + reviewed Phase-5.1-v2 migrations/RLS/functions/tests); managed Supabase Dev/Staging/Prod; Cloudflare Workers/CDN/WAF; transactional outbox + durable queue; private object storage + approved CDN derivatives; GitHub Actions + EAS + observability + backup/restore runbooks; PDPL; no service-role in client; production readiness demonstrated by performance tests, recovery drills, and security checks.**
 
-Use Phase 7.2 for the ordered implementation sequence. Before production, select the managed queue/worker provider and deployment region through an ADR, verify latency and legal/data-residency requirements, and demonstrate backup restoration against defined recovery objectives. Track B's detailed walkthrough remains unchanged.
+Use Phase 7.2 for the ordered implementation phases and exit criteria; use Phase 7.4.1 for the reconciled schema migration baseline before Phase 7.5. Before production, select the managed queue/worker provider and deployment region through an ADR, verify latency and legal/data-residency requirements, and demonstrate backup restoration against defined recovery objectives.
 
 ---
 

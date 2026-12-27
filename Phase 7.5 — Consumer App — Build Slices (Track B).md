@@ -6,7 +6,9 @@
 **Continues from:** Phase 7.4 §27, using **Track B** (pnpm + Turborepo + Docker Desktop/WSL2 + local Supabase)  
 **Application repository:** `aura` (this guide belongs in the separate documentation repository)
 
-> Phase 7.4 establishes the local development environment; this phase builds the first consumer-facing slices in that environment. Do one slice at a time, verify its checkpoint, and commit before moving on. The order is **consumer auth → business onboarding → map shell → people layer**.
+**Prerequisite:** Phase 7.4.1 — Schema Reconciliation & Migration Baseline (Track B)
+
+> Phase 7.4 establishes the local development environment; Phase 7.4.1 reconciles the migrations against Phase 3 v2, Phase 5.1 v2, and Phase 7.1 and proves the schema/RLS baseline. This phase builds the first consumer-facing slices in that environment. Do one slice at a time, verify its checkpoint, and commit before moving on. The order is **consumer auth → business onboarding → map shell → people layer**.
 
 ## 1. Goal and boundaries
 
@@ -49,53 +51,34 @@ pnpm check
 
 After a slice, run its targeted checks plus `pnpm check`, review the diff, and commit the checkpoint. Use `supabase db reset` only when you intend to recreate the **local** database from migrations; it deletes local database contents.
 
-## 3. Checkpoint 0 — Verify schema, types, and access rules
+## 3. Checkpoint 0 — Confirm the reconciled schema baseline
 
-Do this before implementing feature queries. Phase 7.4 includes legacy schema examples that are explicitly marked historical and non-deployable. Do not apply or extend them as the feature schema. Reconcile migrations against Phase 3 v2, Phase 5.1 v2, and Phase 7.1, then generate local Supabase types.
+Do this before implementing feature queries. Complete **Phase 7.4.1 — Schema Reconciliation & Migration Baseline (Track B)** first. Phase 7.4 includes legacy schema examples that are explicitly marked historical and non-deployable. Do not apply or extend them as the feature schema. Phase 7.4.1 reconciles the migrations against Phase 3 v2, Phase 5.1 v2, and Phase 7.1 and generates local Supabase types. This checkpoint confirms the handoff; it does not recreate or redo that reconciliation.
 
-Confirm the current migrations provide, at minimum:
+Confirm the reconciled baseline provides, at minimum:
 
 - Auth-linked profiles with a server-controlled `consumer` default; client profile edits cannot change roles or verification state.
 - Businesses and business memberships with an owner relationship, enforced by database constraints and RLS.
 - Business discovery fields and a PostGIS location index, plus a bounded viewport query that does not expose private/unpublished records.
 - People stories with server-defined active/expiry state, private media access rules, follows, likes, and presence/consent fields required by the approved product model.
-- RLS enabled for every client-accessible table, explicit grants/policies, and tests for anonymous access, two unrelated users, cross-business access, and business ownership.
+- RLS enabled for every client-accessible table, explicit grants/policies, and passing tests for anonymous access, two unrelated users, cross-business access, and business ownership.
 - No retired referrer role, `prepaid_accounts` model, or financial referral objects.
 
-Generate types from the local database after the reviewed migrations are applied:
+Verify the handoff with the reviewed baseline:
 
 ```powershell
+supabase start
 supabase db reset
 pnpm db:types
+supabase test db
 pnpm check
 ```
 
-If the schema or authorization contract is not ready, stop here and implement/review the required migration and RLS tests before proceeding. Do not make the client compensate for missing server authorization.
+`supabase test db` is the example command when pgTAP/SQL tests are configured; use the repository's configured SQL test command if different. `db reset` deletes local database contents, so export or record any local test data you need first.
 
-**Checkpoint 0 passes when:** the local database can be rebuilt from reviewed migrations, generated types match it, RLS tests pass, the consumer app still starts, and no privileged key is present in client configuration.
+If any check fails or the schema/authorization contract is not ready, stop here and fix it with a forward migration and tests under Phase 7.4.1's rules. Do not make the client compensate for missing server authorization, and do not return to the historical Phase 7.4 starter.
 
-### Checkpoint 0 — Do the work
-
-1. From the `aura` root, inspect `supabase/migrations/`, `supabase/config.toml` (or `config.jsonc`), `packages/supabase/package.json`, and the generated type file. Confirm which migration created each existing table; do not assume the Phase 7.4 sample tables match the current product model.
-2. Compare the existing schema and policies with Phase 3 v2, Phase 5.1 v2, Phase 7.1 §§7–8 and §15, and Phase 8 §§8.2–8.6. Record missing columns, constraints, indexes, functions, and RLS behavior before writing SQL.
-3. Create a forward migration for the required changes; do not rewrite a migration already applied to a shared database. Keep auth/business foundation changes separate from later map and people-layer migrations.
-
-   ```powershell
-   supabase migration new consumer_auth_business_foundation
-   ```
-
-4. Implement the profile role restrictions, business ownership rules, and only the first-slice tables/policies in that migration. Add the SQL authorization tests before wiring screens. Do not create the people/map tables early unless they are needed by this verified foundation.
-5. Rebuild the local database and regenerate types:
-
-   ```powershell
-   supabase db reset
-   pnpm db:types
-   pnpm check
-   ```
-
-   `db reset` drops local database contents. If you need any local test data, export or record it first.
-6. Run the SQL tests using the repository's existing test setup (for example, `supabase test db` when pgTAP tests are configured). Exercise anonymous, User A, User B, and cross-business cases; do not treat "RLS enabled" alone as proof that access is correct.
-7. Review the migration and type diff, then commit this checkpoint before implementing the auth UI.
+**Checkpoint 0 passes when:** the local database rebuilds from reviewed migrations, generated types match it, SQL/RLS tests pass, the consumer app still starts, and no privileged key is present in client configuration.
 
 ## 4. Slice 1 — Consumer auth screens and profile
 
@@ -282,12 +265,12 @@ Verify:
 
 ## 8. Definition of done
 
-- Checkpoints 0–4 are recorded independently; each feature checkpoint has a focused commit.
+- Phase 7.4.1 schema reconciliation and Checkpoints 0–4 are recorded independently; each feature checkpoint has a focused commit.
 - The app uses the Track B pnpm/Turborepo and local Supabase workflow throughout.
-- Generated database types are current; migrations are reviewed and reproducible from an empty local database.
+- Generated database types are current; migrations reconcile to Phase 3 v2, Phase 5.1 v2, and Phase 7.1 and are reproducible from an empty local database.
 - Auth, business membership, discovery, and people data are enforced by server/database authorization, not UI-only checks.
 - Location is foreground-only and minimized; stories expire after 24 hours; no infinite feed or financial behavior is added.
 - Errors, permission denial, empty states, and retry paths are tested rather than hidden behind success-shaped fallbacks.
 - No local secrets or service-role key are committed or bundled.
 
-**Next action:** begin only Checkpoint 0 in the Aura application repository. After it passes, proceed with Slice 1 and stop for its checkpoint before starting Slice 2.
+**Next action:** complete Phase 7.4.1 in the Aura application repository, then use Checkpoint 0 as the handoff verification. After it passes, begin Slice 1 and stop for its checkpoint before starting Slice 2.

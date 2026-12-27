@@ -2,481 +2,325 @@
 
 **Status:** DEFINITIVE
 **Date:** December 5, 2026
+**Revision:** v3 — Phase-only roadmap (December 22, 2026)
 **Audience:** Engineering, Architecture, DevOps, Security, Product
-**Companion Documents:** `Phase 7 — Technology Stack — Detailed Specification` (v2), `Phase 7.1 — Technical Architecture — Detailed Specification`, `Reasons & Decisions`
+**Companion Documents:** `Phase 7 — Technology Stack — Detailed Specification` (v2), `Phase 7.1 — Technical Architecture — Detailed Specification`, `Phase 7.3 — Repository & Infrastructure Setup — Detailed Specifications`, `Phase 7.4 — Build Setup Walkthrough (Two Tracks)`, `Phase 7.4.1 — Schema Reconciliation & Migration Baseline (Track B)`, `Phase 7.5 — Consumer App — Build Slices (Track B)`, `Reasons & Decisions`
 **Depends On:** Phase 1, Phase 2, Phase 2.1, Phase 3, Phase 3.1, Phase 3.3, Phase 4, Phase 4.1, Phase 5, Phase 5.1, Phase 6, Phase 6.1, Phase 7, Phase 7.1, Phase 8
 **Next Phase:** Phase 7.3 — Repository & Infrastructure Setup
 
-> **v3 architecture and model alignment (December 21, 2026):** Phase 3 v2 and Phase 5.1 v2 are authoritative for all financial and product rules. Legacy examples in this roadmap and its appendices—including referral roles/payouts, five-ledger and prepaid-wallet schemas, EGP 20,000 cap, old gift fees, and MVP withdrawal—are historical scaffolding, **not executable implementation instructions**. Generate migrations, APIs, and tests from the current six-ledger PP/Payout Balance model before running any sample SQL. Keep the React Native + Expo, SvelteKit, Supabase/PostgreSQL/PostGIS, and MapLibre stack. Production uses managed Supabase for authoritative data, Cloudflare for web/CDN/WAF, and a durable outbox/queue with replaceable stateless workers for long-running work; do not make a single VPS the production data plane. Track B's detailed walkthrough is not changed by this update.
+> **v3 alignment note (December 22, 2026):** Phase 3 v2 and Phase 5.1 v2 are authoritative for all financial and product rules. This revision contains the ordered implementation phases and their completion criteria only; it does not duplicate commands, SQL, environment files, or code scaffolds. Use Phase 7.3 for repository and infrastructure specification, Phase 7.4 for setup steps, Phase 7.4.1 for schema reconciliation and the migration baseline before consumer work, and Phase 7.5 for the initial Track B consumer slices. The roadmap remains aligned with Phase 7, Phase 7.1, Phase 7.3, Phase 7.4, Phase 7.4.1, and Phase 7.5.
+>
+> The implementation baseline is React Native + Expo + TypeScript for the consumer app, SvelteKit + Tailwind + TypeScript for the business console, Supabase/PostgreSQL/PostGIS/pgvector with RLS and bounded Edge Functions, Cloudflare for web/CDN/WAF, and a PostgreSQL transactional outbox feeding a durable queue and replaceable stateless workers. Production does not use a single VPS as its data plane. The monetary referral architecture is retired; non-financial attribution is analytics-only. Platform Points (PP) are a virtual item with one visible spendable balance and internal `PROMO_PP` / `FUNDED_PP` / `PURCHASED_PP` classes. Only a finalized gift or donation converts PP into the recipient's separate Payout Balance (EGP), and Payout Balance withdrawal is Stage 2 only. Purchased PP, virtual card POS, and Payout Balance withdrawal remain Stage-2 licensing and legal gates and are off at MVP.
 
 ---
 
 # 1. Purpose
 
-Phase 7 locked **technologies**. Phase 7.1 defined **architecture**. **Phase 7.2 is the ordered, concrete, production-grade build sequence** — exactly what to do, in what order, with copy-paste commands and generated artifacts. You build it yourself with my help. **Skill-calibrated:** `??` (you're strong) vs `?` (weak → I generate + explain + test).
+Phase 7 defines the technology stack. Phase 7.1 defines the technical architecture. **Phase 7.2 defines the ordered build phases, the work required in each phase, and the criteria for moving to the next phase.** It is a roadmap, not a command manual or code repository guide.
 
-**Goal:** ship a working **demonstration project that's production-grade**, **portfolio-ready full-stack**, following standard practices **idea → design → build → test → ship → iterate.**
+Implementation details live in the companion Phase 7.x documents:
 
-**Repo note:** This workspace holds the phase documents. The **application itself lives in a separate repo** created in Phase 7.3; everything below is ready to paste/run there. I am not scaffolding app code into this docs workspace.
+- **Phase 7.3** — repository structure, environment boundaries, production topology, migrations/RLS/Auth, Edge Functions, outbox/queue/workers, CI/CD, secrets, Cloudflare/EAS, PDPL/data lifecycle, observability, backup/recovery, and operational runbooks.
+- **Phase 7.4** — step-by-step setup for Track A (npm workspaces + cloud Supabase) and Track B (pnpm + Turborepo + Docker/WSL2 + local Supabase), ending with the running monorepo foundation.
+- **Phase 7.4.1** — schema reconciliation and migration baseline before consumer slices: reconciles existing migrations against Phase 3 v2, Phase 5.1 v2, and Phase 7.1, replaces the historical Phase 7.4 starter, and proves RLS, grants, and database-time behavior with tests.
+- **Phase 7.5** — detailed Track B consumer slices: schema/types/RLS handoff verification, consumer auth and profile, business onboarding, native map shell and business pins, and the people layer, with checkpoints after each slice.
 
----
-
-# 2. Ordered Build Sequence (do in order; slice-by-slice)
-
-## PHASE 0 — Setup & Standards
-
-| # | Step | You run / I provide | `?` support |
-|---|---|---|---|
-| 0.1 | Install Node 22 LTS, Git, VS Code (Svelte, ESLint, Prettier, Tailwind, PostgreSQL, GitLens, i18n-ally), Docker Desktop, **WSL2 Ubuntu (Windows)** | manual | `?/WSL2`,`?/Docker` → checklist (App B) |
-| 0.2 | `npm i -g eas-cli supabase pnpm` | RUN | `?/Docker` safe |
-| 0.3 | Create accounts: GitHub, Expo, Supabase, Cloudflare, Sentry, MapTiler, Paymob sandbox, OpenAI, optional n8n | manual | secrets list (App D) |
-| 0.4 | `mkdir aura && cd aura && git init`; `.gitignore`, `.env.example`, README, `CHANGELOG`, `SECURITY.md`, `docs/adr`, Conventional Commits, Prettier, strict TS | RUN + I generate | — |
-| 0.5 | Confirm **not in plan mode**; nothing committed to docs repo needed | — | — |
-
-**Do NOT** put secrets in git. `.env` ignored; `.env.example` documented; `SUPABASE_SERVICE_ROLE_KEY` **server-only**; `EXPO_PUBLIC_*`/`PUBLIC_*` **only public** values.
-
-## PHASE 1 — Requirements & Scope (already largely done)
-
-* Re-affirm **Phase 1** MVP (Entertaining-first + commerce pay-through; loop **Entertain→Discover→Link→Transact→Reward→Return**; People Activity; map circles; 24h-active; no-scrolling), **Phase 2/2.1**, **Phase 3 v2/3.1** (POF + cashback/PP + pair Promo Windows + Payout Balance + gifts/donations + subscriptions + ads + AI), **Phase 4/4.1**, **Phase 5/5.1 v2**, **Phase 6/6.1**, **Phase 8**. Referral attribution, if used, is analytics-only.
-* Choose **thin vertical slice** for first demo + a **portfolio narrative**. 
-* Write **acceptance criteria** per feature (testable; tie to Phase 4 + §79 E2E). **No financial logic in client.**
-
-## PHASE 2 — Design (Figma `??`, first)
-
-* Research → personas → IA → journeys (consumer + business + Phase-8). 
-* **Figma** design system: tokens (color/type/spacing/radius/elevation/motion; light/dark; **EN + Arabic RTL**); component library incl. **map circle + medium view + story skip + prev/next**; screens; prototype; **export tokens → `packages/design-tokens`** (shared Tailwind/NativeWind + SvelteKit). 
-* Identity, app icon, splash; **Premiere + After Effects** (`??`) demo/portfolio video + screenshots. **a11y + responsive.** (You `?` Photoshop/Illustrator/XD → not needed; Figma.) **LiveKit `?` not needed MVP.**
-
-## PHASE 3 — Architecture confirm (Phase 7.1; Phase 7.3 next)
-
-* Modular monolith; domains; **DB schema conventions + key tables** (App C + Phase 7.1 §7); **PostGIS**; **RLS**; **migrations**; **auth model**; **API contracts**; **Edge Function list**; **financial ledger + transaction boundaries**; provider adapters; env/secrets; **ADRs**. 
-* **`@aura/core`** shared TS+Zod+generated types; repo structure (App E). **Weak `?` → generated.**
-
-## PHASE 4 — Scaffold monorepo (CONCRETE; App A commands)
-
-```bash
-mkdir aura && cd aura && git init
-npm init -y
-# (use pnpm or npm workspaces; add "workspaces":["apps/*","packages/*"])
-npx create-expo-app apps/consumer --template blank-typescript
-npx sv create apps/business                 # SvelteKit + Tailwind + TS + Cloudflare adapter
-mkdir -p packages/core packages/supabase packages/design-tokens packages/config
-mkdir -p supabase/migrations supabase/functions
-```
-
-**Consumer `apps/consumer`:** `npm i expo-router @supabase/supabase-js expo-secure-store zustand @tanstack/react-query zod @maplibre/maplibre-react-native expo-location expo-notifications expo-image-picker expo-image expo-linking nativewind tailwindcss @sentry/react-native i18next react-i18next expo-localization`; `app.json`+`eas.json`. **`app/` Expo Router.**
-
-**Console `apps/business`:** `npm i @supabase/ssr @supabase/supabase-js svelte-i18n @sentry/sveltekit maplibre-gl`; Tailwind; `@sveltejs/adapter-cloudflare`. 
-
-**Shared `@aura/core`:** TS+Zod; re-export; no RN/Svelte deps; workspace link. **TS strict; ESLint; Prettier.**
-
-**Supabase local:** `npx supabase init && npx supabase start` (Docker; WSL2; `?/Docker`,`?/WSL2` safe; App B); `npx supabase gen types typescript --local > packages/supabase/types.ts`. `.env`. **(Skill `?` not blocking; commands.)**
-
-## PHASE 5 — Backend first (Supabase; `?` DB design/RLS/functions/triggers → generated; you run + test)
-
-Ordered:
-1. **Schema migrations** `supabase/migrations/*.sql` (App C starter; then full; `supabase db reset`). 
-2. **Conventions** (UUID, `timestamptz`, `created_at/updated_at`, `updated_at` trigger, CHECK/FK/UNIQUE, `BIGINT` piasters, `geography`, `active`, `active_at`, `append-only`). 
-3. Add the transactional outbox and durable queue boundary for post-commit jobs; generate schema and financial operations from Phase 5.1 v2. **Do not run the legacy Appendix C SQL as a current schema.**
-4. **`supabase gen types`**.
-5. **RLS** `ENABLE ROW LEVEL SECURITY` + policies (App F); **tests** (anon + 2 users + cross-business + service-role separation).
-6. **Auth** Supabase + current roles + business_members + `auth.uid()` + secure-store + SSR + guards (App G); `SUPABASE_SERVICE_ROLE_KEY` server-only. `?/auth`→wired.
-7. **SQL functions + triggers + views** (Phase 7.1 §11; generated from Phase 5.1 v2 + tested).
-8. **pg_cron** for bounded schedules; queue workers handle durable/long-running jobs with retries and dead-letter monitoring.
-9. **Edge Functions (TS)** for short authenticated operations and verified webhooks (Phase 7.1 §10); `supabase functions deploy`. `?/functions`,`?/REST`→generated.
-10. **Storage** private/public derivative buckets + policies + signed uploads. **Realtime** for bounded events, not durable jobs or high-frequency location transport. **Vault** secrets + Supabase secrets.
-11. **Migration discipline** (`supabase db diff/push`, review, commit; no manual prod; `supabase db lint`; test restore/rollback procedure; **`?/database design`,`?/triggers`,`?/views`→generated + tested**).
-
-## PHASE 6 — Consumer app (RN+Expo+TS), build slices
-
-* **Shell:** Expo Router + auth guards + roles; Sentry; env; `@aura/core`; TanStack+Zustand; `@supabase/supabase-js`+secure-store; `expo-notifications`; `expo-location`; `expo-linking` deep links; NativeWind; i18n EN/AR RTL; a11y; loading/empty/error; theming; offline-safe. 
-* **Auth.** 
-* **Phase-8 map core:** MapLibre; location + manual fallback; people circles; 24h-active stories; controlled upload; medium view; follow/unfollow/like; zoom filtering; live location only while app is open; no infinite scroll; 24h sweep. Query only the visible viewport, bound results, preserve viewport state, lazy-load media, and profile render and tile performance on representative devices.
-* **Detailed, checkpointed consumer slices:** Phase 7.5 continues Track B with schema/RLS readiness, then consumer auth, business onboarding, native map shell, and the people layer; complete and verify one checkpoint before starting the next.
-* **Commerce opt-in "Link":** business pin → business → activity → select → checkout → Paymob → verified webhook → order → PP award and six-ledger postings → fulfillment; gifts/donations follow PP escrow/conversion and Payout Balance rules. No referral financial UI or payout.
-* **Notifications, saved, AI (optional), settings + PDPL (consent/DSR/delete), i18n, a11y, performance, polish.**
-* **Vertical slices end-to-end** + test as you go. **EAS Build/Submit.**
-
-## PHASE 7 — Business console (SvelteKit+Tailwind+TS; `??`)
-
-Shell + `@supabase/ssr` + auth + roles; SSR; dashboards; **JOIN→BUILD→ACTIVATE→DISCOVER→CONVERT→RETAIN→OPTIMIZE**; activity + catalog + orders + financial (server-authoritative read-only views) + analytics + campaigns/ads + team + AI add-ons + people-activity + settings; no monetary referral surfaces; same `@aura/core` + generated types + RLS + Edge Functions; no client money writes; Cloudflare; i18n; a11y; Sentry.
-
-## PHASE 8 — Payments, AI, Notifications, Automation
-
-* **Payments:** Paymob sandbox→prod; `PaymentProvider`; intention + **HMAC verify** + **idempotent** + no secret to client; test all states (§80 Phase 7). `?/REST`,`?/auth`→wired. 
-* **AI:** OpenAI `AIProvider`; approved context; pgvector; metering; caps; no key to client. `?/LLM APIs`→wired; `??` AI agents; **optional n8n behind backend** `??`. `??` image-gen/STT/TTS optional. 
-* **Notifications:** Expo→FCM+APNs; consent; server. 
-* PP, Payout Balance, gift/donation conversion, subscription, advertising, and AI billing paths are server-side and follow Phase 3 v2/5.1 v2. Stage-gate Purchased PP, virtual card POS, and payout withdrawal; do not model PP as a cash wallet.
-
-## PHASE 9 — Testing (production-grade; calibrated; Phase 7 §75–§82)
-
-* **Unit:** Vitest/Jest; integer-piaster financial, PP class/lot rules, Promo Window, eligibility, Zod, 24h-active, ledger invariants, gift escrow/donation decline and conversion; highest coverage.
-* **Component:** RNTL + Svelte. **Integration:** app↔Supabase↔Auth↔DB↔Edge Fns/workers; RLS; SQL/pgTAP-style; concurrency (claim, inventory, webhook replay, PP credit/spend, refund, campaign, settlement, outbox retry, gift escrow, donation finalization, 24h sweep, follow). E2E: Maestro consumer + Playwright console; commerce + map/story + business. Security + payment + a11y + performance + recovery + regression. CI gate.
-
-## PHASE 10 — CI/CD, environments, infra (GitHub Actions + EAS + Cloudflare + Supabase; `?/Docker`,`?/WSL2` safe)
-
-* **`.github/workflows` (App I scaffold):** PR `tsc`, ESLint, Prettier, tests, generated-types check, `supabase db lint`, migration check, build; release integration + EAS Build/Submit + Cloudflare + reviewed migrations/functions + Playwright/Maestro.
-* **Supabase:** migration-based, separate Dev/Staging/Prod projects, Vault + Supabase secrets, encryption, backup/PITR plan, and restore validation.
-* **Async compute:** transactional outbox → durable queue → stateless worker service; separate deployment, retry/dead-letter handling, health checks, and queue-depth scaling. Select managed container hosting or replaceable VPS workers after region, legal, cost, and recovery review.
-* **Mobile:** **EAS Build + EAS Submit**, channels `development|staging|production`, OTA `eas update`, app-store prep (icons/splash/privacy/listings; **After Effects + Premiere**; `??`). 
-* **Web:** SvelteKit + **Cloudflare Pages/Workers**; preview + prod; per-env. 
-* **Environments:** Dev (local Supabase + **Docker + WSL2 + commands**; test pay; mocks) → Staging → Prod. **Secrets isolation.** **`.env`/`.env.example`.**
-
-## PHASE 11 — Security & Compliance hardening (Phase 7.1 §21; Phase 7 §111–§112)
-
-RLS verified; server authority; no service-role in client; webhook verification; idempotency; Zod; signed file upload; rate limits; CSRF/XSS/injection controls; secrets; audit; append-only ledgers; PDPL (consent/DSR/delete/anonymize/retention); stage-gated payout; provider isolation; least privilege; no PII in logs. `SECURITY.md` and security tests.
-
-## PHASE 12 — Performance, observability, cost
-
-* **Perf:** PostGIS GiST + bounded viewport queries; TanStack cache; scoped realtime; map clustering/tiles as measured, circle/zoom batching, cached styles, debounced geocoding, lazy media, bundle and device profiling. Initial targets: p95 viewport query ≤300 ms; p95 core API ≤500 ms excluding provider time; realtime publication ≤1 sec after commit. Validate client-observed experience separately under local network conditions.
-* **Observability:** Sentry RN+SvelteKit+Edge Fn+workers; structured logs (no PII); correlation; Supabase and queue health; backup status; provider health; business + people-engagement + financial dashboards; alerts and runbook. Test restore procedures before production.
-* **Cost:** DB/storage/map/payment/AI/push/monitoring + **AI/map/edge/ad caps** + 24h volume. `?`→safe. (Phase 7 §94–§98.)
-
-## PHASE 13 — Staging, QA, pilot, launch + portfolio/demo
-
-* **Staging E2E + provider sandbox** (Paymob/MapTiler/OpenAI/FCM/APNs); QA + a11y + i18n AR RTL + responsive + offline; pilot; app stores. Production checklist includes migrations, secrets, RLS, queue/worker health, monitoring, backups, successful restore drill, runbook, docs/ADRs, CI green, SemVer.
-
-## PHASE 14 — Iteration & maintenance
-
-CI/CD; intentional upgrades (must pass); migration discipline; monitoring→fixes; metrics (Phase 4); provider swap; **Reasons & Decisions** + Phase 7/7.1/7.2/7.3 sync; scale later only on measured need. 
+The application lives in a separate `aura` repository, not in this documentation workspace. Each phase is complete only when its exit criteria pass; downstream phases may run in parallel only where their dependencies are already satisfied.
 
 ---
 
-# 3. Build sequence for a **thin vertical slice** (start here; fastest to a working demo)
+# 2. Build Phases
 
-```text
-0. setup + scaffold monorepo + local Supabase
-1. migration: profiles + businesses + business_members + activities (+RLS) + generated types
-2. Supabase Auth + roles + secure-store + SSR + guards
-3. Consumer: map + location + business pin (no commerce yet)
-4. People slice: people_stories + 24h-active + post + circle + medium view + follow + like (Phase 8)
-5. Commerce slice: order + Paymob intention + verified webhook + transaction + ledger + cashback (one item)
-6. Business console: business + activity + orders + analytics (minimal)
-7. tests + CI + staging + EAS/Cloudflare + Sentry + PDPL minimal
-→ then expand slices (non-financial attribution, ads, subscriptions, AI, gifts/donations, …)
-```
+## Phase 0 — Setup and Standards
 
----
+**Objective:** Establish the development environment, provider accounts, repository conventions, and secret-handling standards.
 
-# Appendix A — Exact commands (RUN; copy-paste)
+**Work**
+- Choose Track A or Track B from Phase 7.4 and use it consistently. Track B uses pnpm, Turborepo, Docker Desktop/WSL2, and local Supabase; staging and production use separate managed Supabase projects and provider credentials.
+- Install the required toolchain from Phase 7.3/7.4: Node 22 LTS, Git, editor extensions, Supabase CLI, Expo/EAS tooling, and the selected package manager.
+- Create the provider accounts and sandbox access required by the build: GitHub, Expo/EAS, Supabase, Cloudflare, Sentry, MapTiler or the selected map provider, Paymob sandbox, AI provider, and optional automation tools. Record ownership and environment placement for each credential.
+- Create the separate `aura` repository baseline described in Phase 7.3/7.4: root workspace configuration, `.gitignore`, `.env.example`, README, CHANGELOG, `SECURITY.md`, ADR directory, EditorConfig/ESLint/Prettier, strict TypeScript, and Conventional Commits/SemVer.
+- Enforce secret boundaries: commit no secrets; keep `.env` ignored; expose only public client configuration with `EXPO_PUBLIC_*` or `PUBLIC_*`; keep `SUPABASE_SERVICE_ROLE_KEY`, payment, AI, and other provider secrets server-side only.
 
-**Setup + scaffold (see §PHASE 4).** 
-
-**Local Supabase:**
-```bash
-npx supabase init
-npx supabase start
-npx supabase status
-npx supabase db reset                                 # apply migrations + seed
-npx supabase gen types typescript --local > packages/supabase/types.ts
-npx supabase functions serve                          # local Edge Functions
-npx supabase functions deploy                         # prod/staging
-npx supabase db lint
-npx supabase db push                                  # apply migrations to linked project
-npx supabase db pull                                  # pull remote schema
-npx supabase db diff
-npx supabase migration new <name>
-npx supabase secrets set KEY=value
-npx supabase link --project-ref <ref>
-```
-
-**Codegen / quality:**
-```bash
-npx tsc --noEmit
-npx eslint . --max-warnings=0
-npx prettier --check .
-npm test            # vitest / jest
-```
-
-**Mobile:**
-```bash
-npx expo start
-npx expo run:android            # or run:ios (mac)
-npx expo prebuild
-npx eas build --profile development --platform all
-npx eas build --profile staging   --platform all
-npx eas build --profile production --platform all
-npx eas submit --profile production --platform all
-npx eas update --channel production
-npx expo-doctor
-```
-(`npx sv create` for SvelteKit; use the selected Cloudflare adapter and deploy target consistently—`wrangler deploy` for Workers, or the Pages adapter and `wrangler pages deploy` when Pages is selected; use the matching local preview command.)
-
-**Git:** `git checkout -b feat/...`, Conventional Commits, PR review, `git push` → GitHub Actions.
+**Exit criteria**
+- The development environment and provider accounts are ready for the selected track.
+- Repository standards and secret-placement policy are documented; a baseline ADR records the selected track and tooling.
+- No secret or privileged key is present in the repository, client configuration, or sample files.
 
 ---
 
-# Appendix B — Windows + WSL2 + Docker checklist (you `?`, I give commands; not blocking)
+## Phase 1 — Requirements, Scope, and Acceptance Criteria
 
-1. Windows 11; install **WSL2** (`wsl --install`, Ubuntu). 
-2. **Docker Desktop**; Settings → Resources → WSL2 integration ON; `docker ps`. 
-3. Use a **WSL2 shell** for `npx supabase start`. Docker pulls Supabase images. 
-4. Node 22 LTS **inside WSL2**. 
-5. **Managed Supabase** alternative reduces local Docker needs; `supabase link`. 
-6. You don't need deep Docker/Postgres admin; `supabase` CLI + my commands suffice; **no `?/Docker`,`?/WSL2` blocker.** 
-7. `.env` inside WSL2 repo; no secrets in git.
+**Objective:** Convert the authoritative product, financial, and validation documents into a bounded implementation scope with testable acceptance criteria.
 
----
+**Work**
+- Confirm the MVP boundaries: entertainment-first map and people layer, opt-in commerce ("Link"), the loop **Entertain → Discover → Link → Transact → Reward → Return**, no infinite feed, and live location only while the app is open.
+- Reconcile implementation scope with Phase 1, 2, 2.1, 3 v2, 3.1, 3.2, 3.3, 4, 4.1, 5, 5.1 v2, 6, 6.1, and 8. Remove retired rules from the build plan: monetary referral and referrer tiers, wallet/two-balance design, the EGP 20,000 user cap, the old 5% social and 2% withdrawal fees, Active Merchant Month, and legacy prepaid withdrawal.
+- Lock the current domain baseline for planning: six logical ledgers (User Reward, Merchant, Platform + Payment Clearing, Tax, PP, Payout Balance); PP single visible balance with internal classes and Promo → Funded → Purchased spend order; per-user/per-merchant three-calendar-month Promo Window; Promo PP 24-month consecutive-inactivity expiry; no cap or program-limit forfeiture; gifts/donations converting to recipient Payout Balance at the default 50% all-in commission with escrow, decline, and origin holds; delivery 11% Aura / 89% rider split plus 100% tips pass-through, with delivery fees and tips excluded from MNS, POF, cashback, CEM, and Promo Window; software-only subscriptions; individual seller exclusion; and Stage-2 gates for Purchased PP, virtual card POS, and Payout Balance withdrawal.
+- Select the first thin vertical slice and portfolio/narrative scope. Tie each feature to acceptance criteria, Phase 4 v2 validation metrics and gates, and E2E scenarios.
+- Record client boundaries: clients are presentation layers. No authoritative financial calculation, payment-success decision, PP issuance/spend, gift/donation conversion, Payout Balance withdrawal, or ledger write may occur in client code.
 
-# Appendix C — First migration starter (I generate full; paste; `supabase db reset`; `?/database design`,`?/RLS`,`?/triggers` covered)
-
-`supabase/migrations/0001_init.sql`:
-
-```sql
-create extension if not exists "pgcrypto";
-create extension if not exists "postgis";
-create extension if not exists "vector";
-
-create or replace function public.set_updated_at() returns trigger language plpgsql as $$
-begin new.updated_at = now(); return new; end $$;
-
-create table public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  display_name text, avatar_url text, locale text default 'en',
-  role text not null default 'consumer' check (role in ('consumer','business','staff','admin')),
-  verified boolean not null default false,
-  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
-);
-alter table public.profiles enable row level security;
-create policy "profiles_select_public" on public.profiles for select using (true);
-create policy "profiles_upsert_own" on public.profiles for insert with check (auth.uid() = id);
-create policy "profiles_update_own" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
-create trigger trg_profiles_updated before update on public.profiles for each row execute function public.set_updated_at();
-
-create table public.businesses (
-  id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references auth.users(id) on delete restrict,
-  name text not null, category text not null, -- C1..C11 + individual flag below
-  is_individual boolean not null default false,
-  location geography(Point,4326),
-  visible boolean not null default true, verified boolean not null default false,
-  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
-);
-create index businesses_location_gix on public.businesses using gist (location);
-alter table public.businesses enable row level security;
-create policy "businesses_select_public" on public.businesses for select using (true);
-create policy "businesses_owner_write" on public.businesses for all
-  using (owner_id = auth.uid()) with check (owner_id = auth.uid());
-create trigger trg_businesses_updated before update on public.businesses for each row execute function public.set_updated_at();
-
-create table public.business_members (
-  business_id uuid not null references public.businesses(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
-  role text not null default 'staff' check (role in ('staff','admin')),
-  primary key (business_id, user_id)
-);
-alter table public.business_members enable row level security;
-create policy "bm_member_read" on public.business_members for select using (user_id = auth.uid());
-create policy "bm_owner_manage" on public.business_members for all
-  using (exists (select 1 from public.businesses b where b.id = business_id and b.owner_id = auth.uid()))
-  with check (exists (select 1 from public.businesses b where b.id = business_id and b.owner_id = auth.uid()));
-
-create table public.activities (
-  id uuid primary key default gen_random_uuid(),
-  business_id uuid not null references public.businesses(id) on delete cascade,
-  type text not null, title text not null, description text, media text,
-  status text not null default 'draft' check (status in ('draft','published','active','expired','suspended')),
-  price_piasters bigint, claim_limit integer, claims integer not null default 0,
-  starts_at timestamptz, expires_at timestamptz,
-  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
-);
-alter table public.activities enable row level security;
-create policy "activities_select_active" on public.activities for select using (status in ('published','active'));
-create policy "activities_owner_write" on public.activities for all
-  using (exists (select 1 from public.businesses b where b.id = business_id and (b.owner_id = auth.uid()
-        or exists (select 1 from public.business_members m where m.business_id = b.id and m.user_id = auth.uid()))))
-  with check (exists (select 1 from public.businesses b where b.id = business_id and b.owner_id = auth.uid()));
-create trigger trg_activities_updated before update on public.activities for each row execute function public.set_updated_at();
-
--- Phase 8: people stories (24h-active sole presence)
-create table public.people_stories (
-  id uuid primary key default gen_random_uuid(),
-  person_id uuid not null references auth.users(id) on delete cascade,
-  media text, caption text, one_time boolean not null default false,
-  location geography(Point,4326), active boolean not null default true,
-  created_at timestamptz not null default now(), active_at timestamptz not null default now(),
-  expires_at timestamptz not null default (now() + interval '24 hours')
-);
-create index people_stories_location_gix on public.people_stories using gist (location);
-create index people_stories_person_idx on public.people_stories(person_id, active);
-alter table public.people_stories enable row level security;
-create policy "stories_select_active" on public.people_stories for select using (active = true);
-create policy "stories_own_write" on public.people_stories for all using (person_id = auth.uid()) with check (person_id = auth.uid());
-
--- Phase 8: follows (followed + no active posts = persistent presence; verified count for chat-gift)
-create table public.follows (
-  follower_id uuid not null references auth.users(id) on delete cascade,
-  followed_id uuid not null references auth.users(id) on delete cascade,
-  created_at timestamptz not null default now(),
-  primary key (follower_id, followed_id),
-  check (follower_id <> followed_id)
-);
-alter table public.follows enable row level security;
-create policy "follows_select" on public.follows for select using (auth.uid() = follower_id or auth.uid() = followed_id);
-create policy "follows_own" on public.follows for insert with check (follower_id = auth.uid());
-create policy "follows_unfollow" on public.follows for delete using (follower_id = auth.uid());
-```
-
-*(`follows` + `people_stories.active` + `PRIVACY_EVENT` + Phase-5.1-v2 six-ledger/PP/Payout Balance model + payments + gift escrow + donations + pair Promo Window + transactional outbox/queue; **all money server-authoritative + append-only + idempotent + `BIGINT` piasters + UTC; no financial referral slice; `?/database design`,`?/RLS`,`?/triggers`,`?/views`,`?/functions`→generated + tested**.)*
+**Exit criteria**
+- A bounded backlog exists with traceable acceptance criteria for every MVP feature.
+- Retired rules and Stage-2 features are explicitly marked out of MVP scope.
+- The first vertical slice is selected and ready for design and architecture confirmation.
 
 ---
 
-# Appendix D — `.env.example` (no real secrets; `?/auth` covered; service-role server-only)
+## Phase 2 — Product Design and UX Assets
 
-```bash
-# Public (safe in client; Expo EXPO_PUBLIC_* / SvelteKit PUBLIC_*)
-EXPO_PUBLIC_SUPABASE_URL=
-EXPO_PUBLIC_SUPABASE_ANON_KEY=
-PUBLIC_SUPABASE_URL=
-PUBLIC_SUPABASE_ANON_KEY=
-EXPO_PUBLIC_MAPTILER_KEY=
-PUBLIC_MAPTILER_KEY=
-EXPO_PUBLIC_SENTRY_DSN=
-PUBLIC_SENTRY_DSN=
+**Objective:** Produce the design system, flows, and production-ready assets needed by the consumer and business apps.
 
-# Server-only (Edge Functions / SSR server; NEVER in client; .gitignore)
-SUPABASE_SERVICE_ROLE_KEY=
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-PAYMOB_API_KEY=
-PAYMOB_SECRET=
-PAYMOB_HMAC_SECRET=
-PAYMOB_MERCHANT_ID=
-OPENAI_API_KEY=
-MAPTILER_KEY=
-SENTRY_AUTH_TOKEN=
-N8N_API_KEY=
-N8N_WEBHOOK_URL=
-FCM_SERVER_CREDENTIALS=        # or managed by Expo/EAS
-APNS_KEY=                       # or managed by Expo/EAS
-```
+**Work**
+- Map consumer, business, and people-layer journeys from Phase 6, 6.1, and 8 into information architecture, navigation, and state diagrams.
+- Build the design system in Figma: color/type/spacing/radius/elevation/motion tokens, light and dark themes, reusable components, and English/Arabic RTL layouts. Export tokens to `packages/design-tokens`.
+- Design the core flows: consumer auth/profile, business onboarding, map shell and business pins, 24-hour stories/circles/medium view/follow/like, checkout and PP redemption, gift/donation conversion preview, Payout Balance and Stage-2 withdrawal states, and merchant dashboard/catalog/activities/finance/cashback settings.
+- Include required disclosures and loading/empty/error/permission-denied/offline states: Virtual Items Policy, PP expiry and forfeiture, gift/donation conversion commission, age gates, Stage-2 store pricing where applicable, and the rule that PP cannot be withdrawn directly.
+- Prepare app icon, splash, store screenshots, accessibility annotations, responsive specifications, and demo/portfolio assets without using real customer or production data.
 
-Supabase secrets + **Vault** for server; `.env` gitignored; `.env.example` committed. **No PII/secrets in logs.** (Skill `?/auth`→structured.)
+**Exit criteria**
+- Core consumer, business, and people-layer flows have approved prototypes and component specifications.
+- Design tokens, RTL, accessibility, and responsive requirements are documented for implementation.
+- Assets and disclosure copy align with Phase 3 v2, Phase 5/5.1 v2, Phase 6/6.1, and Phase 8.
 
 ---
 
-# Appendix F — RLS summary (generated + tested; `?/RLS`,`?/database design`; service-role server-only; **not** sufficient for money → Edge Functions + atomic tx + idempotency)
+## Phase 3 — Architecture Confirmation and ADRs
 
-```text
-ENABLE ROW LEVEL SECURITY everywhere
-- own profile r/w; public read active; business member/staff; admin; service role server-only
-- people_stories: public read active; own write; privacy_event own+service
-- follows/likes/views: own + relevant read; own write; unfollow own
-- ledger/* money tables: own read (user/business) where appropriate; **writes ONLY via SECURITY DEFINER server fn + service-role Edge Functions; append-only; no client write**
-- business tables: member/staff; cross-business isolation; no cross-business AI
-```
+**Objective:** Confirm the architectural and data decisions that govern implementation before scaffolding.
 
-Tests: anon, user A/B, cross-business, staff, admin, service-role separation. (`supabase test db`.) 
+**Work**
+- Review Phase 7, Phase 7.1, and Phase 7.3; confirm service boundaries and production topology: managed Supabase core, Cloudflare web/CDN/WAF, PostgreSQL transactional outbox → durable queue → stateless workers, and provider adapters.
+- Confirm repository and domain boundaries, client/server responsibilities, `@aura/core` contracts, generated Supabase types, Zod validation, error model, idempotency, and correlation IDs.
+- Confirm identity and authorization: auth-linked profiles, `business_members`, `businesses.owner_id` as the ownership relationship, no global role promotion for ownership, no referrer role, RLS on every client-accessible table, and hardened server-side functions.
+- Confirm database conventions and migration policy: UUID keys, UTC `timestamptz`, `BIGINT` piasters, append-only financial tables, constraints and indexes, PostGIS GiST, and database-time authority for 24-hour story and presence rules.
+- Confirm the financial and transaction model from Phase 3 v2 and Phase 5.1 v2: six ledgers, PP classes/lots and spend order, per-pair Promo Window, gift escrow and donation decline, Payout Balance origin lots and holds, refunds/chargebacks, and same-transaction outbox emission.
+- Confirm security and privacy architecture, environment separation, secret storage, backup/restore objectives, observability, and provider abstraction. Write ADRs for the queue/worker host and region, storage/media pipeline, auth/role model, and any remaining platform decisions.
 
----
-
-# Appendix G — Auth wiring (generated; `?/auth`,`?/REST`; **no client service-role**; secure-store + SSR + guards + `auth.uid()` + RLS; review)
-
-* Consumer: `@supabase/supabase-js` + `expo-secure-store`; `onAuthStateChange`; Expo Router guards; refresh. 
-* Console: `@supabase/ssr`; `+layout.server` session; `safeGetUser`; form actions; hooks. 
-* `auth-callback` Edge Function. Roles via `profiles.role` + `business_members`. **Service-role only in Edge Functions/SSR server.** 
+**Exit criteria**
+- Architecture decisions and domain contracts are approved in ADRs.
+- The data, ledger, transaction, RLS, and outbox approach is unambiguous and traceable to Phase 3 v2 and Phase 5.1 v2.
+- No unresolved legacy financial model remains in the implementation plan.
 
 ---
 
-# Appendix H — First Edge Function starter: `paymob-webhook` (TS; verify + idempotent; `?/REST`,`?/functions`,`?/triggers`,`?/database design`,`?/auth`→generated + tested; **no client call; secret server-only**)
+## Phase 4 — Repository and Monorepo Scaffolding
 
-```ts
-// supabase/functions/paymob-webhook/index.ts
-import { serve } from "https://deno.land/std/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js";
+**Objective:** Create the separate `aura` monorepo with working application shells and shared packages.
 
-const PAYMOB_HMAC_SECRET = Deno.env.get("PAYMOB_HMAC_SECRET")!;
-const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+**Work**
+- Follow the selected setup track in Phase 7.4 and the repository structure in Phase 7.3. Create `apps/consumer`, `apps/business`, `apps/worker`, `packages/core`, `packages/supabase`, `packages/design-tokens`, `packages/config`, `supabase/` (migrations, functions, tests), `docs/adr`, and root scripts.
+- Configure workspaces, strict TypeScript, shared lint/format/typecheck/test scripts, environment examples, `.gitignore`, and package scripts for development, checking, and building. Keep `@aura/core` free of React Native and Svelte dependencies.
+- Initialize the local or cloud Supabase workflow for the chosen track, apply only reviewed setup migrations, configure environment files, and verify that generated database types can be regenerated.
+- Verify the consumer and business shells start and package links resolve. No client bundle may contain server-only keys. The legacy SQL examples in Phase 7.3 and Phase 7.4 are historical references, not a feature schema; complete Phase 7.4.1 to reconcile the migration baseline before Phase 7.5 consumer work.
 
-serve(async (req) => {
-  const raw = await req.text();
-  // 1) verify Paymob HMAC/signature against raw body + your shared secret (see Paymob docs; fail-closed)
-  const ok = await verifyPaymobHmac(req.headers, raw, PAYMOB_HMAC_SECRET);
-  if (!ok) return new Response("unauthorized", { status: 401 });
-
-  const payload = JSON.parse(raw);
-  const providerReference = String(payload?.id ?? payload?.transaction_id ?? "");
-  const orderId = payload?.order_id ?? payload?.obj?.order?.id;
-  const status = payload?.success ?? payload?.obj?.success;
-  const idempotencyKey = `paymob:${providerReference}:${status}`;
-
-  // 2) atomic + idempotent DB application (single tx; no dup; no partial; append-only ledger; no guardrail break)
-  const { error } = await supabase.rpc("apply_verified_payment", {
-    p_provider_reference: providerReference,
-    p_order_id: orderId,
-    p_status: status,
-    p_payload: payload,
-    p_idempotency_key: idempotencyKey,
-  });
-  if (error) return new Response("error", { status: 500 }); // provider will retry; function is idempotent
-
-  return new Response("ok", { status: 200 });
-});
-
-async function verifyPaymobHmac(_headers: Headers, _raw: string, _secret: string): Promise<boolean> {
-  // implement exact Paymob HMAC scheme; constant-time compare; fail-closed; (generated + tested)
-  throw new Error("Implement and test Paymob's documented HMAC verification before enabling this endpoint.");
-}
-```
-
-*(`apply_verified_payment` SQL `SECURITY DEFINER` + `SELECT FOR UPDATE` + idempotency + append-only ledgers + PP award/settlement + **no POF on non-MNS / no gift-as-POF** + guardrails; outbox event emitted in the same transaction; **generated + tested; secret server-only; no client; no service-role in client**.)* `?/REST`,`?/functions`,`?/triggers`,`?/auth`,`?/database design`→covered.
+**Exit criteria**
+- Both app shells and the worker package build or start in the chosen environment.
+- Shared packages are linked; typecheck, lint, format, and baseline tests pass.
+- Local database initialization and generated types are reproducible, and no privileged key is exposed to a client.
 
 ---
 
-# Appendix I — CI/CD scaffold (`.github/workflows/ci.yml`; `?/Docker` not needed to read; generated; no secrets in repo; `?/WSL2` irrelevant in CI)
+## Phase 5 — Backend, Data Model, and Access Control
 
-```yaml
-name: ci
-on: { pull_request: {}, push: { branches: [main] } }
-jobs:
-  checks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npx eslint . --max-warnings=0
-      - run: npx prettier --check .
-      - run: npm test -- --ci
-      # Supabase local for db lint + migration check + tests (Docker available in CI):
-      - uses: supabase/setup-cli@v1
-      - run: supabase db start
-      - run: supabase db lint
-      - run: supabase db reset
-      # - run: supabase test db
-      # - run: npx playwright test
-      # build: expo (eas build --local or CI) + sveltekit (adapter-cloudflare) + supabase functions deploy on release
-```
+**Objective:** Implement the server-authoritative backend, schema, migrations, RLS, database functions, and asynchronous boundary from Phase 3 v2, Phase 5.1 v2, and Phase 7.1.
 
-Secrets via **GitHub Actions secrets + Supabase secrets + Vault**; **no secrets in repo.** EAS + Cloudflare deploy on release. 
+**Work**
+- Translate the authoritative model into ordered, reviewed migrations covering identity/profiles, businesses and members, catalog and activities, map and people, commerce/orders, payments, six ledgers, PP classes/lots/escrow, Payout Balance origin lots/holds, pair Promo Window state, subscriptions/ads/AI, and notifications/analytics/risk/tax. Exclude referral roles, tables, and ledger entries; `prepaid_accounts`; legacy wallet balances; and the old 20,000 cap.
+- Implement database conventions and constraints: UUIDs, UTC timestamps, `BIGINT` piasters, append-only financial tables, unique idempotency keys, foreign keys and checks, PostGIS GiST indexes, bounded viewport-query support, and database-time expiry/active calculations.
+- Implement Supabase Auth integration, profile defaults, `business_members`, `businesses.owner_id`, route and server guards, and RLS policies on every client-accessible table. Add negative authorization tests for anonymous access, two unrelated users, cross-business access, staff/admin boundaries, and service-role separation.
+- Implement server-side SQL functions, triggers, and views for atomic operations: verified payment application, order and transaction state, ledger postings, PP credit/spend/reversal/expiry, gift escrow and donation decline/finalization, Promo Window calculation, and outbox creation. Harden `SECURITY DEFINER` functions and restrict execution grants.
+- Implement the transactional outbox → durable queue → stateless worker boundary for post-commit work; use `pg_cron` only for bounded schedules. Add Edge Functions for short authenticated APIs and verified webhooks. Configure Storage with private originals, signed uploads, and approved derivatives; restrict Realtime to bounded events; store sensitive configuration in Vault or project secrets.
+- Establish migration discipline: local reset, schema diff, lint, SQL and RLS tests, generated types, review, and promotion through environments. No manual production schema edits; financial corrections use compensating entries.
+
+**Exit criteria**
+- An empty local database can be rebuilt from reviewed migrations, with generated types current.
+- Phase 5.1 v2 invariants and RLS negative tests pass; no client can write financial tables directly.
+- Outbox/queue/worker processing and Edge Function/webhook paths are verifiable in local and staging environments.
+- No retired referral, wallet, prepaid, or old-fee model objects remain in schema or functions.
 
 ---
 
-# Appendix J — Skill-calibrated "what you run / what I generate"
+## Phase 6 — Consumer Application (React Native + Expo)
 
-| Step | You run | I generate |
-|---|---|---|
-| setup | installs + `supabase start` | `.env.example`, checklist (App B), commands |
-| scaffold | `npx create-expo-app`, `npx sv create`, `mkdir`, `npm i` | `package.json`, tsconfig, ESLint/Prettier, workspaces, `@aura/core`, eas/svelte/cloudflare configs |
-| schema | `supabase db reset`, `gen types`, `db push`, `db lint`, `db diff`, `test db` | **migrations + RLS + functions + triggers + views + seed + types + tests** (App C/F) |
-| auth | review | wiring + roles + `auth-callback` + guards + secure-store + SSR (App G) `?/auth` |
-| REST/Edge | `supabase functions serve/deploy` | typed contracts + **Edge Functions** + idempotency + verify (App H) `?/REST`,`?/functions`,`?/triggers`,`?/database design` |
-| payments | Paymob sandbox keys (server) | `payment-intention` + **`paymob-webhook`** + recon + ledger + tests `?/auth`,`?/REST` |
-| AI | (no key to client) | `AIProvider` + OpenAI + pgvector + metering + safety `?/LLM APIs`; `??` AI agents/n8n |
-| Phase 8 | review | people-story + presence + follows + likes + circle + medium view + zoom + 24h + privacy + chat-gift/donation |
-| CI/CD | `git push`, EAS/Cloudflare, `supabase` | workflows (App I) + envs + secrets + deploy; `?/Docker`,`?/WSL2` safe |
-| testing | `npm test`, `tsc`, CI | unit/component/integration/**RLS**/**SQL**/concurrency/E2E/security/payment scaffolds |
-| portfolio | Figma + After Effects + Premiere `??` + your build | architecture + docs + demo assets guidance |
+**Objective:** Build the consumer app in verified vertical slices on the Track B foundation.
+
+**Work**
+- Complete Phase 7.4.1 schema reconciliation, then start with the Track B sequence in Phase 7.5 after Phase 7.4: **Checkpoint 0** (handoff verification of the reconciled schema/types/RLS baseline), **Slice 1** (consumer auth and profile), **Slice 2** (business onboarding), **Slice 3** (native MapLibre map shell, foreground location/fallback, business pins), and **Slice 4** (people layer: 24-hour stories, circles, medium view, follow, like). Complete and commit each checkpoint before the next. These slices add no checkout, financial, referral, or background-location behavior.
+- Build the app shell: Expo Router routes and auth/role guards, deep links, secure session storage, typed Supabase client, TanStack Query/Zustand state, Expo notifications, Sentry, English/Arabic RTL, accessibility, theme, and consistent loading/empty/error/offline states.
+- Build the opt-in commerce "Link" flow: business and activity selection → checkout → Paymob payment intention and verified server webhook → order/transaction → PP award and six-ledger posting → fulfillment. Implement PP redemption from the single visible balance with the hidden class spend order, refund/chargeback states, and gift/donation flows per Phase 3 v2 and Phase 5.1 v2 and the applicable MVP/Stage-2 gate.
+- Add saved items, notification preferences, settings, PDPL consent/DSR/account-deletion flows, optional AI features behind server contracts, deep-link handling, and performance profiling on representative devices.
+- Enforce client constraints: no authoritative financial calculations or ledger writes; no service-role, provider, or model keys; no direct PP withdrawal. Stage-2 features (Purchased PP, virtual card POS, Payout Balance withdrawal, and live social conversion where not legally cleared) remain flag-off until their gates pass. Produce EAS development, staging, and production builds.
+
+**Exit criteria**
+- Phase 7.5 Checkpoints 0–4 pass on the Track B target; auth, business onboarding, map, and people-layer privacy/RLS tests pass.
+- The commerce slice completes end-to-end against local or sandbox services with server-authoritative orders, ledger postings, PP behavior, and reconciliation.
+- RTL, accessibility, error states, and device performance checks pass or have documented remediation.
+- No client bundle contains secrets; all Stage-2 features remain disabled behind gates.
 
 ---
 
-# 4. Phase 7.2 Boundary & Next
+## Phase 7 — Business Console (SvelteKit)
 
-Phase 7.2 defines the ordered build sequence and validation gates. Its legacy SQL/config appendices are historical examples, not current ready-to-run artifacts. Phase 7.3 defines repository and production infrastructure setup; implement schema, RLS, functions, and tests from the current Phase 3 v2 and Phase 5.1 v2 model.
+**Objective:** Build the merchant and business web console with server-rendered, role-guarded, read-only financial views and merchant operational controls.
 
-**Next:** **Phase 7.3 — Repository & Infrastructure Setup** (repo skeleton, reviewed migrations, RLS, Auth, Edge Functions, outbox/queue/workers, CI/CD, environments, secrets, Cloudflare/EAS, privacy, backups/recovery, and runbooks).
+**Work**
+- Build the SvelteKit + Tailwind + TypeScript shell with `@supabase/ssr`, server-side sessions, role and membership guards, SSR loads and form actions, Cloudflare adapter, Sentry, English/Arabic RTL, accessibility, and shared `@aura/core` contracts and types.
+- Implement onboarding and verification, business profile, catalog and activities, orders and redemptions, read-only financial statements and ledger views, analytics, campaigns/ads, team management, AI add-ons, people-activity, and settings according to Phase 6.1.
+- Implement merchant cashback and Promo Window controls: default-off post-window cashback enablement; MUCM options 0/50/75/100% with default 0%; cover mode; cost simulator; aggregate in-window customer counts, roll-off, and Aura budget; and pre-enable prompt data at least 30 days before window end. Show only the merchant's own charges and aggregates; never expose customer PP class, funding source, Payout Balance, holds, or KYC data.
+- Remove monetary referral surfaces and legacy controls: no referral settings, matches, bonuses, or referral reporting; no wallet, 20,000 cap, or transaction-rate subscription discounts. Subscriptions sell software entitlements only.
+- Route financial mutations through server actions, Edge Functions, or database functions with validation, authorization, idempotency, and audit trails; no client-side money writes. Display required disclosures and reconciliation/export states.
+
+**Exit criteria**
+- Merchant flows pass against local/staging Supabase with ownership, role, and RLS tests.
+- Statements and financial views reconcile to the server ledgers; cashback configuration is versioned and prospective and shows the required aggregate Promo Window state.
+- No retired referral, old-fee, 20K-cap, wallet, or rate-discount UI remains, and no service-role key is exposed.
+- The console builds and deploys to a Cloudflare preview environment.
+
+---
+
+## Phase 8 — Payments, AI, Notifications, and Durable Automation
+
+**Objective:** Integrate external providers and background workflows through server-side, verified, idempotent boundaries.
+
+**Work**
+- **Payments:** implement a `PaymentProvider` adapter and Paymob sandbox-to-production integration. Create payment intentions, verify webhook signatures against the raw payload, enforce idempotent replay handling, and apply order, transaction, and ledger changes atomically with outbox emission. Cover success, failure, timeout, duplicate, refund, and chargeback fixtures; fail closed on unknown states and reconcile provider reports.
+- **AI:** implement an `AIProvider` adapter for the configured model provider. Enforce approved context/retrieval, pgvector storage, metering, usage caps, moderation/safety, and no model key in clients. Optional automation platforms stay behind backend or queue contracts and never receive direct database credentials.
+- **Notifications:** connect Expo notifications to FCM/APNs through server-side dispatch. Enforce notification consent and preferences, deep links, retry/idempotency, and preference-aware scheduling.
+- **Durable jobs:** implement worker handlers and queue contracts for outbox dispatch, media processing, notification delivery, reconciliation, 24-hour story and expiry cleanup, Promo PP inactivity expiry notices and processing, donation decline/finalization, and other scheduled or retryable work. Configure retries, dead-letter handling, health/readiness checks, and graceful shutdown.
+- Financial paths for subscriptions, advertising, AI billing, PP/Payout Balance, gifts/donations, and delivery must follow Phase 3 v2 and Phase 5.1 v2 and remain server-side. Stage-2 features remain off until legal and licensing gates pass. Delivery split and tip rules, including exclusions from MNS/POF/cashback/CEM/Promo Window, must be enforced wherever delivery is enabled.
+
+**Exit criteria**
+- Provider sandbox tests pass for payments, AI, and notifications; webhook signature and replay tests pass.
+- Worker jobs are idempotent, observable, retryable, and recoverable from dead-letter state; queue health is visible.
+- No provider, model, or service credential is present in any client.
+- All financial paths are server-authoritative and align with Phase 3 v2 and Phase 5.1 v2; no cash-wallet model or retired fee exists.
+
+---
+
+## Phase 9 — Testing and Quality Engineering
+
+**Objective:** Establish automated verification for domain, database, client, provider, and end-to-end behavior.
+
+**Work**
+- **Unit tests:** integer-piaster arithmetic, category POF ladder and individual multiplier, UCB/MUCM, CEM/guardrails/risk ceiling, pair Promo Window lifecycle, PP classes/lots/spend order/expiry/forfeiture, gift escrow/donation decline/50% commission, Payout Balance holds, six-ledger invariants, delivery split and exclusions, Zod schemas, identity/roles, and 24-hour presence and story rules. Maintain the highest coverage for financial and authorization logic.
+- **Component and UI tests:** RNTL for consumer components and Svelte tests for console components, covering loading, empty, error, permission-denied, offline, RTL, and accessibility states.
+- **Database and integration tests:** migrations from an empty database, RLS negative matrix (anonymous, two users, cross-business, staff/admin, service-role separation), SQL/pgTAP-style tests, API and Edge Function contracts, and concurrency/idempotency cases for payment webhooks, claims/inventory, PP credit/spend/reversal, refund/chargeback, gift escrow, donation finalization, Promo Window, outbox retry, story expiry, and follow/like.
+- **End-to-end tests:** Maestro consumer flows and Playwright console flows for auth/onboarding, map/people, commerce/payment/PP, cashback configuration, statements, and error/recovery paths in staging with provider sandboxes.
+- Add security, payment, accessibility, performance, recovery, and regression checks. Use isolated test data and no production secrets. Add the critical suites as required merge and release gates.
+
+**Exit criteria**
+- Unit, component, database/RLS, integration, and E2E suites run in CI with deterministic results.
+- Financial, authorization, and concurrency tests cover every MVP-critical path and Phase 5.1 v2 invariant.
+- Accessibility, performance, security, and recovery checks are executed and tracked.
+- Merge and release gates block on failing critical tests.
+
+---
+
+## Phase 10 — CI/CD, Environments, and Infrastructure
+
+**Objective:** Deliver repeatable builds, isolated environments, and production infrastructure controls.
+
+**Work**
+- **GitHub Actions workflows:** pull requests run typecheck, lint, format check, unit/integration tests, generated-types check, migration and database lint, and builds for consumer, console, and worker. Releases handle EAS build/submit, Cloudflare deployment, reviewed Supabase migrations/functions, and worker image rollout with required approvals and environment protection.
+- **Environments:** maintain separate local, staging, and production Supabase projects, credentials, EAS channels/profiles, and Cloudflare environments. Local uses local Supabase or the Track A cloud workflow; staging uses provider sandboxes; production uses real credentials and restricted access. Never reuse production secrets or data in lower environments.
+- **Secrets:** manage provider and CI secrets through GitHub Actions secrets/environments, Supabase secrets/Vault, EAS, and Cloudflare. Apply least privilege, rotation, and audit; keep secrets out of the repository, logs, and client bundles.
+- **Production topology:** managed Supabase provides the authoritative database, Auth, Storage, bounded Realtime, and bounded Edge Functions; Cloudflare serves the console, CDN, and WAF; a transactional outbox feeds a durable queue and a stateless worker service with health/readiness checks, retries, dead-letter monitoring, and queue-depth scaling. A VPS may host replaceable workers only if approved by ADR; it is not the authoritative data plane.
+- **Resilience and delivery:** configure encrypted backups and PITR where supported, define RPO/RTO, and run and record restore drills. Use expand/migrate/contract migrations, backward-compatible deployment, mobile EAS channels and OTA policy, web preview/production deployments, and documented rollback or forward-fix procedures.
+
+**Exit criteria**
+- CI passes on main and pull requests; staging and production deployments are repeatable and access-controlled.
+- Local, staging, and production environments are isolated with documented secret ownership and rotation.
+- The backup restoration drill passes against the defined recovery objectives.
+- Queue/worker health, deployment, and rollback runbooks are approved and exercised.
+
+---
+
+## Phase 11 — Security, Privacy, and Compliance Hardening
+
+**Objective:** Verify that security, privacy, and regulatory controls are enforced before production launch.
+
+**Work**
+- **Security controls:** verify RLS on every client-accessible table, server authority for financial and presence outcomes, no service-role/provider/model keys in clients, webhook verification, idempotency, Zod validation at trust boundaries, signed uploads, rate limiting and abuse controls, CSRF/XSS/injection defenses, dependency and secret scanning, least-privilege grants, audit logging, append-only financial records with compensating corrections, and provider isolation.
+- **Privacy and PDPL:** implement consent and notification preferences; DSR handling for access, rectification, erasure, portability, and objection; account deletion and anonymization with map points and personal data removed; retention rules; financial-record retention under lawful basis; location minimization and live-only-while-open behavior; `PRIVACY_EVENT` accounting; and no PII or secrets in logs.
+- **Financial compliance gates:** enforce PP Virtual Items Policy disclosures; enforce age gates of 18+ (local age of majority; 19+ South Korea) for PP purchase, gifting, and donations, and age/KYC for Payout Balance withdrawal. Keep Stage-2 legal and regulatory gates fail-closed: AML and obliged-entity allocation, remittance/payout perimeter, MVP Payout Balance accrual permissibility, forfeiture enforceability, age controls, store pricing and anti-steering, KYC/AML tooling, virtual card POS issuer arrangements, and ETA/VAT. Do not enable Purchased PP, virtual card POS, or Payout Balance withdrawal without written sign-off and executed partner agreements.
+- Document `SECURITY.md`, incident response, vulnerability reporting, privacy and store labels, the legal gate register, and operational ownership.
+
+**Exit criteria**
+- Security, authorization, and RLS tests pass; no unresolved high-severity findings remain.
+- Privacy, DSR, and account-deletion flows are verified and documented.
+- The legal and compliance gate register is signed or affected features remain disabled.
+- Security, incident, and privacy runbooks are in place.
+
+---
+
+## Phase 12 — Performance, Observability, and Cost Controls
+
+**Objective:** Validate performance targets, make production behavior observable, and bound provider costs.
+
+**Work**
+- **Performance:** review PostGIS GiST indexes and bounded viewport queries; apply TanStack caching and scoped Realtime; use map clustering and tiles based on measurements; batch circle and zoom updates; cache styles; debounce geocoding; lazy-load media; and profile bundle size and device performance. Validate payment, PP, and queue paths under load. Initial targets: p95 viewport query ≤300 ms; p95 core API ≤500 ms excluding provider time; Realtime publication ≤1 s after commit. Validate client-observed latency separately under realistic network conditions.
+- **Observability:** connect Sentry for React Native, SvelteKit, Edge Functions, and workers; use structured logs without PII; propagate correlation and request IDs; monitor Supabase, API, queue, worker, backup, and provider health; build business, people-engagement, and financial dashboards; define alert thresholds and incident runbooks; and test restore and recovery procedures.
+- **Cost controls:** set per-provider budgets and alerts for database, storage, maps, payments, AI, push, monitoring, and egress; enforce AI, map, edge, and advertising caps and rate limits; track usage and cost-review cadence. Keep Promo Window budgets, `Launch_Subsidy_Budget`, and per-user risk ceilings enforced in server logic per Phase 3 v2 and Phase 4 v2, not in client code.
+
+**Exit criteria**
+- Performance targets are met or deviations are documented with remediation.
+- Dashboards, alerts, logs, traces, and restoration/incident runbooks are operational.
+- Provider budgets, caps, and cost alerts are configured, and no PII appears in logs.
+- Client and server measurements demonstrate acceptable map, API, and Realtime behavior on representative devices and networks.
+
+---
+
+## Phase 13 — Staging QA, Pilot Readiness, Launch, and Demo
+
+**Objective:** Complete end-to-end validation, pilot readiness, production launch, and portfolio deliverables.
+
+**Work**
+- Run staging E2E and manual QA with provider sandboxes (Paymob, MapTiler, AI, push) across the device and network matrix, accessibility, Arabic RTL, responsive layouts, offline and permission cases, and error recovery. Verify feature flags and Stage-2 gates keep gated features off.
+- Execute pilot readiness and measurement instrumentation aligned with Phase 4 v2 (H1–H11, VAL-011/VAL-012, gates, and budgets) and Phase 4.1 GTM stage gates, including CX and support materials from Phase 5.2. Stage-2 readiness is limited to tabletop, sandbox, legal, and partner preparation until gates pass. Do not market gated features or dates.
+- Complete the production launch checklist: reviewed migrations applied, secrets stored, RLS verified, queue/worker health confirmed, monitoring and alerts active, backups and restore drill complete, incident runbook ready, docs and ADRs current, CI green, version/SemVer tagged, app-store metadata and privacy labels submitted, production smoke tests passed, and rollback/forward-fix plan approved.
+- Prepare portfolio and demo assets: demo script, sanitized screenshots and video, and architecture summary without production data or secrets.
+
+**Exit criteria**
+- Staging QA and E2E are green; pilot and GTM readiness criteria are evidenced and approved, while legal and licensing gates remain hard gates.
+- The production checklist is signed and smoke tests pass after deployment.
+- Rollback or forward-fix plan and ownership are documented.
+- Demo and portfolio assets are complete and sanitized.
+
+---
+
+## Phase 14 — Iteration and Maintenance
+
+**Objective:** Operate, maintain, and evolve the platform without weakening financial, security, or privacy invariants.
+
+**Work**
+- Maintain CI/CD, dependency and toolchain upgrades, security patching, migration discipline, backup and restore drills, observability, incident reviews, and provider-cost reviews. Replace providers behind adapters when needed.
+- Review Phase 4 validation metrics, Phase 4.1 GTM results, CX and support feedback, and operational telemetry. Maintain a prioritized backlog of fixes and measured enhancements.
+- Update ADRs, runbooks, `Reasons & Decisions`, and affected Phase 7.x documentation when architecture or implementation changes. Keep Phase 3 v2 and Phase 5.1 v2 authoritative for financial and product rules.
+- Scale infrastructure only on measured need. Preserve server authority, RLS, append-only ledgers, idempotency, and Stage-2 legal and licensing gates. Never reintroduce retired referral, wallet, prepaid, old-fee, or 20K-cap models.
+
+**Exit criteria**
+- Operational reviews, upgrades, security patches, restore drills, and cost reviews run on a documented cadence.
+- Decisions and documentation are current; changes have owners and evidence.
+- No regression compromises financial invariants, privacy or security controls, or Stage-2 gates.
+
+---
+
+# 3. Execution Rules
+
+- Execute phases in order unless a documented dependency allows parallel work.
+- Repository setup in Phase 4 follows Phase 7.3 and Phase 7.4. Complete Phase 7.4.1 schema reconciliation before consumer work. Consumer work in Phase 6 starts with Phase 7.5 Checkpoint 0 handoff verification and Slices 1–4 after the Track B environment in Phase 7.4 and the reconciled migration baseline from Phase 7.4.1 are ready.
+- Backend authorization, RLS, server-side financial logic, and idempotency must be implemented before exposing a feature in a client.
+- Do not begin Phase 13 production launch until Phases 0–12 exit criteria are satisfied and the legal and licensing gate register is complete.
+- Commands, SQL, environment values, and code scaffolds are intentionally not duplicated in this roadmap; use the companion Phase 7.x documents.
+
+---
+
+# 4. Phase 7.2 Boundary and Next
+
+Phase 7.2 defines the ordered build phases and exit criteria. Phase 7.3 defines repository structure, environments, production topology, and operational controls; Phase 7.4 provides setup instructions; Phase 7.4.1 reconciles the migration baseline; Phase 7.5 provides the detailed Track B consumer slices. Phase 3 v2 and Phase 5.1 v2 remain authoritative for the financial and domain model.
+
+**Next:** **Phase 7.3 — Repository & Infrastructure Setup** (repository structure, environment boundaries, production topology, migrations/RLS/Auth, Edge Functions, outbox/queue/workers, CI/CD, secrets, Cloudflare/EAS, PDPL, observability, backup/recovery, and runbooks).
 
 ---
 

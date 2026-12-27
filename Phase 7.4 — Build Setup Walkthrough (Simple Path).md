@@ -3,11 +3,12 @@
 **Status:** DEFINITIVE — ONBOARDING
 **Date:** December 5, 2026
 **Audience:** You (solo builder)
-**Starts at:** `Phase 7.2` → PHASE 4 (Scaffold monorepo)
+**Starts at:** `Phase 7.2` → Phase 4 (Repository and Monorepo Scaffolding)
 **Continues with:** `Phase 7.3` → repository, Supabase, migrations, env, auth
 **Ends with:** a running monorepo, a local or cloud database, both apps connected, first Git commit
+**Followed by:** Phase 7.4.1 — Schema Reconciliation & Migration Baseline (Track B)
 
-> **v3 alignment and scope note (December 21, 2026):** Phase 3 v2 and Phase 5.1 v2 are authoritative. The legacy schema snippets and 12-table starter are historical scaffolding, **not a current deployable schema**; rebuild financial/domain migrations from Phase 5.1 v2 before implementation. The cloud-production topology is defined in Phase 7.3: managed Supabase core, Cloudflare web/CDN/WAF, durable queue and replaceable stateless workers. This walkthrough remains a local-development onboarding guide, not a production hosting guide. **Track B's detailed steps (Part II) are intentionally unchanged by this update.**
+> **v3 alignment and scope note (December 22, 2026):** Phase 3 v2 and Phase 5.1 v2 are authoritative. The legacy schema snippets and 12-table starter are historical scaffolding, **not a current deployable schema**; do not apply or extend them as the feature schema. The cloud-production topology is defined in Phase 7.3: managed Supabase core, Cloudflare web/CDN/WAF, durable queue and replaceable stateless workers. This walkthrough remains a local-development onboarding guide, not a production hosting guide. After setup, complete **Phase 7.4.1 — Schema Reconciliation & Migration Baseline (Track B)** to reconcile migrations against Phase 3 v2, Phase 5.1 v2, and Phase 7.1 before any Phase 7.5 consumer work.
 
 **Two complete tracks:**
 
@@ -16,7 +17,7 @@
 | **Track A — Simple** | npm workspaces | Cloud Supabase | 5–29 |
 | **Track B — Local** | **pnpm + Turborepo** | **Docker + WSL2 + local Supabase** | **Part II (30–45)** |
 
-Both tracks target the same application foundation and checkpoints; the current schema must be generated from Phase 5.1 v2, not the historical 12-table starter. They differ in tooling and database workflow. **Choose one track and stay in it.** Do not mix `npm` and `pnpm`, and do not mix cloud and local Supabase keys in the same environment.
+Both tracks target the same application foundation and checkpoints; the current schema must be reconciled from Phase 3 v2 and Phase 5.1 v2 in Phase 7.4.1, not inherited from the historical 12-table starter. They differ in tooling and database workflow. **Choose one track and stay in it.** Do not mix `npm` and `pnpm`, and do not mix cloud and local Supabase keys in the same environment.
 
 ---
 
@@ -49,7 +50,7 @@ By the end:
 
 - The Expo app opens on your phone and says **“Supabase connected ✅”**.
 - The SvelteKit console opens in your browser and says **“Supabase connected ✅”**.
-- The database is connected. Apply only reviewed migrations generated from the current Phase 5.1 v2 model; the legacy 12-table examples in this walkthrough are not deployable.
+- The database is connected. Apply only reviewed migrations reconciled from the current Phase 3 v2/Phase 5.1 v2 model; the legacy 12-table examples in this walkthrough are historical and are not deployable as the feature schema. Complete Phase 7.4.1 before Phase 7.5.
 - You have a test user and an automatically created profile.
 - Everything is committed and pushed to GitHub.
 
@@ -1109,6 +1110,8 @@ Your `aura-dev` project should appear with a `●` marker.
 ---
 
 ## 17. Step 7 — Create the first migration
+
+> **Historical setup example only — not the feature schema.** The 12-table starter below predates the v2/v3 reconciliation. Do not extend its roles, policies, or tables as the Phase 7.5 schema. After setup, complete **Phase 7.4.1 — Schema Reconciliation & Migration Baseline (Track B)** to reconcile migrations against Phase 3 v2, Phase 5.1 v2, and Phase 7.1.
 
 From the root:
 
@@ -2469,16 +2472,17 @@ half-configured stack.
 
 ## 27. Next step (both tracks)
 
-The foundation is done. The next slice is:
+The setup foundation is done. Do not build Phase 7.5 features on the historical setup schema.
 
-1. **Consumer auth screens** — sign up, sign in, sign out, session guard, profile.
-2. **Business onboarding** — create a business, become its owner.
-3. **Map shell** — MapLibre development build, user location, business pins.
-4. **People layer** — 24h-active story, circle, medium view, follow, like.
+1. Complete **Phase 7.4.1 — Schema Reconciliation & Migration Baseline (Track B)**. It reconciles the existing migrations against Phase 3 v2, Phase 5.1 v2, and Phase 7.1, adds RLS/grants and SQL authorization tests, and regenerates types. On Track A, apply the same reconciliation rules before consumer work.
+2. Continue with **Phase 7.5 — Consumer App — Build Slices (Track B)**. Start with its Checkpoint 0 handoff verification, then build the slices one at a time with a checkpoint and commit after each:
 
-We do them one at a time, with a checkpoint after each.
+   - consumer auth screens;
+   - business onboarding;
+   - native map shell and business pins;
+   - people layer — 24h-active story, circle, medium view, follow, like.
 
-The Track B continuation is **Phase 7.5 — Consumer App — Build Slices (Track B)**. Start with its schema/RLS readiness checkpoint; the legacy SQL examples in this walkthrough are historical and must not be used as the feature schema.
+The legacy SQL examples in this walkthrough are historical and must not be used as the feature schema.
 
 ---
 
@@ -3375,6 +3379,8 @@ Why these values:
 > ```
 
 ### 39.3 Create the migration
+
+> **Historical setup example only — not the feature schema.** The SQL from section 17 is retained to explain the Track B local setup flow only. Do not build Phase 7.5 features on it. Complete **Phase 7.4.1 — Schema Reconciliation & Migration Baseline (Track B)** to reconcile the migration baseline against Phase 3 v2, Phase 5.1 v2, and Phase 7.1.
 
 If you are starting fresh:
 

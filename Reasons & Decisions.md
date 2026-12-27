@@ -1176,4 +1176,14 @@ These decisions record and align the authoritative Phase 3 v2 model and its prop
 
 **End of Reasons & Decisions — v2 Alignment (December 19, 2026)**
 
-*Document history: legacy decisions retained as historical record; inline status notes mark supersession/retirement; unified v2 decisions #197–#212 align the implementation of the PP-Integrated Virtual Items Policy Edition across the documentation suite.*
+*Document history: legacy decisions retained as historical record; inline status notes mark supersession/retirement; unified v2 decisions #197–#212 align the implementation of the PP-Integrated Virtual Items Policy Edition across the documentation suite; decision #213 adds the separate Phase 7.4.1 schema reconciliation gate before Phase 7.5 consumer slices.*
+
+---
+
+# Phase 7.x Implementation Alignment Decisions — December 22, 2026
+
+### Decision #213 — Separate Schema Reconciliation Gate (Phase 7.4.1) Before Consumer Slices
+
+**Decision:** Add **Phase 7.4.1 — Schema Reconciliation & Migration Baseline (Track B)** as a separate prerequisite between Phase 7.4 setup and Phase 7.5 consumer slices. The legacy Phase 7.4 12-table SQL starter is historical, non-deployable setup scaffolding and must not be applied or extended as the feature schema. Existing migrations must be inventoried and reconciled against Phase 3 v2, Phase 5.1 v2, and Phase 7.1 (with Phase 8 §§8.2–8.6 for people behavior). Use reviewed forward migrations when a migration has already been applied; separate auth/business foundation, discovery, and people migrations; preserve server authority, explicit grants plus RLS, database-time story expiry and presence, server-controlled roles/verification/ownership, private media, and no financial/referral/Stage-2 schema ahead of its phase. Phase 7.5 Checkpoint 0 becomes the handoff verification for the Phase 7.4.1 baseline rather than the place where reconciliation is first performed.
+
+**Rationale:** The historical 12-table starter contains unsafe policies and retired model elements (including a referrer role and client-writable role, verification, and story active fields). Isolating reconciliation as its own reviewed migration phase prevents consumer screens from being built on the wrong schema, makes authorization tests a clear gate, and preserves a clean handoff to Phase 7.5.

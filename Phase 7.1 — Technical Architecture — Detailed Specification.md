@@ -496,7 +496,7 @@ Do not add Redis, Kubernetes, or a microservice fleet without measured need. A d
 
 # 28. Phase 7.1 Boundary
 
-Defines **architecture**. Not every table column, endpoint string, env value, CI YAML, Docker file, secret name, infra sizing, ADR number, sequence diagram, or `package.json` pin — those are **scaffolded in Phase 7.2 (implementation roadmap) + Phase 7.3 (repository & infrastructure) + implementation**, generated + run by you with my help.
+Defines **architecture**. Not every table column, endpoint string, env value, CI YAML, Docker file, secret name, infra sizing, ADR number, sequence diagram, or `package.json` pin — those are defined across **Phase 7.2 (ordered phases and exit criteria)**, **Phase 7.3 (repository and infrastructure)**, **Phase 7.4 (setup walkthroughs)**, **Phase 7.4.1 (schema reconciliation and migration baseline)**, **Phase 7.5 (Track B consumer slices)**, and implementation.
 
 ---
 
@@ -504,7 +504,7 @@ Defines **architecture**. Not every table column, endpoint string, env value, CI
 
 > **React Native + Expo + TS consumer + SvelteKit + Tailwind + TS console + `@aura/core`, on managed Supabase/PostgreSQL+PostGIS+RLS+bounded Edge Functions+Storage+Realtime+Cron/Vault; transactional outbox + durable queue + stateless workers; server-authoritative six-ledger financial core per Phase 3 v2/Phase 5.1 v2; Phase-8 map-first people layer + live-location-when-open + privacy accounting; provider-abstracted Paymob + MapTiler + OpenAI + Expo/FCM/APNs; Sentry; PDPL; GitHub Actions + EAS + Cloudflare; encrypted backups, tested restoration, measured map/API/realtime/media performance; no single-VPS production data plane or premature microservice fleet.**
 
-**Next:** **Phase 7.2 — Technical Implementation Roadmap** (ordered build phases + concrete steps), then **Phase 7.3 — Repository & Infrastructure Setup** (repo skeleton + migrations + RLS + auth + Edge Functions + CI + env + secrets + deploy). Tell me to proceed; I'll generate everything ready to run. 
+**Next:** **Phase 7.2 — Technical Implementation Roadmap** (ordered build phases, work, and exit criteria), then **Phase 7.3 — Repository & Infrastructure Setup** (repository structure, environment boundaries, production topology, migrations/RLS/Auth, Edge Functions, outbox/queue/workers, CI/CD, secrets, Cloudflare/EAS, PDPL, observability, backup/recovery, and runbooks). Phase 7.4 provides the setup walkthroughs, Phase 7.4.1 reconciles the schema migration baseline before consumer work, and Phase 7.5 provides the Track B consumer build slices.
 
 ---
 

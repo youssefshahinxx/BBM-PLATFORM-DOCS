@@ -1688,7 +1688,7 @@ Production user data and the authoritative database remain on managed services w
 
 # 125. Phase 7 Boundary
 
-This phase defines **which technologies Aura uses**. Not yet finalized: exact DB tables, schemas, indexes, triggers, Edge Function names, API endpoints, repository paths, exact env config, CI workflow files, Docker files, secret names, infrastructure sizing, module dependency graphs, detailed sequence diagrams → **Phase 7.1**, **Phase 7.2**, **Phase 7.3**.
+This phase defines **which technologies Aura uses**. Exact DB tables, schemas, indexes, triggers, Edge Function names, API endpoints, repository paths, env config, CI workflow files, Docker files, secret names, infrastructure sizing, module dependency graphs, and detailed sequence diagrams are defined in **Phase 7.1** (architecture), **Phase 7.3** (repository and infrastructure), and implementation; **Phase 7.2** gives the ordered build phases and exit criteria, **Phase 7.4** provides setup walkthroughs, **Phase 7.4.1** reconciles the schema migration baseline before consumer work, and **Phase 7.5** provides the Track B consumer build slices.
 
 ---
 
