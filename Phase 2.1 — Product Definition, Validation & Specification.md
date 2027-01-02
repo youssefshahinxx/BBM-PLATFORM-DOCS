@@ -13,6 +13,8 @@
 
 > **Alignment note:** This version aligns the product definition with the Virtual Items Policy. Platform Points (PP) are a spend-only virtual item with one visible balance and internal Promo/Funded/Purchased classes; PP cannot be withdrawn directly. A finalized gift or donation converts PP one-way to the recipient's separate **Payout Balance (EGP)** at the default 50% all-in conversion commission; Payout Balance withdrawal is Stage 2 only. The monetary referral architecture and referrer tiers are retired; only non-financial acquisition attribution remains in analytics. Where this document conflicts with Phase 3 v2, **Phase 3 prevails**.
 
+> **Product expansion note (January 2, 2027 — Decision #214):** Aura expands additively with Random bounded discovery, Play map games (regular user-created vs. sponsored business/org/platform-created), Group Events, 18+ trusted-contact-supervised Date, person-to-person Sell/Buy, and Hire/Get Hired, under the Core Monetization Principle (free limits → consumer subscription or per-use fee; business trial → upgrade or per-use). New actors, domains, journeys, and priorities for the expansion are defined in §§4, 5, 10, 28, and 34 of this document; economics are owned by the Phase 3 update batch and technical rules by the Phase 5.1 update batch. Date and game wagering are legal/safety-gated fail-closed until their gates pass.
+
 ---
 
 ## 1. Executive Summary
@@ -59,6 +61,8 @@ Phase 2.1 defines the marketplace around six major systems:
 6. Engagement, Social & Communication
 
 Supporting systems include Analytics, Notifications, AI, Advertising, Subscriptions, Risk & Moderation, Finance, and Compliance & Privacy. Not all supporting systems are MVP features.
+
+**Expansion systems (Decision #214, January 2, 2027):** Random bounded discovery (inside Discovery), **Play** (real-world map games), **Group Events & supervised Date**, **C2C Marketplace** (Sell/Buy), and **Jobs & Tasks** (Hire/Get Hired), all governed by the Core Monetization Principle and a shared Entitlements system (free limits, consumer subscription, per-use fees). These are additive product domains (§4) with their own actors (§5), journeys (§28), and MVP staging (§34); they do not replace the systems above.
 
 **Phase 2.1 does not define financial rates.** Category POF rates, cashback percentages, MUCM options, gift/donation conversion commission, and Payout Balance rules are defined in Phase 3 (Unified Final, Virtual Items Policy Edition). Phase 2.1 defines only product-level principles and behavior. The monetary referral architecture is retired.
 
@@ -118,6 +122,12 @@ Discover → Evaluate → Act → Transact
 
 **P2.1-010 — Regulatory Compliance Is Non-Negotiable.** Consent, data rights, tax, and payment regulation shape the product from day one. See Phase 2 §9.
 
+**P2.1-011 — Real Life Over Screen Time.** Aura succeeds when discovery becomes offline productive action — a game played, an event attended, an item bought in person, a task completed — not when screen time grows. Metrics and ranking must reflect this (Decision #214).
+
+**P2.1-012 — Bounded Serendipity, Never a Feed.** Random presents one nearby item at a time from user preferences/filters. There is no infinite scroll, no autoplay chain, and Date is never served through Random.
+
+**P2.1-013 — Safety Supervision Is a Product Feature.** Physical-world features (games with live GPS/voice, gatherings, Date) carry explicit safety mechanics — session-scoped consent, trusted-contact supervision for Date, block/report/exit always available — enforced server-side, never as client decoration.
+
 ---
 
 ## 4. Product Scope & Domain Table
@@ -141,7 +151,14 @@ Aura consists of the following primary product domains.
 | Finance | Six logical ledgers, reconciliation, tax | Yes |
 | Compliance & Privacy | Consent, DSRs, PDPL alignment, age gates, KYC/AML (Stage 2) | Yes |
 | Advertising | Merchant promotion | Deferred / staged |
-| Subscriptions | Merchant / AI software entitlements (never changes POF/cashback/Promo Window) | Staged |
+| Subscriptions | Merchant / AI software entitlements (never changes POF/cashback/Promo Window) + consumer access subscription (usage only, Decision #214) | Staged |
+| Random Discovery | One-item bounded serendipitous navigation from preferences/filters; no feed | MVP band |
+| Play (Games) | Real-world map games: regular user-created (creation limit) and sponsored (business/org/platform, sponsor-funded prizes, always free to enter) | Staged (after events infra) |
+| Group Events | Person-hosted real-life meetups (hosting capped monthly; joining free) | MVP band |
+| Date | Paid, 18+, trusted-contact-supervised meetups (event-window live location only) | Legal/safety-gated |
+| C2C Marketplace | Individual-seller Sell/Buy (owned items; individual-seller economics) | MVP band |
+| Jobs & Tasks | User tasks with EGP bids in escrow; business job posts, fee per successful hire | Staged |
+| Entitlements | Free-limit counters, subscriptions, per-use fees, business trials (Core Monetization Principle) | MVP band |
 | AI | Merchant assistant | Deferred |
 | Enterprise | Advanced commercial operations | Deferred |
 | Advanced scoring | Business / user intelligence | Deferred |
@@ -183,6 +200,26 @@ Authorized risk and compliance users can investigate fraud, place holds, review 
 ### 5.8 Platform Administrator
 
 The platform administrator manages platform configuration, system-level policies, taxonomy, commercial configuration, and authorized administrative functions.
+
+### 5.9 Game Creator and Participant (Decision #214)
+
+A **game creator** is a consumer who creates a regular map game (racing/checkpoint games, Hide-and-Seek, skill challenges). Creation consumes the daily creation allowance (2/day free; then subscription entitlement or a per-game creation fee). **Participants** join and play free without limit. Normal users cannot create sponsored games and cannot challenge for money; user-vs-user wagering is Stage-2-gated pending legal review.
+
+### 5.10 Sponsored Organizer
+
+A business, organization, club, venue owner, or the platform itself that creates a **sponsored game** — e.g. a padel-court owner running a tournament whose winner receives a coupon for two free games, or a certified club awarding a medal. Sponsored games are always free to enter, never count toward consumer limits, are visually distinct, and carry sponsor-funded prizes. Sponsored creation is a business premium feature (trial → tier upgrade or per-use) in the console. A sponsor can never fund a user-created game.
+
+### 5.11 Event Host and Attendee
+
+A **host** creates a Group Event at a place and time (café, park, compound) that nearby people can find and join; hosting is capped at 2/month free, then subscription or a per-event fee. **Attendees** join freely. The host's live location is shared only under the presence/consent rules in force (app-open, visible, event-scoped where applicable).
+
+### 5.12 Date Participant and Trusted Contact
+
+Date is available only to **18+** users (server-verified, never client-claimed). A **trusted contact** — parent, sibling, friend, relative, or any person the user trusts — is an Aura user who accepts a supervision invite for a specific meetup and may view the participant's live location **only during that event window**, with instant stop-sharing by the participant. Date is paid: 2/month free, then subscription or a per-meetup fee. Date requires legal/safety sign-off before launch and is never served via Random.
+
+### 5.13 Individual Seller, Buyer, Task Poster, Worker, and Applicant
+
+An **individual seller** is a consumer selling an owned item (phone, laptop, car, etc.) under the individual-seller model (no cashback, no Promo Window). A **task poster** is a consumer hiring for any task with an EGP bid held in escrow; a **worker** accepts and completes it. A business hiring (waiter, customer support, receptionist, etc.) pays a fixed fee per successfully hired **applicant**, set in the business console; applying is free for applicants.
 
 ---
 
@@ -331,6 +368,10 @@ Aura may use distance, freshness, engagement, availability, relevance, category,
 ### 10.6 Organic vs Sponsored
 
 Organic results are determined by the approved discovery system. Sponsored placements are separately identified. A merchant paying for promotion does not automatically acquire organic authority.
+
+### 10.7 Random Discovery (Decision #214)
+
+Random is a bounded navigation mode, not a feed. One invocation presents exactly one nearby item selected server-side from the user's category preferences and filters (person story/live, group event, game, restaurant discount, individual-seller product, task/job offer), with distance/eligibility/safety filters applied server-side. The user may open, skip (bounded), or stop; there is no autoplay chain and the tiredness pause applies. **Date is excluded from Random at all times.** Sponsored games may appear only with their sponsored label and distinct presentation.
 
 ---
 
@@ -633,6 +674,8 @@ The merchant software model includes:
 
 Subscriptions sell **software entitlements only**. No plan changes POF, cashback eligibility or formula, MUCM, PP class, or a Promo Window. There are no referrer plans. Exact entitlements are defined in Phase 3.1 and enforced through Phase 5.
 
+**Consumer access subscriptions and per-use fees (Decision #214).** Consumers likewise receive usage entitlements: each core feature includes a free limit (e.g. 2 game creations/day, 2 hosted group events/month, 2 supervised Date meetups/month for 18+ users); past the limit a consumer either subscribes to the platform for expanded/unlimited access across features or pays a one-time per-feature fee. A consumer subscription buys **usage access only** — it never changes POF, cashback, MUCM, PP class, or a Promo Window, and sponsored-game entry is always free and outside all limits. Businesses follow the same pattern on premium features: limited-time trial, then tier upgrade or per-use fee set in the console. All counters and checks are server-side; amounts are Phase 3 parameters.
+
 ---
 
 ## 25. AI Product Model
@@ -753,6 +796,41 @@ There is no referral journey. Invite/share links may carry a non-financial attri
 Merchant Onboarding → Verification → Business Profile → Catalog → Activity → Publish → Discovery → Transaction → Analytics
 ```
 
+### Journey 7 — Random to Real-Life Action (Decision #214)
+
+```
+Open Aura → Random (filter by preference) → One Nearby Item (story / event / game / discount / C2C product / job)
+→ Open or Skip (bounded) → Join / Buy / Apply / Attend → Offline Action Completed → Reward / Return
+```
+
+### Journey 8 — Play a Map Game (Decision #214)
+
+```
+Creator Creates Game (within free daily creation limit, subscription, or per-game fee)
+→ Opponent/Participants Join Free → Dedicated Game-Mode Map (live GPS + voice, session consent)
+→ Race to Finish / Checkpoint / Hide-and-Seek Completes → Result + Social Reward → Location Discarded at Game End
+```
+
+Sponsored variant: `Business/Org/Platform Creates Sponsored Game → Free Entry (distinct badge) → Sponsor-Funded Prize (coupon / medal / prize)`.
+
+Normal users cannot create sponsored games or money challenges; no participant fee exists for regular games.
+
+### Journey 9 — Group Event and Supervised Date (Decision #214)
+
+```
+Host Creates Group Event (2/month free hosting, then subscription/per-event fee) → Nearby Users Join Free → Meet at Place/Time
+Date (18+ only): Participant Requests Date → Trusted Contact Accepts Supervision in App → Meetup (live location visible to trusted contact during event only) → Ends / Reporting available
+```
+
+### Journey 10 — Sell, Buy, Hire (Decision #214)
+
+```
+Sell: Individual Seller Lists Owned Item → Buyer Purchases (individual-seller economics, no cashback)
+Buy: Merchant Link Commerce (existing flow) or C2C purchase
+Hire (person): Poster Sets EGP Bid in Escrow → Worker Accepts → Task Completed → Escrow Released (dispute path applies)
+Hire (business): Business Posts Job → Applicants Apply Free → Successful Hire → Fixed Per-Hire Fee Charged to Business (console-configured)
+```
+
 ---
 
 ## 29. Merchant Success Definition
@@ -819,6 +897,8 @@ Phase 2.1 is considered product-complete when the following are precisely define
 
 **Platform:** discovery, payments, financial events, six-ledger architecture, PP rewards, Promo Window lifecycle, conversion/Payout Balance, risk, moderation, subscriptions, advertising architecture, compliance.
 
+**Expansion (Decision #214):** Random bounded discovery, Play map games (regular vs. sponsored), Group Events, supervised Date actors/flows, C2C Sell/Buy, Hire/Get Hired, and the Entitlements system (free limits, consumer subscription, per-use fees, business trials) — each with actors, journeys, safety mechanics, and staging defined in §§4–5, 10.7, 24, 28, and 34.
+
 **Cross-System:** object relationships, state transitions, major user journeys, reward ownership, commercial ownership, measurable outcomes.
 
 ---
@@ -867,6 +947,10 @@ Merchant Promo Window dashboard (in-window customer count; no customer classes o
 Refund handling
 Basic risk controls
 Compliance & Privacy flows
+Random bounded discovery (Decision #214; filters, no Date, no feed)
+Group Events hosting/joining (hosting free-limit + entitlements)
+C2C Sell/Buy for owned items (individual-seller economics)
+Consumer entitlements: free-limit counters, subscription, per-use fees
 ```
 
 P1 may ship slightly after launch but before commercial scale.
@@ -890,6 +974,10 @@ Payout Balance withdrawal (Stage 2 only; licensed remittance partner; KYC Tier 1
 Purchased PP (Stage 2, licensing-gated; store-vs-web pricing)
 Virtual card POS (Stage 2, licensing-gated; no cash withdrawal)
 iOS social monetization (decision-gated)
+Play map games — regular user-created (after events infrastructure) and sponsored business/org/platform games (Decision #214)
+Supervised Date (18+, trusted-contact safety gate; legal sign-off required before launch)
+Hire / Get Hired (person tasks with EGP escrow; business job posts with per-successful-hire fee)
+User-vs-user money/PP game wagering (Stage 2 only, fail-closed pending written legal opinion; normal users can never run sponsored games or money challenges)
 ```
 
 ---
@@ -954,6 +1042,11 @@ This document is intentionally the bridge between strategy and detailed specific
               MEASUREMENT
                    │
            Merchant Analytics
+                   │
+  REAL-LIFE EXPANSION (Decision #214)
+                   │
+ Random · Play (regular/sponsored) · Group Events · Date (18+, supervised)
+ Sell/Buy (C2C) · Hire/Get Hired · Entitlements (limits → subscribe or per-use)
                    │
            COMMERCIAL LAYERS
                    │

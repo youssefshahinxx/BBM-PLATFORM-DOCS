@@ -119,6 +119,8 @@ Regulatory & Legal requirements
 | Refund | "Purchased Points refunds are for unspent balance only; App Store/Google Play refunds are handled by the store; web refunds go through Aura support." | "full refund after you spent/gifted it", "Aura can refund your App Store purchase" |
 | Cap | "There is no monthly user cashback cap; a per-user anti-fraud ceiling and tiered transaction caps apply." | "your 20,000 EGP cap", "capped at 20K" |
 | Cap truncation | "Cashback above the limit for that transaction was not generated." | "your cashback was voided" |
+| Sponsored game | "This game is run by the business/organization and its prizes are funded by the sponsor — entry is free." | "user-created sponsored game", "pay to enter a sponsored game" |
+| Date supervision | "A trusted person you choose must accept in the app and can see your live location only during the meetup." | "Aura tracks you during dates", "your date can see your location" |
 
 ### 2.3 Availability by stage
 
@@ -132,6 +134,8 @@ Regulatory & Legal requirements
 | Purchased PP | **OFF** | Live, licensing-gated | App Store/Google Play/web; age 18+ (19+ KR); spending limits; store pricing |
 | Virtual card POS | **OFF** | Live, CBE-licensed issuer | POS-only, no cash withdrawal; POF/cashback by merchant/item status |
 | Referral | Disabled | Disabled | Non-financial attribution only, permanently |
+| Reality-expansion features (Decision #214) | Staged | Wagering + iOS money surfaces gated | Random, Group Events, C2C Sell/Buy: MVP band as Phase 5.1 §14A rules ship; Play (regular + sponsored, non-wagering): after events infrastructure; Date: **OFF until 18+/trusted-contact legal safety sign-off**; user-vs-user wagering: **OFF pending written legal opinion** |
+| Consumer subscription / per-use fees | Live per feature | Live | Usage access only; never changes POF/cashback/Promo Window; sponsored-game entry always free |
 
 ---
 
@@ -798,6 +802,30 @@ Use these as the baseline. Personalize names/dates/amounts only; do not add comm
 ### S15 — "My Promo Points are about to expire"
 > Promo Points expire after 24 consecutive months of account inactivity, and we notify you at least 30 days before expiry. Signing in or completing eligible account activity (spending Points, sending a gift or donation, or completing a purchase) resets the inactivity clock. Merchant-funded Points and purchased Points don't expire on a time basis while your account is open and in good standing.
 
+### S16 — "I hit my free limit — why do I have to pay/subscribe now?"
+> Each feature includes a free allowance (for example, creating games is free twice a day, hosting group events twice a month). Once you reach a feature's limit, you can either subscribe to Aura for expanded access across features, or pay a one-time fee for that single use — there's no charge unless you choose one of those options. Joining games and events stays free; the limit only counts what you create or host. A fee is only taken when the action actually goes through — if it fails on our side, it's refunded automatically.
+
+### S17 — "Can I run a sponsored game / bet Points or money on a game?"
+> No — sponsored games can only be run by a business, an organization, or Aura itself, with prizes funded by the sponsor; players always join for free. Regular games you create can't carry money or Points stakes, and player-versus-player wagering isn't available. If someone offers you a paid-entry or prize game outside the badged Sponsored format, please report it to us.
+
+### S18 — "I joined a game after reaching my limit — was I charged?"
+> No. Limits count games you *create*, never games you join. Joining and playing regular or sponsored games is always free. Only creating beyond your daily free creations needs a subscription or the single-game fee.
+
+### S19 — "Someone was abusive on game voice / was following me in Hide-and-Seek"
+> You can mute, block, or leave any game instantly from the game screen — leaving also stops your location sharing for that game immediately. Please also submit an in-app report with the game reference so our safety team can review the session; Hide-and-Seek visibility applies only inside that game and only after both players opted in.
+
+### S20 — "Date: who sees my location, and can I stop it?"
+> Date is for verified 18+ users only. A trusted person you choose must accept the supervision invite in the app, and they can see your live location only while the meetup is running — no one else, and not before or after. You can stop sharing at any time from the meetup screen, which ends the sharing immediately. If your trusted contact declines, the meetup won't be confirmed and any per-use fee is refunded.
+
+### S21 — "I'm selling my phone — what fee/cashback applies?"
+> Selling your own item is an individual-seller listing: listing is free, and if it sells through Aura the reduced individual Platform One Fee applies, with no cashback or Promo Window on that sale — that's the standard rule for non-business sellers. If you also run a registered business, business listings follow the normal business rules instead.
+
+### S22 — "I posted a task — when is the worker paid / what happens in a dispute?"
+> Your bid is held securely in escrow when a worker accepts — it isn't taken as a fee. Once you confirm the work is done (or the release rule applies), the worker is paid the bid minus Aura's disclosed commission on that task. If there's a problem, open a dispute before confirming completion and the escrow stays frozen while our team reviews; if the task is cancelled before acceptance, the escrow returns to you in full.
+
+### S23 — "We're a business posting a job — when are we charged?"
+> Posting and receiving applications are free. The fixed per-hire fee you confirmed in the console is charged once, when you confirm a successful hire for an applicant who accepted your offer. Applicants are never charged anything, at any stage.
+
 ---
 
 ## 17. Escalation and Disposition Guide
@@ -879,6 +907,7 @@ Use these as the baseline. Personalize names/dates/amounts only; do not add comm
 | Referral removal | §6 |
 | Merchant economics, transparency, cost disclosure, statements | §7, §19.3 |
 | Subscriptions, ads, AI, enterprise | §§9–12, §16 |
+| Decision #214 expansion: Core Monetization, Play, Group Events, Date, C2C, Hire | §16.7 (economics); behavior in Phase 8 §§8.10–8.16; technical rules Phase 5.1 §14A |
 | Delivery and tips | §13 |
 | Gifting, donations, conversion, Payout Balance withdrawal, Purchased PP, expiry/forfeiture, anti-abuse | §§14.1–14.7 |
 | Revenue architecture, virtual card POS | §§16–17 |
@@ -893,7 +922,43 @@ Use these as the baseline. Personalize names/dates/amounts only; do not add comm
 
 ---
 
-## 20. Maintenance and Governance
+## 20. Reality Expansion — Random, Play, Group Events, Date, Sell/Buy, Hire (Decision #214)
+
+Authority: Phase 3 §16.7 (economics), Phase 5 §16A + Phase 5.1 §14A (rules), Phase 8 §§8.10–8.16 (product behavior). CX must not promise launch dates for gated items (Play wagering, Date) — see §15.
+
+**Q20.1 How do free limits work?**
+Each feature has its own free allowance counted on Aura's server (Africa/Cairo calendar): creating map games 2/day, hosting group events 2/month, initiating Date meetups 2/month (18+ only). Past a limit: subscribe for expanded access across features, or pay the one-time fee for that single use. Joining games/events is always free. Sponsored-game entry is always free and never counts.
+
+**Q20.2 What does the subscription actually unlock?**
+More usage of features — nothing else. It does not change prices, cashback, Promo Windows, or Points; it does not count as following anyone or unlock anyone's gated content profile by itself (Phase 3 §14.1.4). It ends at the end of the paid period if cancelled.
+
+**Q20.3 Can I make a sponsored game, or put up money/Points as a prize?**
+No. Sponsored games are run only by businesses, organizations, clubs/venues, or Aura, with the sponsor funding the prizes (e.g. a padel tournament whose winner gets two free games, a club medal). Regular user-created games have no stakes and no player-funded prizes, and wagering between players is not available.
+
+**Q20.4 How do live location and voice work in games?**
+Only inside a live game, only for players who opted in: racers see each other; in Hide-and-Seek the hunter sees the prey and the prey does not see the hunter. Leaving a game stops your sharing immediately, and game locations are discarded when the game ends. Mute/block/report are always available in-session.
+
+**Q20.5 Group events: what's capped?**
+Hosting: 2/month free, then subscription or a per-event fee. Joining is always free. Your general presence rules still apply — hosting never turns on background tracking.
+
+**Q20.6 Date: age, trusted contact, and who sees my location?**
+18+ verified accounts only. You pick a trusted person (family, sibling, friend — anyone you trust); they must accept in the app for that specific meetup. Only they (and you) can see your live location, only while the meetup runs. You can stop sharing instantly. If they decline or don't respond, the meetup isn't confirmed and any fee is refunded.
+
+**Q20.7 Why didn't Date appear in Random?**
+By design: Date is explicit-intent only and is excluded from Random, stories, and presence discovery.
+
+**Q20.8 Selling my own stuff: fees and cashback?**
+Listing is free. Sales through Aura use the individual-seller fee (70% of the category rate) with no cashback or Promo Window — the same rule as other individually listed items. Business sellers use business terms instead.
+
+**Q20.9 Hiring: bids, escrow, and business fees?**
+*Person tasks:* your EGP bid is escrowed when a worker accepts; on confirmed completion the worker is paid minus Aura's disclosed task commission; disputes freeze the escrow. *Business jobs:* posting/applying are free; the business pays its console-configured fixed fee once per successful hire. Applicants never pay.
+
+**Q20.10 Why can't I use multiple accounts for more free creations/events?**
+Free allowances are per person, not per account. Splitting activity across duplicate accounts to multiply allowances is treated as abuse and can lead to restrictions after review.
+
+---
+
+## 21. Maintenance and Governance
 
 - **Single source of truth:** Phase 3 economics. This FAQ must not contain an economic rule, rate, threshold, or hold that is absent from Phase 3. Any new exception requires a Phase 3 amendment first.
 - **Change triggers:** Phase 3 rate/threshold change, Stage 2 activation of a gated feature (withdrawal, Purchased PP, POS), legal opinion outcomes, partner/app-store rule changes, new regulator guidance, or product-surface changes that alter what users see.

@@ -1077,6 +1077,27 @@ When Stage 2 is approved (per Phase 4 §23), pre-launch education may cover:
 
 ---
 
+## 16.4 Reality Expansion (Decision #214): Random, Play, Group Events, C2C, Hire — Date/Wagering Gated
+
+GTM for the expansion follows the same density-first sequence (§4–§5): the pilot district proves entertainment/discovery depth first; expansion features launch into that density, never as cold-start substitutes.
+
+| Feature | GTM motion |
+|---|---|
+| **Random** | Demand-side delight feature: launch messaging "one nearby thing worth doing — no scrolling." Merchant-assisted: businesses benefit when their discount/game/event is the Random pick; never sold as placement (organic rules §16/§11 apply). |
+| **Group Events** | Community/compounds/cafés as host supply; merchant launch kits (§10.2) may showcase hosted gatherings. Free hosting allowance is the onboarding ramp; repeat hosting is the retention metric (§18). |
+| **Play — sponsored** | **Venue/organizer-led supply:** padel/sports courts, clubs, and cafes sponsor tournaments (winner coupon/medal/prize) as advertising — recruit via §12 partnerships with prize-fulfillment accountability. Sponsored games are always free to enter: market them as no-cost participation, never gated. |
+| **Play — regular** | User-created races/checkpoint games seeded by power users/creators in the pilot district; creation allowance + subscription/per-use is introduced only after organic creation volume exists. |
+| **C2C Sell/Buy** | Individual-seller supply from existing users (phones, laptops, cars); buyer demand rides merchant-led acquisition (§10.4 Tier 1). Message honestly: individual terms, no cashback. |
+| **Hire/Get Hired** | Person tasks: seed with neighborhood services. Business jobs: recruit via merchant pipeline (§7–§8) — cafes/restaurants (waiter), support/reception roles; sell the per-successful-hire fee as pay-per-result vs. classifieds. |
+| **Date / wagering** | **No GTM before legal/safety gates.** No launch dates, no teaser assets (Gate E discipline, §25). Supervised Date, if/when cleared, markets safety mechanics (18+, trusted contact), never location-sharing as a spectacle. |
+
+## 16.5 Entitlement Messaging Guardrails
+
+- Free limits are communicated as allowances ("2 game creations free every day — joining is always free"), never as subscription traps; the two paid options (subscribe / pay-per-use) are always shown together with prices before commitment.
+- Prohibited: implying sponsored games require payment/subscription, implying subscriptions discount transactions/cashback, or using Random to steer paid placement without label (organic integrity, §11.3).
+
+---
+
 # 17. Channel Strategy, Attribution, and Measurement
 
 ## 17.1 Channel Plan
@@ -1240,6 +1261,19 @@ Disclosure quiz scores (merchant/user)
 ```
 
 **Explicitly excluded metrics:** referral cost, referral signups, referral transaction share, referral subsidy, referral-attributed transactions, referral ROI, referral conversion. These metrics do not exist.
+
+## 18.7A Expansion Health (Decision #214)
+
+| Metric | Use |
+|---|---|
+| Random→offline action rate | H12a (Phase 4 §15A) |
+| Hosted events + repeat-host rate | Community supply health |
+| Sponsored games published + prize fulfillment rate | Organizer demand + accountability |
+| Regular games created/joined/finished | Play liquidity (creations ≠ joins) |
+| C2C listings + sell-through | Marketplace supply/demand |
+| Tasks completed/released; jobs → confirmed hires | Work liquidity; fee-dispute watch |
+| Limit-hit → subscribe/per-use conversion | Entitlement economics (§16.5 honesty checks) |
+| Safety reports per feature | Hard pause input (§24) |
 
 ## 18.7 Dashboard Cadence
 
@@ -1500,6 +1534,8 @@ Before any Stage-2 feature is marketed or enabled, Phase 4 Stage 4B gates (legal
 | **Delivery contamination** | Delivery fee/tip enters MNS/POF/cashback | Disable delivery; reconcile; fix before re-enable |
 | **Conversion ledger mismatch** | Payout Credit not backed; exact-lot restoration error | Stop conversion; investigate; legal/partner escalation |
 | **Underage exposure** | Campaign reaches minors for PP purchase/gifting | Pause campaign; review targeting/age gate; legal review |
+| **Expansion safety incident** | Harassment/stalking pattern in a game or meetup; Hide-and-Seek abuse; supervision failure | Pause implicated feature exposure immediately; safety fix before any growth push; no marketing until cleared |
+| **Entitlement backlash** | Users perceive free limits as bait (joining charged, hidden fees, auto-conversion) | Correct copy to §16.5 guardrails; verify joining/sponsored entry is free in-product; pause paid promotion |
 
 ## 24.2 GTM Risk Controls
 

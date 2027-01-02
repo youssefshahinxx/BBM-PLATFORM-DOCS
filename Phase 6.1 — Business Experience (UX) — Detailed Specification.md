@@ -2947,6 +2947,30 @@ No "Referral Views" or "Referral-attributed Transactions" category exists. This 
 
 ---
 
+# 118A. Sponsored Games, Jobs, and Premium Trials (Decision #214)
+
+Business-console surfaces for the expansion (Phase 8 §§8.11/8.15; Phase 3 §16.7). These are **premium business features**: limited-time trial → tier upgrade (Growth/Scale/Enterprise) or per-use fee, with trial expiry shown in the console and **no silent post-trial charging** (Phase 5 §16A `ENT-001`).
+
+## Sponsored Games (Organizer)
+
+- **Creation:** verified business/organization/platform accounts only. The organizer sets format, place/venue, capacity (e.g. a 4-player padel tournament), schedule, and the **prize obligation** (coupon, medal, physical or money prize with sponsor fulfillment responsibility) — publish is blocked until the prize is recorded.
+- **Badging contract:** sponsored games must render with the distinct sponsored pin/badge consumer-side; the console preview shows exactly how the game appears on the map, including the "Sponsored" label. Sponsored games never borrow organic ranking (§118).
+- **Operations:** participant list, results entry/confirmation, prize fulfillment status per winner, voice/GPS safety reports routed to trust & safety, and cancellation/refund of any organizer fee per Phase 5.1 rules.
+- **Billing:** trial state or per-published-game organizer fee is disclosed pre-publish with the total cost preview (no hidden fees, §112); prize costs are the organizer's own budget, visibly separated from Aura fees.
+
+## Jobs & Hiring
+
+- **Job posting:** role, description, place/service area, pay range where shown. Posting/applying is free.
+- **Per-successful-hire fee:** the fixed fee (Phase 3 parameter) is configured/accepted in the console, shown before the first charge, and charged **once per confirmed hire** with its trigger explained in-context ("charged when a hire is confirmed"). Applicants never see or pay this fee. Rescission/refund states mirror consumer fee honesty (§112).
+- **Applicant pipeline:** applications, shortlisting, offer/hire confirmation — the fee fires only on the confirmed-hire transition, never on views or applications.
+
+## Premium Trials (General)
+
+- Trial banners/cards state feature, trial end date, and the two continuations (upgrade tier / pay per use) with prices. Expiry never silently converts: the feature locks to its free/tier baseline with a clear re-enable path.
+- Tier entitlements remain software-only (§59–§61): upgrading changes feature access, never POF, cashback, MUCM, or Promo Window behavior.
+
+---
+
 # 119. Marketing Attribution
 
 Where attribution is available, the business should see:
@@ -3214,6 +3238,9 @@ Advanced financial reporting
 Delivery operations
 Refund workflows
 Multi-location foundations
+Sponsored games — organizer premium (prize setup, distinct badging preview, fulfillment ops; Decision #214)
+Job posting — per-successful-hire fee configuration and applicant pipeline (Decision #214)
+Premium-feature trials (expiry, upgrade-or-per-use continuations; Decision #214)
 ```
 
 ## P2 — Advanced
@@ -3238,6 +3265,8 @@ Customer Payout Balance withdrawal (consumer-side; never a business feature)
 Purchased PP (consumer-side; Stage 2 licensing-gated)
 Virtual card POS acceptance (CBE-licensed issuer)
 iOS social monetization/gifting where deferred
+User-vs-user game wagering (consumer-side; Stage-2 legal gate — never a business control at MVP)
+Supervised Date (consumer-side; legal/safety gate — no business surface)
 ```
 
 These Stage-2 items must be labeled "Not available yet" where referenced, must not appear as active business controls, and must never carry launch-date promises. There is no referral management feature at any stage (monetary referral architecture retired).
@@ -3294,6 +3323,9 @@ Business UX should be measured through the following metrics.
 * Cashback & Promo Configuration Usage
 * Campaign Usage
 * AI Usage
+* Sponsored Game Organizer Usage (published games, prize fulfillment rate)
+* Job Posting Usage (postings, confirmed hires, per-hire fee disputes)
+* Premium Trial Conversion (trial → tier upgrade vs. per-use continuation)
 
 ---
 

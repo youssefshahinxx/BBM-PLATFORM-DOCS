@@ -10,7 +10,8 @@
 - One row = one testable requirement: *actor shall …*, with **Stage** (`FND` / `MVP` / `S2` / `DEF`, see README §5), **Source**, and **Notes**.
 - Stages matter: `FND` is what Phase 7.5 actually builds now (auth, business onboarding, map shell, people layer — explicitly **no** checkout/payments/rewards). `MVP` rows are full-product requirements built in later roadmap phases. `S2` rows ship **OFF and fail-closed** until their licensing/partner gate passes.
 - Server authority is assumed in every row (Phase 5.1 `TPR-001`): clients request; the server/database decides roles, ownership, eligibility, ranking, expiry, presence, and all money outcomes.
-- Requirement IDs: `FR-AUTH`, `FR-BIZ`, `FR-MAP`, `FR-PPL`, `FR-SOC`, `FR-COM`, `FR-RWD`, `FR-MON`, `FR-MKT`, `FR-PLT`.
+- Requirement IDs: `FR-AUTH`, `FR-BIZ`, `FR-MAP`, `FR-PPL`, `FR-SOC`, `FR-COM`, `FR-RWD`, `FR-MON`, `FR-MKT`, `FR-PLT`, plus Decision #214 expansion: `FR-ENT`, `FR-RND`, `FR-PLY`, `FR-EVT`, `FR-DTE`, `FR-C2C`, `FR-JOB` (§12A).
+- **Decision #214 expansion (Jan 2, 2027):** §§12A requirements below are additive and fully propagated into Phases 1, 2.1, 3 (§16.7), 5 (§16A), 5.1 (§14A), 5.2 (§20), 6 (§82A), 6.1 (§118A), 7.1, 7.2, 7.4.1 (deferral), 7.5 (future slices), and 8 (§§8.10–8.16). None of them is `FND`.
 
 ## 2. Feature map
 
@@ -26,6 +27,12 @@
 | Social money | Gifts (72h escrow), donations (7-day decline), conversion → Payout Balance | Phase 3 §14; Phase 5.1 `PPT`; Phase 8 §8.9 |
 | Marketing & software | Subscriptions, promos, sponsored discovery, AI assistant | Phase 3 §§9–12; Phase 5.1 `ADVT`, `AIAT` |
 | Platform | Notifications, analytics, risk/moderation, privacy/consent, audit, stage gates | Phase 5.1 §§15–20; Phase 3 §24.5 |
+| Entitlements (access pricing) | Free limits, Platform Subscription, per-use fees, business trials — Core Monetization Principle | Phase 3 §16.7; Phase 5.1 `ENTL`; Phase 5 `ENT` |
+| Random discovery | One-item server-selected serendipity from preferences/filters; no feed; never Date | Phase 8 §8.10; Phase 5.1 `DSCT` + `DATE-004` |
+| Play (map games) | Regular user-created games (creation limit, free joining) + sponsored business/org/platform games (free entry, sponsor prizes); session GPS + voice | Phase 8 §8.11; Phase 5.1 `GAME` |
+| Group Events & Date | Person-hosted meetups (hosting cap); 18+ trusted-contact-supervised Date (event-window location) | Phase 8 §§8.12–8.13; Phase 5.1 `EVNT`, `DATE` |
+| C2C Sell/Buy | Individual-seller owned-item listings; buying from merchants or individuals | Phase 3 §§3.3, 16.7.6; Phase 5.1 `C2C` |
+| Hire / Get Hired | Person tasks with EGP escrow bids; business jobs with per-successful-hire fee | Phase 8 §8.15; Phase 5.1 `JOB` |
 
 ## 3. Identity and accounts (`FR-AUTH`)
 
@@ -169,6 +176,61 @@ Economics detail lives in Phase 3/5.1; this section states the *functional* beha
 | FR-PLT-06 | Any operation that cannot establish backing, eligibility, age/KYC clearance, or an active stage flag **fails closed** with no partial effect. Unknown states stay pending and reconcile — never guessed | MVP, S2 gates | `TPR-010`; Phase 5.1 §19 |
 | FR-PLT-07 | Every requirement here is testable in the Phase 5.1 §17 categories: positive, negative, boundary, repeat, concurrency, reversal, permission, backing, stage-gate, expiry/notice, forfeiture/legal, anti-abuse | All | Phase 5.1 §§17–18 |
 
+## 12A. Reality expansion — entitlements, Random, Play, events, Date, C2C, jobs (Decision #214)
+
+Intro: all amounts are TBD Phase 3 parameters (§16.7 registry); structures below are locked. `MVP` = later roadmap phases (never `FND`); Date/wagering rows are fail-closed gates.
+
+### Entitlements (`FR-ENT`)
+
+| ID | Requirement | Stage | Source |
+|---|---|---|---|
+| FR-ENT-01 | Every core feature has a server-side free allowance (game creations 2/day, hosted events 2/month, initiated Date meetups 2/month; Africa/Cairo calendar). Counters increment atomically with the gated action under an idempotency key; clients display, never report, usage | MVP | Phase 3 §16.7.2; Phase 5.1 `ENTL-001` |
+| FR-ENT-02 | At a limit, the user gets exactly two paid options shown together with prices before commitment: Platform Subscription (expanded access, billing period) or a one-time per-use fee. Fees consume only on gated-action success; server-side failure auto-refunds in full | MVP | Phase 3 §16.7.1–16.7.2; `ENTL-002/003` |
+| FR-ENT-03 | The Platform Subscription is usage-access only (Phase 3 §14.1.4 semantics): no Profile Unlock, follow, verified-follower count, Payout Credit, POF/cashback/Promo Window effect, or ranking effect. Holder must be 18+ (§14.1.6) — see F-07 | MVP | Phase 3 §§14.1.4, 14.1.6, 16.7.3 |
+| FR-ENT-04 | Sponsored exemption is server-verified (creator type + recorded prize funding); client flags are ignored. Sponsored entry consumes no allowance, ever | MVP | `ENTL-004`; Phase 5 `ENT-005` |
+| FR-ENT-05 | Allowance farming via duplicate accounts is a risk signal; counters may be consolidated prospectively by Risk without merging accounts or touching earned PP/Payout history | MVP | `ENTL-005`; `IDT-011` |
+| FR-ENT-06 | Businesses get premium-feature trials (expiry shown, never silent auto-charge), then tier upgrade or per-use. Trial/per-use never changes POF/cashback/MUCM/Promo Window | MVP | Phase 3 §16.7.9; Phase 6.1 §118A |
+
+### Random (`FR-RND`)
+
+| ID | Requirement | Stage | Source |
+|---|---|---|---|
+| FR-RND-01 | Random presents exactly **one** server-selected nearby item per invocation from the user's enabled categories + filters (story/live, group event, game, discount, C2C product, task/job). No list, no autoplay chain, no infinite feed | MVP | Phase 8 §8.10; Phase 6 §82A.1 |
+| FR-RND-02 | Skip is bounded and cannot become a de-facto feed; the tiredness notice/pause applies to Random exactly as to browsing; closing returns to the preserved map viewport | MVP | Phase 3 §24.3; Phase 8 §8.10 |
+| FR-RND-03 | **Date is hard-excluded server-side** from Random regardless of preferences/parameters; ineligible/suspended content and expired stories never appear | MVP | Phase 5.1 `DATE-004` |
+
+### Play (`FR-PLY`)
+
+| ID | Requirement | Stage | Source |
+|---|---|---|---|
+| FR-PLY-01 | Two classes only: **regular** (consumer-created) and **sponsored** (verified business/org/platform-created). Class is fixed at creation; sponsors can never fund/relabel a user game | MVP (staged) | Phase 8 §8.11; `GAME-001` |
+| FR-PLY-02 | Regular creation consumes the creator's daily allowance (2 free, then subscription/per-game fee). **Joining is always free/unlimited** and never checks the joiner's counters | MVP (staged) | Phase 3 §16.7.4; `GAME-002` |
+| FR-PLY-03 | Sponsored games: entry always free, visually distinct badge/pin pre-entry, prize obligation (coupon/medal/money/physical) recorded before open and fulfilled by the sponsor; unfulfilled obligations block further sponsored publishes. Money prizes never issue as PP | MVP (staged) | Phase 3 §16.7.4; `GAME-003` |
+| FR-PLY-04 | Normal users cannot create sponsored games or money challenges. User-vs-user money/PP wagering rejects `ERR_WAGER_NOT_LIVE`/`ERR_STAGE_NOT_LIVE` before any escrow until the legal gate passes | S2 (wagering) | `GAME-006`; Phase 3 §27 |
+| FR-PLY-05 | Live GPS + voice exist only inside a `LIVE` game session under mutual in-session consent (race = mutual visibility; Hide-and-Seek = sanctioned asymmetry). Game locations never write to general presence and are discarded at game end; mute/block/report/instant-exit always available; no voice recording by default | MVP (staged) | `GAME-004/005`; `INV-014` |
+| FR-PLY-06 | Physical/contact formats require certified organizers/venues, per-format age minima, and capacity/zone bounds (versioned parameters) | MVP (staged) | `GAME-007` |
+
+### Group Events & Date (`FR-EVT`, `FR-DTE`)
+
+| ID | Requirement | Stage | Source |
+|---|---|---|---|
+| FR-EVT-01 | A group event is a distinct person-hosted object (not a business Activity, not a story): place, time window, optional capacity; lifecycle Upcoming→Live→Ended/Cancelled | MVP | Phase 8 §8.12; `EVNT-001` |
+| FR-EVT-02 | Hosting: 2/month free, then subscription/per-event fee. Joining free, idempotent, capacity enforced atomically. Event presence never enables background tracking | MVP | Phase 3 §16.7.5; `EVNT-002` |
+| FR-DTE-01 | Date requires server-verified **18+** at request time (`ERR_AGE_NOT_VERIFIED` consumes nothing). No compliance-store pass, no Date object | Gated (legal/safety) | `DATE-001`; Phase 8 §8.13 |
+| FR-DTE-02 | Every meetup requires an **accepted trusted-contact** supervision record (app user, per-meetup, no silent mid-meetup swaps); decline/expiry cancels and refunds any consumed fee | Gated | `DATE-002` |
+| FR-DTE-03 | Live location is readable only by participant + accepted trusted contact, only during the event window (server-enforced expiry, one-tap stop-sharing); all grants/accesses append privacy events | Gated | `DATE-003`; `INV-014` |
+| FR-DTE-04 | Pricing: 2 initiated/month free, then subscription or initiator-paid per-meetup fee. Pricing never overrides FR-DTE-01/02 | Gated | Phase 3 §16.7.5 |
+
+### C2C & Jobs (`FR-C2C`, `FR-JOB`)
+
+| ID | Requirement | Stage | Source |
+|---|---|---|---|
+| FR-C2C-01 | Individual sellers may list general owned goods (phones, laptops, cars…); services remain business-only; business-like volume triggers review/prospective reclassification. Listings are visually distinguished from business stores | MVP | Phase 3 §§3.3, 16.7.6; `C2C-001` |
+| FR-C2C-02 | C2C transactions snapshot the 0.70× individual multiplier with cashback/MUCM/Promo forced to zero; completion/refund/chargeback follow commerce state machines | MVP | `C2C-002` |
+| FR-JOB-01 | Person tasks: EGP bid (never PP) escrowed at acceptance; release on confirmed completion minus the versioned task commission; disputes freeze escrow; pre-acceptance cancellation refunds in full | MVP (staged) | Phase 3 §16.7.7; `JOB-001` |
+| FR-JOB-02 | Business jobs: posting/applying free; fixed per-successful-hire fee charged once at console-confirmed hire (idempotent per job+applicant), reversible only inside the versioned rescission window | MVP (staged) | `JOB-002` |
+| FR-JOB-03 | Applicants are never charged. Clients cannot release escrow or confirm hires on behalf of the counterparty | MVP (staged) | `JOB-003` |
+
 ## 13. Out of scope, deferred, retired
 
 | Item | Disposition | Source |
@@ -191,6 +253,9 @@ Economics detail lives in Phase 3/5.1; this section states the *functional* beha
 | F-04 | Follow semantics | `ENGT-003` defines following a *merchant*; Phase 8/7.4.1 define following a *person* with map persistence | Two distinct relationships; never overload one table with both meanings without a reviewed decision. FR-SOC-01 vs FR-SOC-04 |
 | F-05 | "MVP" scope | Phase 2.1 §34 P0 includes checkout/payment/PP cashback; Phase 7.5 `FND` slices explicitly exclude them; Phase 3 Stage 1 includes core monetization | Resolved by staging tags (`FND` ≠ `MVP`). Roadmap order stays Phase 7.2's |
 | F-06 | Feed vs no-scroll | Phase 6 has Social/Explore surfaces; Phase 3 §24.3 + Phase 8 impose a no-scrolling contract with a tiredness pause | No infinite feed anywhere; social surfaces are bounded views. FR-MAP-01/10 |
+| F-07 | Subscription holder age (Decision #214) | Phase 3 §14.1.6 requires subscription holders to be 18+; general features (games/events) have no locked account minimum (OQ-U-01) | Keep §14.1.6 as written for subscription holding; under-18 access to non-subscription features stays governed by per-feature gates + free/per-use paths only where lawful. **Needs product/legal ruling** — do not infer a general 18+ account rule from it (Phase 5 conflict log #19) |
+| F-08 | Game GPS vs presence freshness | Standing presence is app-open/visible/consented with a 2-minute live window (Phase 7.4.1); games need continuous mutual/asymmetric tracking | Resolved by session scoping: game GPS lives in a separate session store, never `person_presence`, discarded at game end (`INV-014`, `GAME-004`). FR-PLY-05 |
+| F-09 | Hire money rails vs PP-only social money | Gifts/donations are PP-funded (Phase 3 §14); task bids/fees are EGP escrow | Distinct rails by design: bids/fees are EGP payment-provider flows, never PP, never Payout Balance (§16.7.7). FR-JOB-01/02 |
 
 ## 15. Open questions (this file)
 
@@ -199,3 +264,6 @@ Economics detail lives in Phase 3/5.1; this section states the *functional* beha
 | OQ-P-01 | Anti-spam posting caps (count/window/thresholds) for stories? | Product + risk |
 | OQ-P-02 | Zoom → min-likes threshold table values (Phase 8 §8.6.1)? | Product |
 | OQ-P-03 | Tiredness notice/pause durations (Phase 3 §24.3 suggests 30–45 min / 2h)? | Product |
+| OQ-X-01 | EGP amounts: subscription price, `GAME_CREATION_FEE`, `EVENT_HOST_FEE`, `DATE_MEETUP_FEE`, `SPONSORED_GAME_ORGANIZER_FEE`, `JOB_POSTING_FEE_PER_HIRE`, `JOB_TASK_COMMISSION_RATE`, trial durations? | Phase 4 validation → Phase 3 amendment |
+| OQ-X-02 | Date legal/safety sign-off criteria and wagering legal opinion — owners and evidence required? | Legal + product |
+| OQ-X-03 | Per-format game safety parameters (age minima, certified-format list, zone/capacity bounds)? | Product + risk + legal |

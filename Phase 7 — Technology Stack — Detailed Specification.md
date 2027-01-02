@@ -1446,6 +1446,18 @@ The map, core API, realtime updates, and media path must have explicit performan
 
 ---
 
+# 121A. Expansion Technology Direction (Decision #214, January 2, 2027)
+
+The reality-expansion features (Random, Play, Group Events, supervised Date, C2C Sell/Buy, Hire/Get Hired — Phase 3 §16.7, Phase 5.1 §14A) extend the locked stack without new architectural paradigms:
+
+- **Voice for games** is provider-abstracted behind a `VoiceProvider` adapter (server-provisioned sessions, no client provider keys, no default recording), selected in the Phase 7.1 provider review alongside `PaymentProvider`/`MapProvider` — the client never talks to a voice vendor directly.
+- **Live game GPS** is a bounded session transport (foreground, in-session consent, discarded at game end), not background location and not general presence. It reuses the existing location stack; no always-on tracking service is introduced.
+- **Money movement reuses existing rails:** per-use/access fees via `PaymentProvider`; person-task bid escrow via provider escrow/holds + Platform (Payment Clearing) ledger entries; sponsored prizes as recorded sponsor obligations. **No new wallet, no PP involvement in access/job fees.**
+- **Entitlements** (free-limit counters, subscription resolution) are server-side PostgreSQL state with the same idempotency/outbox discipline as financial paths — never client-computed.
+- **Sponsored-game and Date safety tooling** (reports, blocks, supervision records) rides the existing Risk/Compliance and privacy-event infrastructure (§120 observability extended per Phase 5.1 `INV-014`).
+
+---
+
 # 122. Final Technology Stack
 
 ```text

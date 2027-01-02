@@ -921,6 +921,30 @@ Delivery 11%/89% and 100% tips pass-through = 100% correct where delivery live
 
 ---
 
+# 15A. H12 — Reality Expansion Effectiveness & Safety (Decision #214)
+
+Interprets Phase 2 §7.3 (H12a–H12f). Expansion features are validated in staging order — Random, Group Events, C2C (MVP band), then Play, then Hire — with Date and wagering excluded from live validation until their legal gates pass (sandbox/tabletop only, §23.4 pattern).
+
+## 15A.1 Core metrics
+
+| Area | Metrics |
+|---|---|
+| Random | Opens, open→skip→stop rates, open→offline-action rate within 24h, category mix, tiredness-pause incidence |
+| Play | Games created (free vs. entitlement vs. fee), joins per game, finish rate, sponsored games published, prize obligations fulfilled on time, safety reports per 100 sessions |
+| Group Events | Hosted (free vs. fee/subscription), joins, attendance (check-in where used), repeat hosting |
+| Date (gated) | Supervision invite accept/decline rate, stop-sharing usage, safety reports — **sandbox only until legal sign-off** |
+| C2C | Listings, sell-through within 60 days, repeat sellers, fraud/dispute rate |
+| Hire | Tasks posted, acceptance rate, completion/release rate, dispute rate; jobs posted, applications, confirmed hires, fee disputes |
+| Entitlements | Limit-hit rate per feature, limit→subscribe conversion, limit→per-use conversion, allowance-farming signals, refund-on-failure rate (target: 100% auto-refund correctness) |
+
+## 15A.2 Gates
+
+- **Safety gate (hard):** any sustained pattern of harassment/stalking signals, or a serious incident traced to asymmetric game visibility or Date supervision failure, pauses the implicated feature's exposure pending Risk review — conversion metrics cannot override it.
+- **Economics gate:** access revenue (subscriptions, per-use fees, organizer/job fees, task commissions) is reported as its own layer next to POF (VAL-012 unchanged: merchant incremental value still excludes consumer access fees paid by users).
+- **Comprehension gate:** users must correctly state, in the Phase 4 disclosure-quiz pattern, what is free (joining/sponsored entry), what the limit counts (creation/hosting/initiation), and that a subscription changes usage only.
+
+---
+
 # 16. Unit Economics Calculator (Executable Template)
 
 Every validation batch must populate this calculator from transactional records and ledger entries — never from ad hoc spreadsheet estimates.
@@ -1606,6 +1630,24 @@ Every production metric must define: name, formula, numerator, denominator, even
 
 ---
 
+## 25.5 Expansion (Decision #214)
+
+| Metric | Definition | Notes |
+|---|---|---|
+| Random→Offline Action Rate | Random opens producing a trackable offline action within 24h ÷ Random opens | H12a; reported by item kind |
+| Game Creation Allowance Utilization | Creations by path (free / subscription / per-use fee) | Participation is never in this metric |
+| Game Finish Rate | Finished games ÷ started games | By class (regular/sponsored) and format |
+| Sponsored Prize Fulfillment Rate | Prize obligations fulfilled on time ÷ obligations due | Sponsor accountability signal |
+| Hosted Event Repeat Rate | Hosts publishing a 2nd event within 60 days ÷ first-time hosts | H12b |
+| Supervision Acceptance Rate | Accepted ÷ sent Date supervision invites | Sandbox until legal gate |
+| C2C Sell-Through | Completed sales ÷ listings (60d window) | Individual sellers only |
+| Task Completion / Release Rate | Released escrows ÷ accepted tasks | Disputes reported separately |
+| Per-Hire Fee Dispute Rate | Disputed hire fees ÷ confirmed hires | |
+| Limit→Paid Conversion | (Subscriptions started + per-use fees consumed) ÷ limit-hit users | By feature; H12f |
+| Safety Report Rate (Play/Date) | Reports per 100 sessions/meetups | Hard gate input (§15A.2), never averaged away |
+
+---
+
 # 26. Event Instrumentation
 
 Aura must capture the event stream required to reconstruct the funnel and reconcile financial facts. Financial events use server-confirmed states (EVT-002) and reference ledger entries where applicable.
@@ -1651,6 +1693,12 @@ Aura must capture the event stream required to reconstruct the funnel and reconc
 * **EVT-008 — Idempotent Financial Event Keys:** financial events carry idempotency keys matching ledger entries; duplicate ingestion is deduplicated.
 * **EVT-009 — No Class/Payout Leakage:** merchant-facing and advertising analytics never expose a customer's PP class, funding source, Payout Balance, holds, or withdrawal status.
 * **EVT-010 — Stage Flag:** events for gated features include a stage/environment flag; live dashboards exclude sandbox and disabled-feature events.
+
+---
+
+## 26.8 Expansion (Decision #214)
+
+Required events (server-emitted, correlation ids per §26.7): `random_presented`, `random_opened`, `random_skipped`, `game_created` (class + entitlement path), `game_joined`, `game_finished`, `sponsored_game_published` (prize obligation id), `prize_fulfilled`, `event_hosted`, `event_joined`, `date_supervision_invited/accepted/declined`, `date_sharing_started/ended`, `c2c_listing_published`, `c2c_transaction_completed`, `job_task_escrow_funded/released/disputed`, `job_hire_confirmed`, `entitlement_limit_reached`, `subscription_started/ended`, `per_use_fee_consumed/refunded`. No precise location coordinates in analytics payloads — aggregates/coarse cells only.
 
 ---
 
@@ -1859,6 +1907,19 @@ Complaints (billing, cashback, forfeiture, withdrawal expectations)
 
 ---
 
+## 30.9 Reality expansion (Decision #214)
+
+| Metric | Target / use |
+|---|---|
+| Random→offline action rate | H12a gate (§15A) |
+| Games/events hosted by path (free vs. paid) | Supply health; paid-path share must not crowd out free creation below pilot viability |
+| Sponsored games + prize fulfillment | Sponsor demand and accountability |
+| C2C sell-through, task completion, confirmed hires | Marketplace/work liquidity |
+| Limit→paid conversion, allowance-farming signals | Entitlement economics + abuse watch |
+| Safety reports (Play/Date) | Hard-gate input — any sustained adverse trend pauses exposure |
+
+---
+
 # 31. Scaling Gate, `Launch_Subsidy_Budget`, and Phase 4.1 Handoff
 
 ## 31.1 `Launch_Subsidy_Budget` pilot parameter
@@ -1955,6 +2016,9 @@ If live conversion (where legal) produces ledger mismatch, exact-lot restoration
 ### Delivery Failure (if live)
 
 Delivery fees/tips contaminate MNS/POF/cashback, the 11%/89% split or 100% tip pass-through is incorrect, or refund reversal fails. Disable delivery layer until fixed.
+
+### Expansion Safety Failure (Decision #214)
+Sustained harassment/stalking signals in games or meetups, supervision failures, rigged/collusive sponsored games, or systematic allowance farming → pause implicated feature exposure, keep safety fixes ahead of growth metrics.
 
 ### Legal / Regulatory Block
 

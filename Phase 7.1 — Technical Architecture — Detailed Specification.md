@@ -152,6 +152,9 @@ PostgreSQL + PostGIS + pgvector + RLS  → canonical data + access boundary + ge
 Identity · Businesses · Locations · Activities · Catalog · Discovery · Commerce · Payments
 Rewards / PP · Payout Balance · Social / Entertainment (people-story, circles, follows, likes, presence)
 Notifications · Analytics · Advertising · Subscriptions · AI · Risk · Tax/Finance · Compliance & Privacy
+Games (regular/sponsored Play, session GPS + voice) · Events & Meetups (incl. supervised Date safety)
+C2C Marketplace (individual-seller listings) · Jobs & Tasks (escrow, per-hire fees) · Entitlements (limits/subscription/per-use)
+        — Decision #214 expansion domains (Phase 3 §16.7; Phase 5.1 §14A); staged per Phase 7.2, no `FND` schema impact
 ```
 
 Each domain: own tables; explicit contracts; **no cross-domain PII leakage**; **business-level data isolation**; server authority for money + presence.
@@ -187,6 +190,7 @@ Each domain: own tables; explicit contracts; **no cross-domain PII leakage**; **
 * **No infinite scroll** contract (Phase 3 §32); `PRIVACY_EVENT`.
 * `chat_threads`, `chat_messages`, `chat_gifts`, `donations`, and PP escrow/conversion records follow Phase 3 v2 and Phase 5.1 v2: PP lots are consumed in the defined order, gifts use 72-hour escrow, donations have a 7-day decline window, conversion credits a separate Payout Balance, and withdrawal is Stage-2 gated.
 * `streams`, `donations`: model stream metadata and donation state; PP conversion, fees, escrow, and Payout Balance credit must follow Phase 3 v2 and Phase 5.1 v2. Do not use a prepaid cash wallet or duplicate financial rules here.
+* **Expansion domains (Decision #214; schema deferred to forward migrations after Phase 5.1 §14A rules — no `FND` impact):** `games` (regular/sponsored classes, lifecycle, session store separate from `person_presence`), `group_events`, `date_meetups` + supervision records (event-window sharing), `c2c_listings` (individual-seller classification snapshots), `job_tasks`/`job_posts` (EGP escrow state, per-hire fee), and `entitlement_counters`/subscription state. Access/job fees settle in EGP through the payment rails and Platform Ledger — **never PP, never a wallet** (Phase 3 §16.7).
 
 **Commerce:** `carts`, `orders` (CREATED→PAYMENT_PENDING→PAID→COMPLETED→SETTLED + FAILED/REFUNDED/CHARGEBACK/ADJUSTED), `order_items`, `transactions`, `bookings`, `redemptions`, `claims` (claim-limit; concurrency-safe), `inventory`, `fulfillment`.
 
@@ -276,6 +280,8 @@ campaign-launch · ad-budget-authorize · ad-delivery · sponsored-rank-separate
 notification-send · notification-preference
 ai-* (orchestrate; approved context; retrieval; metering; safety; no key to client)   # AIProvider
 story-create · story-active-sweep(scheduled) · presence-update · follow · unfollow · like
+random-pick (one-item server selection; hard-excludes Date) · game-create/join/start/finish · sponsored-game-publish (prize obligation) · voice-session provision
+group-event-create/join · date-supervision invite/accept · date-meetup confirm · c2c-listing · job-task escrow accept/release · job-hire-confirm (per-hire fee) · entitlement-check/consume
 map-query(PostGIS + presence + 24h + zoom-filter + organic/sponsored separation)
 privacy-event · dsr-process · account-delete · consent-update
 admin-* (guarded)
@@ -347,7 +353,7 @@ POF category ladder + individual 0.70×; Guardrail A + B; stricter; auto-reduce;
 
 * **Supabase Realtime** (Postgres changes, Broadcast, Presence) for bounded product events: order status, notification badges, dashboards, booking availability, story updates, circle counts, and low-frequency presence. It is not a durable queue or high-frequency location transport.
 * **Realtime ≠ canonical financial DB**; clients refetch/verify authoritative state; **RLS applies.** 
-* **Live location only while app open** (Phase 8 §8.2.2; Phase 3 §33.3). **Not** realtime financial source. 
+* **Live location only while app open** (Phase 8 §8.2.2; Phase 3 §33.3). **Not** realtime financial source. **Game-session GPS (Decision #214) is likewise not general Realtime presence:** it is a bounded, session-scoped transport with format-specific visibility (mutual race / asymmetric Hide-and-Seek), discarded at game end, and must never write into `person_presence` or be rebroadcast as map presence (`INV-014`).
 * **Offline:** safe reads; connectivity for money + presence-critical. **Caching:** TanStack + Zustand; conservative financial data; no Redis MVP. Realtime messages invalidate or update cache; clients refetch authoritative records. (Phase 7 §60–§62.)
 
 ---
@@ -462,6 +468,7 @@ Business Transaction → Transactional Outbox → Notification Worker → Notifi
 ```text
 Stage 1 RN+Expo + SvelteKit + managed Supabase/PostgreSQL+PostGIS + bounded Edge Functions
 Stage 2 transactional outbox + durable queue + one stateless worker deployment + measured realtime/media optimizations
+Stage 2b (Decision #214): expansion domains ship behind the same modular monolith — games (VoiceProvider adapter + session GPS), events/Date safety, C2C, jobs escrow, entitlements; Date and wagering remain fail-closed until legal gates pass
 Stage 3 add capacity (read replicas, specialized workers, search/analytics services) only when measured need and recovery design justify it
 Stage 4 selective service extraction (measured; preserve contracts)
 ```
@@ -475,6 +482,7 @@ Do not add Redis, Kubernetes, or a microservice fleet without measured need. A d
 * `docs/adr/`; record context/options/decision/status/consequences. 
 * **Key locked:** RN+Expo+TS consumer; SvelteKit+Tailwind+TS console; shared `@aura/core`; **managed Supabase + PostgreSQL/PostGIS/RLS + bounded Edge Functions + Storage + Realtime + Cron/Vault**; **transactional outbox + durable queue + stateless worker containers**; **MapLibre+MapTiler**; provider-abstracted Paymob and OpenAI; **Expo Notifications→FCM/APNs**; **Sentry**; **Cloudflare+GitHub Actions+EAS+Supabase CLI+Docker(local)**; server authority, Phase 3 v2/Phase 5.1 v2 financial model, RLS, idempotency, privacy, and recovery controls. No single-VPS production data plane.
 * **Sync Phase 7 + Phase 7.1 + Reasons & Decisions.** **Keep Phase 1/3/3.1/3.3/5.1/8 consistent.**
+* **Decision #214 (Jan 2, 2027):** expansion domains/services above are locked at product/economics/rules level (Phase 3 §16.7; Phase 5.1 §14A); provider choices (voice) and schemas are Zoom-2/3-level decisions in `System design/` — no `FND` (Phase 7.5) schema or slice changes until their forward migrations.
 
 ---
 

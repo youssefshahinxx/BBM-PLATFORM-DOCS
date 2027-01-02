@@ -1,6 +1,6 @@
 # System Design — Aura
 
-**Status:** Draft for review — Zoom Level 1 in progress
+**Status:** Zoom Level 1 confirmed & updated for Decision #214; Zoom Level 2 drafted for review
 **Date:** 27 December 2026
 **Scope:** Whole Aura platform (consumer app, business console, backend), consumer-first
 **Market:** Egypt-first, Arabic + English bilingual
@@ -16,10 +16,10 @@
 
 | Zoom | Question answered | Files | Status |
 |---|---|---|---|
-| 1 — High level | Who is it for, what are we building, under which constraints? | `01`, `02`, `03` | Draft — for review |
-| 2 — Architecture | Which external services, and how is the code structured? | `04`, `05` | Not started |
+| 1 — High level | Who is it for, what are we building, under which constraints? | `01`, `02`, `03` | Confirmed; updated for Decision #214 (Jan 2, 2027) |
+| 2 — Architecture | Which external services, and how is the code structured? | `04`, `05` | Draft — for review |
 | 3 — Tech stack & implementation | Protocols, API, schema, data, media, security, observability | `06`–`12` | Not started |
-| — | Traceability and open questions across all levels | `13` | Created after Zoom 1 review |
+| — | Traceability and open questions across all levels | `13` | Created (Step 9) |
 
 Work stops at each zoom boundary for review. Zoom 2 does not start until Zoom 1 is confirmed.
 
@@ -66,6 +66,7 @@ Phase 7.4 starter SQL is historical scaffolding only (Phase 7.4.1 §2) and is ne
 | D-03 | Egypt-first; Arabic + English bilingual (Arabic is first-class, RTL). |
 | D-04 | Builds on the Phase documents with traceability; conflicts are flagged, not overridden. |
 | D-05 | One file per topic; reviewed level by level. |
+| D-06 | **Decision #214 expansion (Jan 2, 2027):** additive Random/Play/Group Events/supervised Date/C2C/Hire + Core Monetization Principle (free limits → subscription or per-use; business trials), propagated through Phases 1–8 and reflected in files 01–03 (§12A/§12A requirements). Date + wagering fail-closed pending legal gates. See `Reasons & Decisions.md` #214 and file 13. |
 
 ## 5. Staging model (used across all files)
 
@@ -90,13 +91,14 @@ Requirements carry a stage tag. Conflating these stages is the single easiest wa
 
 ## 7. Review gates
 
-1. **Zoom 1 gate (now):** confirm user base/contexts, feature scope + staging, and NFR targets in files 01–03.
-2. **Zoom 2 gate:** confirm external-service choices and architecture/code structure (files 04–05).
+1. **Zoom 1 gate (passed, updated Jan 2, 2027):** user base/contexts, feature scope + staging, and NFR targets in files 01–03 confirmed as amended by Decision #214.
+2. **Zoom 2 gate (now):** confirm external-service choices and architecture/code structure (files 04–05).
 3. **Zoom 3 gate:** confirm protocols, API, schema, data/media/security/observability decisions (files 06–12).
-4. File `13` is created after the Zoom 1 review and updated at every later gate.
+4. File `13` is maintained at every gate.
 
 ## 8. Document control
 
 | Date | Change | Status |
 |---|---|---|
 | 2026-12-27 | Folder created; Zoom 1 drafted (files 01–03) from Phase 1, 2, 2.1, 3, 5.1, 6, 7, 7.1, 7.2, 7.4.1, 7.5, 8 | Draft for review |
+| 2027-01-02 | Decision #214 expansion propagated through Phases 1–8 (Steps 0–8); files 01–03 updated (§12A/expansion actors & requirements); file 13 created; Zoom 2 drafted (files 04–05) | Zoom 1 confirmed (as amended); Zoom 2 for review |

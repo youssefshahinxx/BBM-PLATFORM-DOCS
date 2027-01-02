@@ -87,6 +87,11 @@ Layers 1–4 and Layer 5 (where legally enabled) are approved commercial directi
 | AI Sales / Booking         | Merchant            | Monthly add-on            | **Approved**              | Software             |
 | Enterprise AI              | Enterprise Merchant | Custom                    | **Approved**              | Software             |
 | Gift / Donation Conversion Commission | User     | 50% default all-in on gross gift/donation at finalization | **Approved (Android/web; iOS decision-gated)** | Social payment / Service |
+| Consumer Platform Subscription | User     | Monthly, usage-access only (price TBD) | **Approved design (§40)** | Access / Recurring |
+| Per-Use Feature Fees | User     | One-time fee per excess creation/hosting/meetup | **Approved design (§40)** | Access / Transaction |
+| Sponsored Game Organizer Fees | Business / Org | Trial → tier or per-use; prizes sponsor-funded | **Approved design (§41)** | Access / Marketing |
+| Business Job-Posting Fee | Business | Fixed fee per successful hire | **Approved design (§42)** | Access / Transaction |
+| Person-Task Escrow Commission | User     | % TBD on released EGP bid (principal excluded) | **Approved design (§42)** | Access / Transaction |
 | Mission Campaign Suite     | Merchant            | Future fee/subscription   | **Deferred**              | Campaign Software    |
 | Integration / API Services | Enterprise          | Setup + contract          | **Deferred / Enterprise** | Services             |
 | Aggregate Benchmarking     | Merchant            | Subscription / Enterprise | **Deferred**              | Analytics            |
@@ -957,6 +962,8 @@ Launch first:
 
 These are the simplest monetization mechanisms and rely on already-required marketplace functionality.
 
+**Decision #214 access revenue (January 2, 2027)** joins Stage 1 as the corresponding features ship, under Phase 3 §16.7: consumer Platform Subscription and per-use fees (game creation, event hosting, Date meetups) are usage-access revenue only — never MNS, never cashback-bearing, never a POF discount. Sponsored-game organizer fees and business job-posting fees are business premium-feature revenue (trial → tier or per-use). Person-task bid principal is never revenue; only the task commission on released bids is. Amounts are TBD Phase 3 parameters (§40–§42 below).
+
 ---
 
 ## Stage 2 — Software, Discovery, PP Commerce and Payout
@@ -1309,7 +1316,75 @@ Declined / timed-out gift or declined donation → no revenue; exact original PP
 
 ---
 
-# 40. Final Phase 3.1 Position
+# 40. Revenue Source #14 — Consumer Platform Subscription & Per-Use Access Fees (Decision #214)
+
+Authority: Phase 3 §16.7 (this section is the monetization-architecture view; Phase 3 prevails on amounts).
+
+## 40.1 What the revenue source is
+
+Access revenue from consumers under the Core Monetization Principle: every core feature carries a free limit; beyond it, the consumer either holds the **Platform Subscription** (Phase 3 §14.1.4 — one monthly product paid to the Platform) for expanded/unlimited access across features, or pays a **one-time per-use fee** for the single gated action.
+
+| Feature | Free allowance | Gated action that consumes a fee/entitlement |
+|---|---|---|
+| Play — regular games | 2 **creations**/day | Creating a game (joining is always free) |
+| Group Events | 2 **hosted** events/month | Publishing a hosted event (joining free) |
+| Date (18+, supervised) | 2 **initiated** meetups/month | Confirming a supervised meetup (initiator-paid) |
+
+## 40.2 Formula
+
+```text
+Access Revenue = Consumer Subscription Revenue (Σ active subscriptions × price per period)
+               + Σ GAME_CREATION_FEE consumed + Σ EVENT_HOST_FEE consumed + Σ DATE_MEETUP_FEE consumed
+```
+
+All fee parameters are TBD EGP amounts (integer piasters), versioned, prospective-only. A fee is recognized only when its gated action succeeds; unconsumed fees refund in full. Counters reset on the `Africa/Cairo` calendar day/month and are server-side only.
+
+## 40.3 Guardrails
+
+- Subscription/per-use fees are **not MNS**: no POF, no cashback/Promo Window/MUCM interaction, no discount on transactions. The subscription buys usage access only (merchant-plan independence in §5 is mirrored for consumers).
+- The §14.1.4 semantics are unchanged: subscription creates no Profile Unlock, no follower relationship, no Payout Credit, and no verified-follower count.
+- Sponsored-game entry is always free and outside this source entirely (§41).
+- No auto-conversion: trial/free expiry never silently charges; every fee is disclosed and explicitly confirmed before consumption.
+- Multi-account allowance farming is treated as abuse (Phase 3 §16.7.2), never as organic demand.
+
+---
+
+# 41. Revenue Source #15 — Sponsored Games & Organizer Premium (Decision #214)
+
+## 41.1 What the revenue source is
+
+Business/organization/platform-created map games with sponsor-funded prizes. Two money flows, kept strictly separate:
+
+1. **Organizer premium** (Aura revenue): sponsored-game creation is a business premium feature — limited-time trial, then tier entitlement (Growth/Scale/Enterprise) or `SPONSORED_GAME_ORGANIZER_FEE` per published sponsored game.
+2. **Prize funding** (**not** Aura revenue): the sponsor funds and records the prize obligation before the game opens — coupons (redeemed under normal commerce), medals/physical prizes (fulfilled by the sponsor), or money prizes (disbursed under Phase 3 §19 partner rules; never issued as PP lots).
+
+Entry is always free for participants and never consumes consumer allowances (§40). Sponsored games carry a distinct map badge/presentation and never borrow organic ranking (cf. §12 Sponsored Discovery separation).
+
+## 41.2 Hard boundaries
+
+- Normal users **cannot** create sponsored games, cannot attach sponsor funding or prizes to a user-created game, and cannot challenge for money. User-vs-user money/PP wagering is Stage-2-gated OFF pending written legal opinion (Phase 3 §16.7.4).
+- A sponsor can never fund a user-created game to reclassify it; class is creator-type + funding-source, server-verified.
+- Certified organizers/venues are required for physical/contact formats (rules in Phase 5.1 update batch).
+
+---
+
+# 42. Revenue Source #16 — Jobs & Tasks Fees (Decision #214)
+
+## 42.1 Business job-posting fee
+
+A business pays a fixed `JOB_POSTING_FEE_PER_HIRE` (TBD) **per successful hire**, configured/confirmed in the business console and recognized at hire confirmation. Posting and applying are free; applicants never pay. The fee is a premium-feature charge under the same trial → tier-or-per-use pattern as §41 when job posting is tier-gated.
+
+## 42.2 Person-task escrow commission
+
+A consumer posts a task with an EGP bid, escrowed in full at acceptance. **Bid principal is pass-through, never revenue** (mirrors the Purchased PP principal rule). On confirmed completion, Aura recognizes `JOB_TASK_COMMISSION_RATE` (TBD %) of the released bid; the remainder settles to the worker through payment rails. Cancelled-before-acceptance tasks refund escrow in full; disputes follow Phase 5.1 escrow rules. Bids and commissions bear no POF and earn no cashback.
+
+## 42.3 C2C note (no new source)
+
+Person-to-person Sell/Buy rides Revenue Source #1 (POF) at the 0.70× individual multiplier with zero cashback (Phase 3 §16.7.6). Listing is free; no separate C2C access fee exists in this model.
+
+---
+
+# 43. Final Phase 3.1 Position
 
 Aura's monetization model is therefore:
 
@@ -1323,7 +1398,7 @@ Aura's monetization model is therefore:
         │            │            │
        POF      Merchant Plans   Push
      Delivery     AI Plans        Banner
-   Gift Conv.                    Sponsored
+   Gift Conv.  Access & Per-Use   Sponsored
         │            │            │
         └────────────┼────────────┘
                      │

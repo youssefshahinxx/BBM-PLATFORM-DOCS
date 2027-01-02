@@ -216,6 +216,24 @@ Show all-in payable amounts before confirmation. Where store pricing differs (St
 
 ---
 
+## UX-020 — Real Life Over Screen Time
+
+Discovery succeeds when it moves the user into a real-world action — attending, playing, buying in person, completing a task — not when it extends the session. Random, games, and events must always offer a clear offline next step and an equally clear exit.
+
+---
+
+## UX-021 — Entitlement Honesty
+
+Free limits, subscription benefits, and per-use fees are shown **before** commitment with exact remaining allowance and price (Phase 5.1 `ENTL`). Hitting a limit presents both options neutrally — subscribe or pay per use — with no dark patterns, no fake countdowns, and no silent conversion from trial/free states.
+
+---
+
+## UX-022 — Physical-World Safety Is Visible
+
+For games, gatherings, and Date, consent is a first-class screen state: who can see my live location, for how long, and how to stop it — always visible, always one tap away. Voice participants can mute/block/report without leaving the experience. Sponsored formats are labeled as advertising before entry.
+
+---
+
 # 4. Consumer Information Architecture
 
 Aura is organized around five primary surfaces:
@@ -242,6 +260,8 @@ Primary navigation:
 ```
 
 Business pages are contextual destinations rather than permanent primary-navigation tabs.
+
+**Decision #214 expansion surfaces** are contextual destinations inside Discover/User, not new primary tabs: **Random** (one-item serendipity card over the map), **Play** (sponsored/regular game pins entering dedicated game mode), **Events & Meetups** (group events; supervised Date), **Marketplace & Work** (C2C listings, tasks/jobs), and **Access** (subscription, allowances, per-use fees) under User. Navigation, deep links, and back behavior preserve the map viewport through every expansion surface (§82A).
 
 ---
 
@@ -2133,9 +2153,13 @@ Payments
 Points & Payout
 Security
 Support
+Access & Subscription (remaining free allowances, Platform Subscription, per-use history)
+Random Preferences (item categories on/off, distance, safety filters)
+Trusted Contacts (Date supervision contacts, active/past supervision windows)
+Games & Events (my creations, hosting history, joined events/games)
 ```
 
-Only settings applicable to the current account are shown.
+Only settings applicable to the current account are shown. Random preferences and trusted-contact management are settings, not onboarding gates: first-run never blocks discovery on them.
 
 ---
 
@@ -2831,6 +2855,53 @@ Help-center and settings entries for Stage 2 features (withdrawal, Purchased PP,
 
 ---
 
+# 82A. Reality Expansion UX — Random, Play, Group Events, Date, Sell/Buy, Hire (Decision #214)
+
+Detailed surface behavior for the January 2, 2027 expansion (Phase 8 §§8.10–8.16). Economics: Phase 3 §16.7. Technical rules: Phase 5.1 §14A. Every surface below must ship its loading, empty, error, permission-denied, offline, and entitlement states per §84.
+
+## 82A.1 Random
+
+- Entry is an explicit **Random** action on the map (never automatic rotation). One tap presents **one** server-selected item card over the preserved map viewport.
+- The card shows: kind badge (story / live / event / game / discount / product / job), distance, key facts, one primary action (Open / Join / View), Skip, and close. Skip is bounded and never chains into an autoplay sequence; the tiredness notice/pause (§9 map states, Phase 3 §24.3) interrupts Random exactly like browsing.
+- Filters live in Settings (§55 Random Preferences) and a lightweight on-card filter shortcut. **Date never appears** — no preference can enable it.
+
+## 82A.2 Play — Game Mode
+
+- **Map distinction:** regular games use the standard game pin; **sponsored games carry a distinct pin style + "Sponsored" badge** visible before entry (§52 sponsored-content rules extend here). Preview sheets state prize funding (sponsor) vs. no-money regular format before joining.
+- **Creation flow:** pick format/area → set finish/checkpoints or zones → review allowance: remaining free creations today, or the exact choice (subscribe / per-game fee) with price shown (UX-021). Joining never shows a paywall for regular or sponsored games.
+- **Dedicated game mode:** accepting a game replaces the screen with a game-specific interactive map (unique visual treatment per format): live positions per the format's visibility matrix, finish/checkpoint navigation, elapsed/result state, and persistent safety controls (mute voice, block, report, leave). Leaving asks one confirmation only when it would end the session for others; otherwise it is instant.
+- **Voice:** in-game voice consent is explicit at join (mic permission + who can hear/be heard, symmetric or format-defined), with per-participant mute/block visible without leaving game mode. No recording indicator exists because no recording occurs by default.
+- **Results:** finish screen shows result, social reward (badge/followers), and sponsor prize status for sponsored games (coupon issued / medal / prize pending fulfillment by sponsor name). Game location detail disappears from the UI at game end.
+
+## 82A.3 Group Events
+
+- Creation: title, place (map pin), time window, optional capacity, description. The hosting-allowance state is shown on the create screen (remaining free hostings this month, or subscribe/per-event price) before publish.
+- Discovery: event pins/cards on map and Random with host, place, time, and joined count. Join/leave are free and reversible; capacity-full states are honest.
+- During the event, the host's presence follows standing consent (§8 permission states); attendees see only event-scoped information.
+
+## 82A.4 Date — Supervised Meetup Flow
+
+- **Eligibility-first:** the Date entry point checks server-verified 18+ status before showing any creation UI; ineligible users see a respectful explanation and next step (UX-017), never a paywall.
+- **Trusted-contact setup:** choose/create a trusted contact → in-app invite → state machine visible to the user (invited/accepted/declined/expired). The meetup screen cannot proceed to confirmation until `accepted`; on decline the user can pick another contact or cancel (any per-use fee auto-refunds).
+- **Meetup screen:** who the trusted contact is, sharing status ("Sharing live location with [name] — ends when the meetup ends"), a prominent **Stop sharing** action, and report/block. The trusted contact's in-app view shows name/photo, live position during the window only, meetup time/place, and a safety report action. After the window, both views collapse to "sharing ended" with no retained track.
+
+## 82A.5 Sell / Buy (C2C)
+
+- Listing creation distinguishes **individual seller** listings visually from business storefronts (seller-type label on card/detail). Price, condition, photos, and fulfillment (pickup/delivery) are required fields per Phase 5.1 §14A.
+- Buy flow reuses checkout/order states (§§28–32) with the seller-class disclosure: individual-seller terms shown before commitment (no cashback language anywhere on C2C purchases).
+
+## 82A.6 Hire / Get Hired
+
+- **Person tasks:** post screen states the EGP bid, escrow explanation ("held securely until you confirm completion"), commission disclosure, deadline, and place/service area. Apply/accept shows the poster's terms and the worker's net on release. Escrow states (funded/in-progress/submitted/released/disputed) are timeline-visible to both parties.
+- **Business jobs** are consumed from the consumer side as normal listings; the per-hire fee is never shown to applicants.
+
+## 82A.7 Entitlement and Limit UX (all features)
+
+- Allowance displays ("2 free game creations left today") appear at the point of action, sourced from server counters — the client never computes them.
+- Limit-hit sheet offers exactly: **Subscribe** (what it unlocks, price, period, cancel anytime) or **Pay for this one** (exact fee) or **Not now**. Sponsored-game entry never triggers this sheet. Trial/free expiry never auto-charges (Phase 3 §16.7).
+
+---
+
 # 83. Final UX Architecture
 
 Aura's consumer experience is organized as:
@@ -2915,6 +2986,7 @@ The UX must cover at minimum:
 * cashback / Platform Points,
 * points tender at checkout,
 * gifts and donations (preview, escrow, decline, conversion),
+* reality-expansion journeys (Decision #214): Random one-item flow, both Play classes incl. game mode/voice/GPS consent, Group Event hosting/joining, supervised Date (18+ gate, trusted-contact lifecycle, event-window sharing), C2C Sell/Buy, Hire/Get Hired — each with its §82A states incl. allowance/limit/subscription/per-use-fee states,
 * Payout Balance (provisional, hold, available; withdrawal disabled state at MVP),
 * expiry and forfeiture disclosures,
 * age/KYC eligibility states,

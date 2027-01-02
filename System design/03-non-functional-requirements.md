@@ -124,6 +124,22 @@ from server processing time.
 | NFR-COST-02 | Production data plane is managed (Supabase) — never a single VPS holding the only database/storage/queue copies | Topology review at Zoom 2 | Sourced | Phase 7.1 §§23, 26 |
 | NFR-COST-03 | Per-request/cost ceilings for paid providers (AI metering, media processing, push) are enforced server-side with entitlements | No unbounded provider spend | Sourced | Phase 7.1 §19 (`AIAT-012`–`AIAT-014`) |
 
+## 12A. Expansion NFRs — games, supervised meetups, entitlements (Decision #214)
+
+| ID | Requirement | Target | Status | Source / verification |
+|---|---|---|---|---|
+| NFR-GAME-01 | Game-session GPS updates only inside a `LIVE` game with in-session consent; no background polling, no write to general presence, discard at game end | 0 out-of-session location events (audit-log verified) | Sourced | Phase 5.1 `GAME-004`, `INV-014` |
+| NFR-GAME-02 | Game GPS update-rate/power budget on the reference device (Hz while racing vs. checkpoint formats) | TBD — pin with OQ-U-02 before Play ships | TBD (method defined) | No source number; OQ-N-01 applies |
+| NFR-GAME-03 | In-game voice latency (mouth-to-ear) on pilot networks | Proposed target: ≤ 400 ms median; **confirm at Zoom 2 gate** | Proposed target | No source number; OQ-N-06 |
+| NFR-GAME-04 | Voice is never recorded by default; mute/block/report available without leaving game mode; abuse reports freeze session evidence ids | 0 default recordings | Sourced | `GAME-005` |
+| NFR-SAFE-01 | Asymmetric-visibility formats (Hide-and-Seek) require mutual opt-in, session scoping, instant exit, and discard-at-end — verified by negative tests (prey never receives hunter position) | Zero cross-visibility leaks in tests | Sourced | `GAME-004/005` |
+| NFR-SAFE-02 | Date sharing window is server-expired; trusted contact sees live location only inside the window; stop-sharing takes effect immediately server-side | 0 post-window reads (audit verified) | Sourced | `DATE-003`; `INV-014` |
+| NFR-SAFE-03 | Safety-report rates for Play/Date are hard gates (§15A Phase 4): sustained adverse trends pause feature exposure regardless of growth metrics | Pause thresholds owned by Phase 4 H12 | Sourced (framework) / TBD (thresholds) | Phase 4 §15A.2 |
+| NFR-ENT-01 | Entitlement counters decrement atomically with their gated action; replays cannot double-count or double-charge | Idempotency tests green | Sourced | `ENTL-001/003` |
+| NFR-ENT-02 | Sponsored exemption verified server-side (organizer status + prize obligation); client flags ignored | Mislabeling attempts rejected + alerted | Sourced | `ENTL-004` |
+| NFR-ENT-03 | Allowance-farming signals feed duplicate-account risk without auto-merging accounts | Risk linkage tested | Sourced | `ENTL-005`; `IDT-011` |
+| NFR-OBS-04 | Expansion events (§26.8 Phase 4) carry correlation ids; analytics payloads contain **no precise coordinates** (aggregates/coarse cells only) | Payload audit in staging | Sourced | Phase 4 §26.8 |
+
 ## 13. Open questions (this file)
 
 | ID | Question | Needed from |
@@ -133,3 +149,4 @@ from server processing time.
 | OQ-N-03 | Concurrent-session / query-rate load targets for pilot and Cairo rollout? | Product + engineering |
 | OQ-N-04 | RPO/RTO numbers before production? | Engineering + ops |
 | OQ-N-05 | Minimum touch-target size (dp/pt) and text-scale range? | UX |
+| OQ-N-06 | Voice latency target and game-GPS update rates per format (battery trade-off)? | Engineering + product (Zoom 2/3) |

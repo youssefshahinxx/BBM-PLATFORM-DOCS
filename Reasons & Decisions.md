@@ -1187,3 +1187,47 @@ These decisions record and align the authoritative Phase 3 v2 model and its prop
 **Decision:** Add **Phase 7.4.1 — Schema Reconciliation & Migration Baseline (Track B)** as a separate prerequisite between Phase 7.4 setup and Phase 7.5 consumer slices. The legacy Phase 7.4 12-table SQL starter is historical, non-deployable setup scaffolding and must not be applied or extended as the feature schema. Existing migrations must be inventoried and reconciled against Phase 3 v2, Phase 5.1 v2, and Phase 7.1 (with Phase 8 §§8.2–8.6 for people behavior). Use reviewed forward migrations when a migration has already been applied; separate auth/business foundation, discovery, and people migrations; preserve server authority, explicit grants plus RLS, database-time story expiry and presence, server-controlled roles/verification/ownership, private media, and no financial/referral/Stage-2 schema ahead of its phase. Phase 7.5 Checkpoint 0 becomes the handoff verification for the Phase 7.4.1 baseline rather than the place where reconciliation is first performed.
 
 **Rationale:** The historical 12-table starter contains unsafe policies and retired model elements (including a referrer role and client-writable role, verification, and story active fields). Isolating reconciliation as its own reviewed migration phase prevents consumer screens from being built on the wrong schema, makes authorization tests a clear gate, and preserves a clean handoff to Phase 7.5.
+
+---
+
+# Product Expansion Decisions — January 2, 2027
+
+### Decision #214 — Additive Real-Life Product Expansion: Random, Play, Group Events, Date, Sell/Buy, Hire/Get Hired, and the Core Monetization Principle
+
+**Decision:** Expand Aura **additively** — no existing layer (entertainment map/stories, business discovery, commerce "Link", PP cashback/Promo Window, gifts/donations, subscriptions, advertising, AI) is cancelled or replaced. The expanded core loop is:
+
+```text
+Entertain → Random → Play · Group Event · Date → Sell · Buy · Hire / Get Hired → Reward → Return (to real life)
+```
+
+under the north-star principle that Aura makes people **more productive and moves them into real-life activity**, rather than maximizing screen time. **Entertain** remains the existing no-scrolling map of 24h-active people stories. **Random** is bounded one-at-a-time serendipitous navigation (server-selected single nearby item from the user's category preferences and filters — a person story/live, group event, game, restaurant discount, individual-seller product, or task/job offer), never an infinite feed or autoplay chain; the tiredness pause (Phase 3 §24.3) still applies, and **Date is never served via Random**.
+
+**Core Monetization Principle (applies to all features):** every core consumer feature includes a free usage limit; at the limit the user chooses (a) a platform subscription unlocking expanded/unlimited access across all features, or (b) a one-time per-use fee for that feature. Businesses get the same pattern on premium features: limited-time trial, then tier upgrade or per-use fee (configured in the business console). All limits, counters, and entitlement checks are server-side; amounts are Phase 3 registry parameters defined in the economics update batch. A consumer subscription buys **usage access only** and never changes POF, cashback, MUCM, PP class, or any Promo Window.
+
+**Feature rulings:**
+
+- **Play (map games).** Two classes. *Regular* games are user-created: **2 creations/day free**; beyond that the creator needs subscription entitlement or pays a **per-game creation fee** (the fee buys creation access). **Participation is always free and unlimited** — the limit counts creations, never joining, and participants pay no joining fee. Normal users cannot create sponsored games and cannot challenge for money; user-vs-user PP/money wagering is **deferred to Stage 2, fail-closed OFF, pending a written legal opinion**. *Sponsored* games are created **only** by an organization, a business, or the platform (e.g. a padel-court owner running a tournament whose winner receives a coupon for two free games; a certified club awarding a medal): entry is always free, never counts toward any limit, is visually distinct on the map and in its dedicated game-mode screen, and prizes are sponsor-funded (money, coupons, medals, physical prizes from certified organizers). A sponsor can never fund a user-created game — class is decided by creator type plus prize funding, server-verified. Gameplay is real-world and GPS/voice based (e.g. live-visible race to a creator-set finish line; asymmetric Hide-and-Seek where the hunter sees the prey but not vice versa), with game-session-scoped location consent that expires at game end, mute/block/report, instant exit, and location discarded at game end. Anti-stalking and limit-evasion (multi-account) safeguards are mandatory.
+- **Group Events.** Person-hosted real-life meetups at a place/time (café, park, compound). **2 hosted events/month free** (the cap counts hosting/creating; joining is free), then subscription or per-event fee.
+- **Date.** Paid meetup feature under a strict safety gate: **18+ hard-gated server-side**, a user-chosen **trusted contact** (parent, sibling, friend, relative — any person the user trusts) must be an Aura user who accepts the supervision invite and can view the user's live location **only during the event window**; the user can stop sharing at any time. **2/month free**, then subscription or per-meetup fee. Pricing never overrides the safety gate. Date requires product/legal safety sign-off before launch (deadline-gated like Stage 2 features).
+- **Sell / Buy.** Person-to-person sale of owned items (phone, laptop, car, etc.) extends the existing individual-seller model (Phase 3 §3.3: POF ×0.70, no cashback, no Promo Window); buying from merchants remains the existing commerce flow.
+- **Hire / Get Hired.** A normal user posts any task/job with a bid amount in **EGP held in escrow** (payment rails, not PP). A business posts jobs (waiter, customer support, receptionist, etc.) and pays a **fixed fee per successfully hired applicant**, configured in the business console. Applicant-side access is free.
+- **Reward.** Existing cashback and live gifts remain, joined by sponsored-game prizes and **non-financial follower-unlock milestones** (badges/eligibility via the verified-follower definition, `IDT-015`). Followers are never bought or sold.
+
+**Staging:** Entertain is `FND` (unchanged). Random, Group Events, and C2C Sell/Buy target the `MVP` band in later roadmap phases. Play (non-wagering) follows the events infrastructure. Date and any wagering are legal/safety-gated fail-closed. Phase 7.4.1/7.5 gain **no** new feature schema or slices until the Phase 3/5.1 rule batches for each feature are reviewed.
+
+**Impact matrix (Step 1 of execution):**
+
+| Phase document | Change |
+|---|---|
+| Phase 1 | Expanded loop + layers (this batch) |
+| Phase 2.1 | Actors, domains, journeys, priorities (this batch) |
+| Phase 8 | New §§8.10–8.16 product rules (this batch) |
+| Phase 2 / 4 / 4.1 | Hypotheses and productive-action metrics (later batch) |
+| Phase 3 / 3.1 | Core Monetization Principle + per-feature economics registry (later batch) |
+| Phase 5 / 5.1 / 5.2 | `GAME/EVNT/DATE/C2C/JOB` rules, entitlement counters, CX scripts (later batch) |
+| Phase 6 / 6.1 | Random/UI, game mode, trusted-contact, console fee/trial UX (later batch) |
+| Phase 7 / 7.1 / 7.2 | Voice/GPS services, domain boundaries, roadmap staging (later batch) |
+| Phase 7.4.1 / 7.5 | Deferral notes only; no schema/slice changes now (later batch) |
+| System design/ 01–03 | Resume after phase batches; then Zoom 2/3 |
+
+**Rationale:** The original loop optimized for screen entertainment with optional commerce. The founder direction is to keep that layer and add *real-life* utility — serendipitous nearby discovery, physical play, gatherings, supervised dating, C2C trade, and work — monetized uniformly through free limits plus subscription-or-per-use, which also gives every feature a consistent entitlement model. Play and Date carry the highest safety/legal risk (live asymmetric location, voice with strangers, paid meetups, wagering), so they are explicitly fenced by creator-type rules, session-scoped consent, age/trusted-contact gates, and fail-closed staging rather than being launched on the same footing as the existing people layer.

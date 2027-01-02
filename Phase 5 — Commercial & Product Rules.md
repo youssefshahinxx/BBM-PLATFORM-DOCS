@@ -30,10 +30,16 @@ Rule families after v3:
 + MON — Monetization Rules            (v2)
 + CWR — Cashback, Promo Window & MUCM (v3; new)
 + PPR — Platform Points & Payout Balance (v3; new)
-= 24 rule families
++ ENT — Entitlements & Access Pricing (Decision #214; new)
++ GAM — Play / Map Games              (Decision #214; new)
++ EVT — Group Events & Meetups        (Decision #214; new)
++ DTE — Supervised Date               (Decision #214; new)
++ C2C — Person-to-Person Marketplace  (Decision #214; new)
++ JOB — Jobs & Tasks                  (Decision #214; new)
+= 30 rule families
 ```
 
-The new `CWR` family isolates the per-user–merchant funding lifecycle and merchant cashback configuration. The new `PPR` family isolates the Virtual Items Policy, PP ledger, gifting/donation conversion, Payout Balance, expiry, forfeiture, and Stage-2 gating.
+The new `CWR` family isolates the per-user–merchant funding lifecycle and merchant cashback configuration. The new `PPR` family isolates the Virtual Items Policy, PP ledger, gifting/donation conversion, Payout Balance, expiry, forfeiture, and Stage-2 gating. The Decision #214 families isolate access entitlements and the real-life expansion surfaces (games, events, supervised Date, C2C, jobs), each with its own money, safety, and staging obligations. Technical counterparts live in Phase 5.1 §14A (`ENTL/GAME/EVNT/DATE/C2C/JOB`).
 
 Retired rule IDs are retained in the historical registry and **must never be reused** (see §18).
 
@@ -1054,6 +1060,92 @@ AML/CFT: Aura owns program-level obligations where confirmed (CDD/KYC, screening
 
 ---
 
+# 16A. New Rule Families — Real-Life Expansion (`ENT`, `GAM`, `EVT`, `DTE`, `C2C`, `JOB`) — Decision #214
+
+Commercial rules for the January 2, 2027 expansion (Phase 3 §16.7 owns all amounts; Phase 5.1 §14A owns technical enforcement). These families are additive and do not amend `CWR`/`PPR`, commerce (`COM`), or social-payment (`RWD`) rules except where explicitly stated.
+
+## ENT-001 — Core Monetization Principle
+
+Every core consumer feature includes a free usage limit. At the limit the consumer's only paid options are (a) the Platform Subscription for expanded/unlimited access across all features, or (b) a one-time per-use fee for that feature. Businesses receive the symmetric treatment on premium features (trial → tier upgrade or per-use). No silent conversion, no hidden fees (`MON-003` applies in full).
+
+## ENT-002 — Free Limits Count Creations, Hosting, and Initiation — Never Participation
+
+Locked allowances: game **creations** 2/day; group-event **hosting** 2/month; Date **initiated** meetups 2/month (18+ only). Counters are server-side per canonical user on the `Africa/Cairo` calendar. Joining a regular game or group event is always free and never consumes an allowance. Sponsored-game entry is always free and outside all allowances.
+
+## ENT-003 — Subscription Is Usage Access Only
+
+The consumer Platform Subscription (Phase 3 §14.1.4) never changes POF, cashback, MUCM, PP class, Promo Window, conversion commission, or ranking, and creates no Profile Unlock, follow, verified-follower count, or Payout Credit. Merchant subscription independence (`BUS-007`/`MON-006`) is mirrored for consumers.
+
+## ENT-004 — Per-Use Fees Are Consumed Only by a Successful Gated Action
+
+A per-use fee is charged only when its gated action succeeds (game created, event published, supervised meetup confirmed); server-side failure refunds automatically. Fees are EGP amounts from the Phase 3 registry, disclosed pre-commitment, idempotent per action, and earn no cashback.
+
+## ENT-005 — Sponsored Exemption Must Be Server-Verifiable
+
+A game qualifies as sponsored only when its creator is a verified business/organization/platform **and** its prize funding is recorded sponsor money/prizes. Anything else is a regular game. Sponsored status is badged and labeled everywhere it appears (`MON-015` pattern).
+
+## GAM-001 — Two Classes of Play; Creator Eligibility
+
+Play has exactly two classes: **regular** (user-created) and **sponsored** (business/org/platform-created). Normal users may create regular games only. A sponsor may never fund, prize, or badge a user-created game.
+
+## GAM-002 — Regular Game Economics
+
+Creation beyond the free daily allowance requires subscription entitlement or the per-game creation fee. Participation is free and unlimited. Regular games carry **no entry stakes and no player-funded prizes**; rewards are social (followers, badges, unlocks).
+
+## GAM-003 — Sponsored Games and Prizes
+
+Sponsored creation is a business premium feature (trial → tier or per-use organizer fee). Prize obligations (coupons, medals, physical or money prizes) are recorded before the game opens and fulfilled by the sponsor; money prizes are never issued as PP. Certified organizers/venues are required for physical/contact formats.
+
+## GAM-004 — No Normal-User Money Challenges; Wagering Gated
+
+Normal users cannot create money challenges. User-vs-user money/PP wagering is Stage 2, fail-closed OFF, pending written legal opinion — no stakes escrow may open while gated.
+
+## GAM-005 — Game-Session GPS and Voice Safety
+
+Live GPS and voice exist only inside an active game session under mutual in-session consent (race: mutual visibility; Hide-and-Seek: sanctioned asymmetry). Instant exit, mute, block, and report are always available; game location is discarded at game end and never feeds general presence.
+
+## EVT-001 — Group Events Are Person Happenings, Not Business Activities
+
+A group event is a person-hosted real-life gathering at a place/time. It is a distinct object from a business `ACTT` Activity and from a people story, and must not reuse either lifecycle.
+
+## EVT-002 — Hosting Allowance, Free Joining
+
+Hosting is capped at 2/month free, then subscription or per-event fee. Joining/attending is free. Host presence follows the standing app-open/visible/consent rules; events introduce no background tracking.
+
+## DTE-001 — Date Is 18+ Only, Server-Verified
+
+Date is unavailable to anyone not verified 18+ (local majority; 19+ South Korea) in the compliance store (`IDN-010` pattern). Supervision never substitutes for the age gate.
+
+## DTE-002 — Trusted-Contact Supervision Is Mandatory and Event-Scoped
+
+Every Date meetup requires a trusted contact (an app user chosen by the participant) who accepts supervision for that meetup. The trusted contact sees live location only during the event window; the participant may stop sharing instantly. No accepted supervision, no meetup.
+
+## DTE-003 — Date Pricing and Exclusions
+
+2 initiated meetups/month free, then subscription or the per-meetup fee (initiator-paid). Date is never served by Random, never inferred from presence/stories, and launches only after legal/safety sign-off.
+
+## C2C-001 — Individual Sellers May List General Owned Goods
+
+The individual-seller classification (`BUS-011`) extends to general owned items (phones, laptops, etc.). The services carve-out stands: professional services imply a business. Business-like volume triggers review and prospective reclassification (`BUS-011` anti-abuse).
+
+## C2C-002 — C2C Economics Are the Individual-Seller Economics
+
+Transactions through Aura bear POF ×0.70 with cashback always EGP 0 and no Promo Window (`CWR-014`). Listing is free. Merchant buying is unchanged business commerce.
+
+## JOB-001 — Person Tasks: EGP Bids in Escrow
+
+A consumer may post any task with an EGP bid. The bid is escrowed at acceptance; on confirmed completion the worker receives the bid minus the versioned task commission (Phase 3 parameter), and Aura recognizes only the commission. Disputes and cancellation refunds follow Phase 5.1 escrow rules.
+
+## JOB-002 — Business Jobs: Fee Per Successful Hire
+
+A business may post jobs in the console and pays the fixed per-successful-hire fee (Phase 3 parameter) when a hire is confirmed. Posting and applying are free.
+
+## JOB-003 — Applicants Never Pay
+
+No applicant-side fee, deposit, or pay-to-apply mechanic may be introduced around either hiring model.
+
+---
+
 # 17. Updated Rule Conflict Log
 
 | # | Conflict | Resolution |
@@ -1070,6 +1162,10 @@ AML/CFT: Aura owns program-level obligations where confirmed (CDD/KYC, screening
 | 13 | Paid discovery vs organic ranking | Sponsored placement separated |
 | 14 | AI usage vs uncontrolled platform cost | AI entitlement and spend guardrail |
 | 15 | Phase 5.1 20K cap / referral allocation vs Phase 3 | Phase 3 prevails; see Phase 5.1 v2 |
+| 16 | Consumer Platform Subscription (access) vs merchant subscription independence (`BUS-007`) | Both are usage-entitlement products only; neither changes POF/cashback/MUCM/PP/Promo Window (`ENT-003`) |
+| 17 | Creator-pays (game creation fee) vs free participation | Intentional: limits/fees count **creations/hosting/initiation only**; joining is always free (`ENT-002`, `GAM-002`) |
+| 18 | Sponsored games free to enter vs business premium creation | By design: sponsor pays (prizes + organizer premium); participants never pay and never consume allowances (`GAM-003`, `ENT-005`) |
+| 19 | Phase 3 §14.1.6 (subscription holder 18+) vs general feature access | §14.1.6 governs **holding** the Platform Subscription and stays in force. It does not by itself set the general account minimum age (open item, Phase 3 §27); per-feature age gates (Date, wagering) are 18+ regardless (`DTE-001`) |
 
 ---
 
@@ -1101,7 +1197,13 @@ AML/CFT: Aura owns program-level obligations where confirmed (CDD/KYC, screening
 + MON  Monetization                         (v2)
 + CWR  Cashback, Promo Window & MUCM        (v3)
 + PPR  Platform Points & Payout Balance     (v3)
-= 24 rule families
++ ENT  Entitlements & Access Pricing        (Decision #214)
++ GAM  Play / Map Games                     (Decision #214)
++ EVT  Group Events & Meetups               (Decision #214)
++ DTE  Supervised Date                      (Decision #214)
++ C2C  Person-to-Person Marketplace         (Decision #214)
++ JOB  Jobs & Tasks                         (Decision #214)
+= 30 rule families
 ```
 
 The `CWR` and `PPR` families are separated because the funding lifecycle and the Virtual Items/Payout rules carry distinct financial, legal, and AML obligations that must be enforceable independently of ordinary commerce. Retired rule IDs remain in the historical registry, are never reused, and must not be cited in new documentation.
@@ -1124,7 +1226,7 @@ The rulebook must avoid hard-coding temporary operational interpretations as per
 
 # 21. Phase 5 Commercial Principle
 
-> **Aura may monetize access, transactions, promotion, software capabilities, gift/donation conversion, and enterprise services, but no commercial feature may silently convert a product benefit into an uncontrolled platform liability, and no feature may override the Virtual Items Policy, PP/Payout safeguarding, age, KYC/AML, or the disclosed no-cap-forfeiture rule.**
+> **Aura may monetize access, transactions, promotion, software capabilities, gift/donation conversion, and enterprise services, but no commercial feature may silently convert a product benefit into an uncontrolled platform liability, and no feature may override the Virtual Items Policy, PP/Payout safeguarding, age, KYC/AML, or the disclosed no-cap-forfeiture rule.** Under Decision #214, access monetization (free limits → subscription or per-use) follows the same discipline: usage-only entitlements, server-enforced counters, sponsor-funded prizes with no normal-user wagering, and safety gates (18+, trusted-contact supervision) that pricing can never buy past.
 
 ---
 

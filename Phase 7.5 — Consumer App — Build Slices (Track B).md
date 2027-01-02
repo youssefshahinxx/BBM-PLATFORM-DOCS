@@ -21,7 +21,7 @@ This phase covers:
 3. A native map shell with user-location permission/fallback and business pins.
 4. The people layer: 24-hour-active stories, circles, medium view, follow, and like.
 
-It does **not** add checkout/payments, financial rewards, referral payouts, background location, production deployment, or the business web-console onboarding flow. Do not add an infinite feed.
+It does **not** add checkout/payments, financial rewards, referral payouts, background location, production deployment, or the business web-console onboarding flow. Do not add an infinite feed. It also does **not** add Decision #214 expansion surfaces (Random, Play/games, Group Events, supervised Date, C2C Sell/Buy, Hire/Get Hired, entitlement paywalls): those are future slices after Slices 1–4 and their Phase 5.1 §14A migrations, with Date and any wagering fail-closed behind legal/safety gates (see §8).
 
 ## 2. Track B working loop
 
@@ -272,5 +272,6 @@ Verify:
 - Location is foreground-only and minimized; stories expire after 24 hours; no infinite feed or financial behavior is added.
 - Errors, permission denial, empty states, and retry paths are tested rather than hidden behind success-shaped fallbacks.
 - No local secrets or service-role key are committed or bundled.
+- Future Decision #214 slices (not part of this definition of done): Slice 5+ in staging order — Random (builds on Slice 3/4 bounded RPCs) → Group Events → C2C Sell/Buy → Play game mode (regular, then sponsored) → Hire/Get Hired — each with its own forward migration + pgTAP tests before UI, per Phase 6 §82A and Phase 5.1 §14A. Supervised Date and wagering require separate legal/safety sign-off and must remain absent/flag-off until then.
 
 **Next action:** complete Phase 7.4.1 in the Aura application repository, then use Checkpoint 0 as the handoff verification. After it passes, begin Slice 1 and stop for its checkpoint before starting Slice 2.

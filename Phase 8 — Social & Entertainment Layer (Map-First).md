@@ -8,11 +8,13 @@
 
 > **Alignment note (December 20, 2026):** This version aligns the social layer with the Virtual Items Policy. Platform Points (PP) are a spend-only virtual item; gifts and donations convert to the recipient's separate Payout Balance (EGP) at the default 50% all-in conversion commission, never to recipient PP. Payout Balance withdrawal is Stage 2 only (OFF at MVP). Where this document conflicts with Phase 3 v2, **Phase 3 prevails**.
 
+> **Expansion note (January 2, 2027 — Decision #214, Reasons & Decisions):** This document now also defines Random bounded discovery (§8.10), Play map games (§8.11), Group Events (§8.12), supervised Date (§8.13), C2C Sell/Buy (§8.14), Hire/Get Hired (§8.15), and expanded Rewards (§8.16). The expansion is additive — §§8.1–8.9 are unchanged in effect. All of it sits under the **Core Monetization Principle**: free usage limits per feature, then a consumer platform subscription or a one-time per-use fee (businesses: trial → tier upgrade or per-use). Rates are Phase 3 parameters and technical rules are Phase 5.1 parameters, both owned by the Decision #214 update batches; where this document conflicts with Phase 3 v2, **Phase 3 prevails**. Date and user-vs-user game wagering are legal/safety-gated fail-closed until their gates pass.
+
 ---
 
 # 8.1 Overview — Entertainment-First, Map-First, People-First
 
-Aura is an **entertainment-first, map-driven social layer** for everyone: **people** (users) and **businesses** alike. There is no scrolling; the primary input is moving around the map and tapping people.
+Aura is an **entertainment-first, map-driven social layer** for everyone: **people** (users) and **businesses** alike. There is no scrolling; the primary input is moving around the map and tapping people. Beyond entertainment, Aura moves people into real-life activity: serendipitous nearby discovery (Random), physical map games (Play), gatherings (Group Events, supervised Date), person-to-person trade (Sell/Buy), and work (Hire/Get Hired) — the loop **Entertain → Random → Play · Group Event · Date → Sell · Buy · Hire / Get Hired → Reward → Return to real life** (Decision #214).
 
 ---
 
@@ -88,6 +90,7 @@ Tapping a person circle on the map opens a **medium view above the circle** ("a 
 - **Phase 5.1:** location streaming, user-content entity schema (story items).
 - **Phase 7:** map engine data tables (users-on-map, circles, story feed).
 - **Phase 3 Appendix I:** visibility accounting (account deletion).
+- **Decision #214 expansion (§§8.10–8.16 below):** Random, Play, Group Events, Date, Sell/Buy, Hire/Get Hired, expanded Rewards — economics in the Phase 3 update batch, technical rules in the Phase 5.1 update batch, UX in the Phase 6/6.1 update batch.
 
 ---
 
@@ -143,6 +146,99 @@ Chat price is set by the recipient's **verified follower count** (Phase 3 §14.1
 - Account-takeover controls before gifts, donations, or payout: device binding, step-up authentication for high-value actions, destination-change cooling period, and manual review triggers.
 
 **Cross-references:** Phase 3 §§2.7, 14, 21 (Virtual Items Policy, conversion, abuse); Phase 5.2 §§6–7 (CX scripts); Phase 5.1 (events, ledger, error contracts); Phase 6 (consumer gift/donation/Payout UX); Phase 6.1 (merchant surfaces never expose customer class or Payout details).
+
+---
+
+# 8.10 Random — Bounded Serendipitous Discovery (Decision #214)
+
+Entertain (§8.2) is browse-by-map with **no scrolling**. Random is the deliberate alternative: instead of hunting, the user asks Aura to navigate them to **one** nearby thing matched to their personalization preferences.
+
+| Rule | Content |
+|---|---|
+| **One item per invocation** | The server selects exactly one eligible nearby item; the client renders one card. No list, no autoplay chain, no infinite feed. |
+| **Eligible kinds** | Another person's story/live presence, a group event, a map game, a restaurant/business discount, an individual-seller product, or a task/job offer — whichever the user's enabled categories and filters admit. |
+| **User controls** | Category preferences on/off, distance/radius, and safety filters (e.g. hide blocked people/businesses). Preferences are first-party settings; ranking inputs stay server-side and versioned (Phase 5.1 `DSCT`). |
+| **Open / Skip / Stop** | Open goes to the item's normal surface (medium view §8.5, event, game preview, product, job). Skip is allowed but bounded; repeated skipping cannot become a de-facto feed. Stop returns to the preserved map viewport. |
+| **Hard exclusions** | **Date is never served by Random** (§8.13). Suspended/hidden/ineligible content never appears; expired stories never appear. |
+| **Health guardrail** | The tiredness notice/pause (Phase 3 §24.3) applies across Random exactly as on the map. |
+
+---
+
+# 8.11 Play — Real-World Map Games (Decision #214)
+
+Play is **not** in-app mini-games. A game is a physical, real-world competitive experience anchored on the live map, played with live GPS and in-game voice inside a dedicated game-mode screen whose visual appearance is unique to the game type.
+
+| Rule | Content |
+|---|---|
+| **Two classes only** | **Regular** games are user-created. **Sponsored** games are created only by a business, organization, certified club/venue, or the platform — never by a normal user, and a sponsor can never fund a user-created game. Class is decided by creator type + prize funding, server-verified. |
+| **Regular-game economics** | Creating a game consumes the creator's allowance: **2 creations/day free**, then platform subscription entitlement or a one-time per-game creation fee. **Joining/participating is always free and unlimited** — the limit counts creations, never participation. Normal users cannot challenge for money. |
+| **Sponsored-game economics** | Entry is **always free**, never counts toward any limit, and is visually distinct on the map (dedicated pin style + Sponsored badge) and in game mode. Prizes are sponsor-funded: coupons (e.g. a padel-court tournament winner receives two free games), medals from certified clubs, or money/physical prizes from certified organizers. Sponsored creation is a business premium feature (trial → tier upgrade or per-use, Phase 6.1/console). |
+| **No wagering at launch** | User-vs-user money/PP stakes ("winner gets all PP") are **Stage 2, fail-closed OFF**, pending a written legal opinion. Regular-game rewards are social (followers, badges, unlocks — §8.16). |
+| **Race example** | A creator sets a finish line on the map; a challenger elsewhere sees and accepts; both are live-visible to each other with race navigation until finish. |
+| **Hide-and-Seek example** | Asymmetric visibility by design: the hunter sees the prey on the map; the prey cannot see the hunter. Both remain connected by voice. Asymmetry is game-session-scoped and mutual-consent only. |
+| **GPS/voice consent** | Live location and voice exist **only inside the active game session**, only for opted-in players, and location is discarded at game end (result times may be kept). Mute, block, report, and instant exit are always available; voice is moderated per Phase 5.1 update batch. |
+| **Participation** | No headcount cap unless the creator/organizer sets one. Physical/contact formats require certified organizers/venues, age gates, and safety rules owned by the Phase 5.1 update batch. |
+
+---
+
+# 8.12 Group Events — Real-Life Meetups (Decision #214)
+
+Any person can host a **group event**: a real-life gathering at a place and time (café, park, compound, or anywhere) so nearby people can find them there and make moments together. A group event is a *person* happening — distinct from a business **Activity** (offer/event/product/service) and from a person's story post.
+
+| Rule | Content |
+|---|---|
+| **Hosting** | **2 hosted events/month free**; beyond that, platform subscription or a one-time per-event fee (Core Monetization Principle). The cap counts *hosting/creating*; joining is free. |
+| **Discovery** | Events appear on the map/Random (§8.10) while upcoming/active, at their place pin, with host, time, place, and capacity if set. |
+| **Presence** | The host's live location follows the standing rules (§8.2.2): app-open + visible + consent. No background tracking is introduced by events. |
+| **Safety** | Join/leave, block, and report are always available; behavioral caps and moderation follow §8.7 and the Phase 5.1 update batch. |
+
+---
+
+# 8.13 Date — Paid, Supervised Meetups (Decision #214)
+
+Date is a paid meetup feature built around the user's own safety: the meeting happens under the supervision of a person the user trusts.
+
+| Rule | Content |
+|---|---|
+| **18+ hard gate** | Only server-verified 18+ users (local majority; 19+ South Korea) may use Date. Client claims never count (`IDT-013` pattern). No gate pass, no Date. |
+| **Trusted contact** | The user names a trusted person (parent, sibling, friend, uncle, or anyone they trust). That person must have the app and **accept** the supervision invite for the specific meetup. |
+| **Live location, event-scoped** | The trusted contact sees the user's live location **only during the event window**. The user can stop sharing at any time. Outside the window, no Date location exists. |
+| **Pricing** | **2/month free**, then platform subscription or a one-time per-meetup fee. Fees pay the platform for the supervised-meetup service; pricing never overrides the safety gate. |
+| **Explicit intent only** | Date is never served by Random (§8.10), never inferred from stories/presence, and never exposed to non-participants. |
+| **Launch gate** | Date launches only after legal/safety sign-off (fail-closed until then), including reporting, blocking, and emergency-contact flows owned by the Phase 6/5.1 update batches. |
+
+---
+
+# 8.14 Sell / Buy — Person-to-Person Marketplace (Decision #214)
+
+| Rule | Content |
+|---|---|
+| **Sell** | A normal user lists an owned item for sale (phone, laptop, car, etc.) on the map. Sellers are **individual sellers** under Phase 3 §3.3: POF ×0.70 on transactions through Aura, **no cashback, no Promo Window**. Listing scope extends the existing individual-seller model beyond vehicles/real estate to general owned goods; prohibited items and listing rules are Phase 5 update-batch content. |
+| **Buy** | Buying happens from merchants (existing Link commerce) or from individual sellers (this section). Order/payment/refund truth stays server-side (Phase 5.1 `COMT` pattern) — a C2C listing never creates client-declared payment success. |
+| **Discovery** | C2C products are Random-eligible (§8.10) and map-discoverable with seller type visibly distinguished from business stores. |
+
+---
+
+# 8.15 Hire / Get Hired — Tasks and Jobs (Decision #214)
+
+| Rule | Content |
+|---|---|
+| **Person hiring (`Hire`)** | A normal user posts any task/job and sets the amount they offer to **bid/pay (EGP)**, held in escrow until completion rules are met (release/dispute owned by the Phase 5.1 update batch). Any user may apply/accept. |
+| **Business hiring** | A business posts roles (waiter, customer support, receptionist, etc.) in the console and pays a **fixed fee per successful hire** (per successfully hired applicant), configured there; the fee amount is a Phase 3 parameter. Applying is free for applicants. |
+| **Discovery** | Tasks/jobs are Random-eligible (§8.10) within the viewer's filters; location/service-area rules follow business/virtual rules (§8.14, Phase 5.1 `IDT-005`). |
+
+---
+
+# 8.16 Rewards — Extended (Decision #214)
+
+Rewards now comprise, without cancelling any existing surface:
+
+- **Cashback → PP** — unchanged (Phase 3 §§2, 4–5; §8.9 gift/donation conversion unchanged).
+- **Live gifts/donations** — unchanged (§8.9).
+- **Sponsored-game prizes** — sponsor-funded coupons, medals, money, or physical prizes (§8.11); never funded by other players' stakes at launch.
+- **Follower unlocks** — non-financial milestones earned from **verified** followers (§8.9.1 definition; `IDT-015`): badges and feature eligibility (e.g. hosting/streaming thresholds). Followers are never bought or sold, and raw counts never unlock anything.
+
+Aura's intent across §8.10–8.16 is productive real-life action — played, attended, bought, sold, hired — rather than longer screen time.
 
 ---
 

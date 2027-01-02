@@ -26,6 +26,7 @@ This phase does **not**:
 
 - add consumer screens, feature hooks, or map/people UI (those belong to Phase 7.5);
 - create the full commerce, payment, order, subscription, advertising, AI, or six-ledger PP/Payout financial schema (that belongs to Phase 7.2 Phase 5 and later work under Phase 3 v2/Phase 5.1 v2);
+- add Decision #214 expansion schema (games, group events, supervised Date, C2C listings, jobs/tasks, entitlement counters) — deferred to later forward migrations after the Phase 3 §16.7 / Phase 5.1 §14A rule batches; this baseline neither creates nor pre-approves those tables, and no expansion feature may charge access fees through this foundation;
 - enable Purchased PP, virtual card POS, Payout Balance withdrawal, or any other Stage-2 gate;
 - create referral roles, referral tables, referral rewards, or a Referral Ledger;
 - rewrite a migration already applied to a shared database;
@@ -93,6 +94,8 @@ Recommended forward migration order:
 1. **`consumer_auth_business_foundation`** — profiles/auth trigger, profile protection, businesses and ownership, business members, consent/privacy-event foundation, grants/RLS, authorization tests.
 2. **`consumer_discovery_foundation`** — business discovery fields, PostGIS location index, bounded viewport query/RPC, public-safe discovery projection, visibility/RLS tests.
 3. **`consumer_people_foundation`** — stories, presence, follows, likes, optional story views, private media bucket/policies, database-time active/expiry queries/RPC, privacy events, RLS/grants/tests.
+
+**Decision #214 expansion deferral (January 2, 2027):** Random discovery is a presentation of the bounded viewport/people RPCs above and needs no new schema. Games (regular/sponsored), group events, supervised Date, C2C listings, jobs/tasks (EGP escrow), and entitlement counters/subscription state are **explicitly out of this baseline**: they enter only as later forward migrations once a reviewed migration plan exists for them under Phase 5.1 §14A (session-scoped game location must never reuse or pollute `person_presence`; Date location sharing is event-window-scoped and separate). Do not pre-create empty expansion tables "for later" in these three migrations.
 
 Create each migration with:
 
@@ -3634,6 +3637,7 @@ This phase is complete only when all of the following are true:
 - RLS is enabled for every client-accessible table, explicit grants are least-privilege, and protected fields cannot be changed by clients.
 - SQL/pgTAP-style tests pass for anonymous access, two unrelated users, cross-business access, ownership, role/verification protection, database-time story expiry, private media, presence/consent, social idempotency, and non-financial behavior.
 - No retired referrer/prepaid/wallet/referral object or Stage-2 feature exists in the reconciled baseline.
+- No Decision #214 expansion table (games, events, Date, C2C, jobs, entitlements) exists in this baseline; expansion schema arrives only via later forward migrations under Phase 5.1 §14A.
 - `supabase db reset`, `pnpm db:types`, SQL tests, and `pnpm check` pass; the consumer app starts; no privileged key is exposed to a client.
 - The baseline is committed before Phase 7.5 feature queries begin.
 

@@ -259,6 +259,23 @@ These hypotheses test **acceptance of model principles**, not specific rates. Al
 
 ---
 
+### 7.3 Expansion Hypotheses (Decision #214, January 2, 2027)
+
+Tier 3 — Product Hypothesis, measured under Phase 4 (H12). Thresholds below are validation proposals owned/scored by Phase 4, not market facts.
+
+| ID | Hypothesis | Validation Threshold | Invalidation Threshold | Measurement |
+|---|---|---|---|---|
+| **H12a** | Random one-item serendipity converts to offline action better than passive browsing. | ≥15% of Random opens lead to a trackable offline action (join/buy/apply/attend) within 24h | <5% over pilot cohort | Random funnel + action events |
+| **H12b** | Person-hosted group events create new offline gatherings without venue supply. | ≥30% of pilot districts' weekly events are person-hosted; ≥50% host repeat within 60 days | <10% repeat hosting | Event host/join logs |
+| **H12c** | Map games (regular + sponsored) pull users into physical activity; sponsored formats attract venue demand. | ≥25% of game joins finish; venues/orgs sponsor ≥10 games in pilot | <10% finish rate; zero sponsor demand after outreach | Game lifecycle + sponsor pipeline |
+| **H12d** | C2C Sell/Buy unlocks owned-item trade that business catalogs don't serve. | ≥20% of active sellers complete a sale in 60 days | <5% sell-through | Listing→sale funnel |
+| **H12e** | Person tasks and business job posts complete through escrow/per-hire fees at acceptable dispute rates. | ≥60% of accepted tasks reach released completion; dispute rate <10% | <30% completion or dispute rate ≥25% | Escrow state machine + disputes |
+| **H12f** | Free-limit → subscribe-or-per-use converts without harming core retention. | ≥5% of limit-hitters convert (either path); no retention drop vs. control cohort | Conversion <1% with measurable limit-hit churn | Entitlement funnel + cohorts |
+
+Safety is a gating dimension, not a hypothesis to average away: any serious safety incident pattern in Play/Date (reports, stalking/harassment signals) pauses expansion exposure regardless of H12 results (Phase 4 §32).
+
+---
+
 ## 8. Market Sizing
 
 All figures in this section are labeled by evidence tier. Where direct Tier 1A sources exist, they are cited. Where estimates are derived, they are labeled Tier 3.

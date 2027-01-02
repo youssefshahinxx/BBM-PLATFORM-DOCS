@@ -2605,6 +2605,104 @@ Risk events retain:
 
 ---
 
+# 14A. Expansion Technical Rules (`ENTL`, `GAME`, `EVNT`, `DATE`, `C2C`, `JOB`) — Decision #214
+
+Technical enforcement for the January 2, 2027 expansion. Commercial statements live in Phase 5 §16A (`ENT/GAM/EVT/DTE/C2C/JOB`); all amounts are Phase 3 §16.7 parameters. Every rule below is server-enforced (`TPR-001`) and testable in the §17 categories.
+
+## ENTL-001 — Server-Side Entitlement Counters
+
+Free allowances are counters owned by the server per canonical user, windowed on the `Africa/Cairo` calendar (`TPR-007`): `game_creations/day`, `event_hosting/month`, `date_initiations/month`. The gated action and its counter increment commit in **one transaction** under one idempotency key: a replayed request neither double-counts nor double-charges, and a failed action consumes nothing. Clients may display remaining allowance but never report usage.
+
+## ENTL-002 — Subscription Entitlement Check
+
+Before any gated action, the server resolves entitlement in order: (1) sponsored exemption (`ENTL-004`), (2) active Platform Subscription for the current billing period, (3) remaining free allowance, (4) per-use fee. Subscription semantics follow Phase 3 §14.1.4 exactly: it grants access, and creates **no** Profile Unlock, follow, verified-follower count, Payout Credit, or PP effect. Entitlement ends at period end; no grace conversion or silent renewal charge beyond the subscriber's confirmed billing terms.
+
+## ENTL-003 — Per-Use Fee Lifecycle
+
+A per-use fee is authorized, then **consumed atomically with the gated action's success** (game created, event published, meetup confirmed) under the action's idempotency key. If the action fails server-side before its success point, the authorization reverses in full automatically. Fees are EGP integer piasters via the payment provider; they are never PP, never MNS, and earn no cashback.
+
+## ENTL-004 — Sponsored Exemption Verification
+
+Sponsored classification requires, server-verified at publish time: creator account type ∈ {business, organization, platform} with verified organizer status, **and** a recorded sponsor prize obligation. A client-supplied `sponsored` flag is ignored. Sponsored entry consumes no counter and charges no fee, for any participant, subscriber or not.
+
+## ENTL-005 — Limit-Evasion and Duplicate-Account Linkage
+
+Allowance farming across duplicate accounts is a risk signal (`IDT-011`, `RSKT`): linked accounts' counters may be consolidated by Risk, allowances obtained via evasion may be voided prospectively, and repeat evasion may restrict creation/hosting — without auto-merging accounts or touching earned PP/Payout history.
+
+## GAME-001 — Game Classes and State Machine
+
+A game is exactly one of `REGULAR` or `SPONSORED`, fixed at creation. Lifecycle: `LOBBY → LIVE → FINISHED | CANCELLED`. Regular games may be created only by consumer accounts; sponsored games only by verified business/organization/platform accounts. Sponsors cannot fund, prize, or relabel a regular game (reclassification is impossible; a sponsored game is a new object).
+
+## GAME-002 — Creation Allowance vs Free Participation
+
+Creation executes `ENTL-001/002/003` against the **creator's** entitlement. Joining, spectating where permitted, and finishing a game never check the participant's counters, subscription, or fees. Duplicate join requests are idempotent per `(game_id, user_id)`.
+
+## GAME-003 — Sponsored Prize Obligation
+
+Before a sponsored game may open, its prize obligation (type, value, funder, fulfillment path) is recorded as a liability snapshot with rule/price versions (`TPR-006`). Money prizes disburse through payment-provider rails (§19 pattern) — never as PP lots. Coupon prizes redeem only under normal commerce rules. Unfulfilled prize obligations block the organizer from publishing further sponsored games until resolved.
+
+## GAME-004 — Session-Scoped GPS and Asymmetric Visibility
+
+Live positions exist only while the game is `LIVE` and only for opted-in players. Visibility matrix: race formats = mutual among racers; Hide-and-Seek = hunter receives prey position, prey receives **no** hunter position. Game positions are written to a game-session store, **never** to general `person_presence`, and are discarded at game end (finish metadata may persist). Leaving/blocking revokes that user's sharing immediately. Every start/end/visibility change appends a server-written privacy/audit event.
+
+## GAME-005 — Voice Session Controls and Moderation
+
+Voice is provisioned server-side per session with per-participant mute/block/report. No recording by default; any recording requires explicit disclosed consent and a retention rule. Reports freeze evidence references (session ids, timestamps) for Risk review; voice abuse follows reversible-enforcement rules (`RSKT-017`).
+
+## GAME-006 — Wagering Gate (Fail-Closed)
+
+Any stakes/pool mechanic (money or PP) rejects with `ERR_STAGE_NOT_LIVE` before any escrow, reservation, or ledger write, until the Phase 3 §16.7.4 legal gate is recorded (`INV-012`). Regular-game rewards are social records only and must not write PP/Payout ledgers.
+
+## GAME-007 — Physical-Format Organizer and Safety Requirements
+
+Formats with physical contact, speed, or height risk require a certified organizer/venue, per-format age minima, and capacity/zone bounds (parameters versioned in the price/rule registry). Uncertified organizers are capped to low-risk formats (checkpoints, races on public paths, quizzes).
+
+## EVNT-001 — Group Event Object and Lifecycle
+
+A group event is a distinct object from business Activities (`ACTT`) and people stories: `UPCOMING → LIVE → ENDED | CANCELLED`, with host, place, time window, optional capacity. Publishing executes the host's `ENTL` entitlement; joining is free and idempotent per `(event_id, user_id)`. Capacity enforcement is atomic under concurrency (no over-admission).
+
+## EVNT-002 — Event Presence Boundaries
+
+Event surfaces reuse standing presence rules (app-open, visible, consented; Phase 8 §8.2.2). Hosting an event never grants background location, never publishes the host outside the event's own surfaces, and never overrides a user's visibility withdrawal.
+
+## DATE-001 — Age Gate Enforcement
+
+Date endpoints resolve age from the compliance store (`IDT-013`) at request time: not verified 18+ (local majority; 19+ South Korea) → `ERR_AGE_NOT_VERIFIED`, no counter/Fee consumption, no partial meetup object. The trusted contact's own account must also be in good standing.
+
+## DATE-002 — Trusted-Contact Supervision Lifecycle
+
+States: `INVITED → ACCEPTED | DECLINED | EXPIRED`, bound to one meetup and one named trusted contact (registered app user). The meetup may be confirmed only from `ACCEPTED`. Decline/expiry cancels the meetup and refunds any consumed per-use fee (`ENTL-003` reversal). Re-inviting a different contact creates a new supervision record; silent contact swaps mid-meetup are prohibited.
+
+## DATE-003 — Event-Window Location Sharing
+
+On meetup start, a scoped sharing grant opens: the participant's live position (app-open only, per standing presence rules) is readable **only** by the participant and the accepted trusted contact, and **only** until meetup end, participant stop-sharing, or safety termination — whichever is first. Expiry is server-enforced (`TPR-007`); the client cannot extend it. Every grant, stop, expiry, and access appends server-written privacy events readable by the participant.
+
+## DATE-004 — Pricing Attachment and Random Exclusion
+
+The initiator's allowance/fee is consumed at confirmation (`ENTL-001/003`). Date objects carry a hard `exclude_from_random = true` server-side flag; discovery/Random queries filter them out unconditionally, regardless of client parameters.
+
+## C2C-001 — Listing Eligibility and Classification
+
+A C2C listing requires an account classified `INDIVIDUAL_LISTED` (no business/tax/VAT registration on file; `IDT-014`, Phase 3 §3.3) or an explicitly individual listing under a business account where Phase 3 permits. Services are rejected for individual listings. Prohibited-item categories are a versioned server-side registry. Repeat/commercial-volume signals route to review and prospective reclassification (`IDT-014`).
+
+## C2C-002 — C2C Transaction Economics Snapshot
+
+Checkout snapshots seller classification and the 0.70× multiplier at initiation; cashback, MUCM, and Promo Window evaluation are forced to zero for the transaction. Completion, refund, and chargeback follow `COMT` state machines with compensating entries; classification changes never rewrite history.
+
+## JOB-001 — Person-Task Escrow State Machine
+
+States: `POSTED → ACCEPTED → IN_PROGRESS → SUBMITTED → RELEASED | DISPUTED | CANCELLED`. At acceptance the poster's EGP bid is escrowed via the payment provider under an idempotency key (no PP involvement). Release requires worker submission + poster confirmation or expiry per versioned rules; dispute freezes release pending resolution. The task commission rate is snapshotted at posting (`TPR-006`) and recognized only on release; cancellations before acceptance refund escrow in full.
+
+## JOB-002 — Business Job Fee Trigger
+
+The per-successful-hire fee is charged exactly once, when the business confirms a hire in the console for an applicant who accepted the offer (idempotency key per `(job_id, applicant_id, hire_event)`). A rescission inside the versioned window reverses the fee by compensating entry; the same applicant re-hired for the same job never double-charges. Applicants are never charged at any point.
+
+## JOB-003 — No Client-Side Fee Routing
+
+Clients cannot mark fees paid, release escrow, or confirm hires on behalf of the counterparty. All job money movements originate from server-verified state transitions and provider webhooks (`TPR-004`).
+
+---
+
 # 15. Events, APIs and Error Contract
 
 This section defines the minimum technical contract downstream phases must satisfy. Exact transport and schema belong to Phase 7, but the semantics below are locked.
@@ -2632,7 +2730,15 @@ Every event carries: `event_id`, `event_type`, `occurred_at` (server UTC), `acto
 | `PromoExpiryNoticeScheduled` / `PromoPpExpired` | Expiry job | Notification, PP Ledger, Finance |
 | `AccountDeletionRequested` / `AccountDeletionCancelled` / `AccountDeleted` | Grace workflow | PP forfeiture job, Payout freeze/handling, data retention |
 | `AccountTerminated` | Ban/termination | PP forfeiture, Payout freeze |
-| `RiskHoldApplied` / `RiskHoldReleased` | Risk state transition | Availability gating |
+| `EntitlementConsumed` / `FreeLimitReached` | Allowance consumed / exhausted for a gated action | Access billing, notifications, risk (evasion signals) |
+| `PlatformSubscriptionStarted` / `PlatformSubscriptionEnded` | Billing period start/end recorded | Entitlement resolution, §14.1.4 gated-content access |
+| `PerUseFeeConsumed` / `PerUseFeeRefunded` | Fee captured on gated-action success / reversed on server-side failure | Platform Ledger, audit |
+| `GameCreated` / `GameStarted` / `GameFinished` / `GameCancelled` | Play lifecycle transitions | Discovery, organizer billing, risk/moderation |
+| `SponsoredGamePublished` | Sponsored game + prize obligation recorded | Organizer premium billing, discovery badging |
+| `GroupEventPublished` / `GroupEventAttended` | Event published / attendance recorded | Discovery, host entitlement |
+| `DateSupervisionAccepted` / `DateMeetupConfirmed` / `DateSharingEnded` | Trusted contact accepted; meetup confirmed; sharing window closed | Privacy audit, safety monitoring, initiator fee |
+| `C2CListingPublished` / `C2CTransactionCompleted` | Individual listing / purchase completes | POF (0.70×), risk review signals |
+| `JobTaskEscrowFunded` / `JobTaskReleased` / `JobHireFeeCharged` | Task escrow funded; task released; business hire fee charged | Payment clearing, commission revenue, audit || `RiskHoldApplied` / `RiskHoldReleased` | Risk state transition | Availability gating |
 
 Events are published after the atomic commit (outbox pattern) and consumers must be idempotent.
 
@@ -2684,6 +2790,12 @@ Logical operations below are defined by semantics, not HTTP paths:
 | `ERR_FORFEITURE_NOT_PERMITTED` | Forfeiture blocked by law/policy |
 | `ERR_RISK_HOLD` | Operation blocked by active risk/freeze/AML hold |
 | `ERR_RATE_LIMITED` | Server-side rate limit exceeded |
+| `ERR_FREE_LIMIT_REACHED` | Free allowance exhausted; subscribe or pay per-use (`ENTL-001`–`003`) |
+| `ERR_ENTITLEMENT_REQUIRED` | No active subscription, allowance, or fee authorization for the gated action |
+| `ERR_SPONSOR_CLASS_REQUIRED` | Sponsored-game creation attempted by a non-business/org/platform account, or prize funding attached to a user game (`GAME-001`, `ENTL-004`) |
+| `ERR_TRUSTED_CONTACT_REQUIRED` | Date meetup lacks an accepted trusted-contact supervision record (`DATE-002`) |
+| `ERR_WAGER_NOT_LIVE` | Stakes/wagering attempted while the wagering gate is OFF (also `ERR_STAGE_NOT_LIVE`) |
+| `ERR_ESCROW_STATE` | Task escrow transition invalid for current state (`JOB-001`) |
 
 Error responses must be non-enumerating for sensitive checks (e.g., sanctions, fraud) where disclosure risk exists, while still auditable server-side.
 
@@ -2707,6 +2819,10 @@ Conversion Rate          → Monetization Price Registry (versioned)
 Merchant Permission      → Authorization System
 Campaign Budget          → Campaign Billing System
 KYC / Age State          → Compliance Store
+Entitlement Counters     → Entitlement Service (server-side, `ENTL-001`)
+Game Session Location    → Game Session Store (discarded at game end; `GAME-004`)
+Date Supervision/Session → Supervised Meetup Store (event-window only; `DATE-002/003`)
+Task Escrow              → Payment Provider Escrow + Job State Store (`JOB-001`)
 ```
 
 Other systems consume derived data rather than independently rewriting the fact.
@@ -2823,6 +2939,18 @@ No issuance or credit without backing; no spend/conversion/withdrawal that would
 ## INV-012 — Stage-Gate and Legal-Gate Invariant
 
 No Stage 2 feature (withdrawal, Purchased PP, virtual card POS) and no iOS social monetization may be enabled unless every required gate approval (commercial, technical, and legal) is recorded for the specific capability and jurisdiction. MVP Payout Balance accrual is blocked unless the legal-accrual gate is recorded as approved.
+
+---
+
+## INV-013 — Entitlement Authority Invariant
+
+Free allowances, subscription entitlements, per-use fee consumption, and sponsored exemptions are resolved only by server-side counters/checks (`ENTL-001`–`005`). A client-reported counter, flag, or entitlement claim has no effect. Access charges never write POF, cashback, Promo Window, PP-class, or Payout state.
+
+---
+
+## INV-014 — Session-Scoped Location Consent Invariant
+
+Fine-grained live location exists only inside a bounded, consented session — general presence (app-open/visible/consented), a `LIVE` game (mutual or sanctioned-asymmetric per format), or a confirmed Date window (participant + accepted trusted contact). Every such grant expires server-side at session end; expiry cannot be extended by the client, and expired session locations are discarded, never retained as presence.
 
 ---
 
@@ -2946,7 +3074,7 @@ Technical enforcement must produce sufficient telemetry to answer:
 * Was it overridden, by whom, and with what evidence?
 * For money movements: correlation chain from payment/store receipt through transaction, PP lot, backing entry, budget reservation, conversion, Payout lot, withdrawal, partner reference.
 
-Alerts are required for: unbacked credit attempts, negative-balance creation, reconciliation breaks, budget overshoot, window date mutation, expiry without notice, conversion quote mismatches, unusual gift/donation velocity, repeated payout failures, and stage-flag changes.
+Alerts are required for: unbacked credit attempts, negative-balance creation, reconciliation breaks, budget overshoot, window date mutation, expiry without notice, conversion quote mismatches, unusual gift/donation velocity, repeated payout failures, and stage-flag changes. Decision #214 adds: entitlement-counter anomalies and allowance-farming signals, per-use fee authorization orphans (captured but unconsumed), sponsored-class mislabeling attempts, unfulfilled sponsored prize obligations, game-session safety reports, Date supervision declines/expiry spikes, and task-escrow releases stuck in `DISPUTED` past their window.
 
 ---
 
@@ -3073,6 +3201,10 @@ Engagement and verified follower counts
 Notifications (incl. expiry/forfeiture notices)
 Merchant dashboard (window counts, roll-offs, budgets, config, cost simulator)
 Basic analytics and statements
+Random bounded discovery (server selection + hard Date exclusion; §14A `DATE-004`)
+Group Events (host entitlement counters, atomic capacity)
+C2C listings/transactions (individual-seller snapshot, zero-cashback forcing)
+Entitlement counters, subscription resolution, per-use fee lifecycle (§14A `ENTL`)
 ```
 
 ---
@@ -3086,6 +3218,9 @@ Scoring
 Advanced personalization
 Advanced risk models and ring detection
 Advanced campaign systems
+Play map games incl. session GPS/voice and sponsored prize obligations (§14A `GAME`)
+Supervised Date incl. trusted-contact lifecycle and event-window sharing (§14A `DATE`)
+Jobs & tasks escrow and per-hire fees (§14A `JOB`)
 ```
 
 These can be introduced progressively but must follow the same technical rule framework.
@@ -3242,7 +3377,13 @@ AUDIT
 | `SCRT` | §13 `SCRT-001`–`012` | Referral inputs removed |
 | `RSKT` | §14 `RSKT-001`–`028` | Referral rules retired; PP/Payout/gift-ring/window-reset/sanctions/freeze rules added |
 | Events/API | §15 | Domain events, logical operations, canonical error codes |
-| Invariants | §16 `INV-001`–`012` | Duplicate protection expanded; backing and stage-gate invariants added |
+| Invariants | §16 `INV-001`–`014` | Duplicate protection expanded; backing and stage-gate invariants added; entitlement authority (`INV-013`) and session-scoped location consent (`INV-014`) added by Decision #214 |
+| `ENT` (entitlements, Phase 5 §16A) | §14A `ENTL-001`–`005` | Server counters, subscription resolution, per-use lifecycle, sponsored exemption, limit-evasion linkage |
+| `GAM` (Play, Phase 5 §16A) | §14A `GAME-001`–`007` | Two game classes, creation-vs-participation, prize obligations, session GPS/voice, wagering gate |
+| `EVT` (Group Events, Phase 5 §16A) | §14A `EVNT-001`–`002` | Distinct event object, hosting entitlement, presence boundaries |
+| `DTE` (Date, Phase 5 §16A) | §14A `DATE-001`–`004` | 18+ gate, trusted-contact lifecycle, event-window sharing, Random exclusion |
+| `C2C` (marketplace, Phase 5 §16A) | §14A `C2C-001`–`002` | Individual-seller listing eligibility, zero-cashback snapshot |
+| `JOB` (jobs/tasks, Phase 5 §16A) | §14A `JOB-001`–`003` | EGP escrow state machine, per-successful-hire fee trigger, applicant-free rule |
 
 ---
 
@@ -3265,6 +3406,7 @@ This separation ensures that:
 * paid discovery remains distinguishable,
 * AI remains inside authorized boundaries,
 * risk controls remain enforceable,
+* access entitlements, game sessions, and supervised meetups remain server-decided, session-scoped, and fail-closed,
 * stage and legal gates fail closed,
 * and future technology changes do not require rewriting the product's fundamental rules.
 

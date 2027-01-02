@@ -456,7 +456,7 @@ POF is scheduled per category, assigned by the category of the listed item.
 | Guardrail A floor | The category floor scales to 0.70 × (e.g. C11 → 0.875%) |
 | **Cashback** | **None. `UCB_Gross = EGP 0` and `MUCM = EGP 0` for every individually listed transaction, regardless of amount, category, or channel (in-app or POS)** |
 | **Promo Window** | **None. There is no three-month Aura-funded Promo Window for individual sellers** |
-| Scope | Goods, vehicles, and real estate listings; not professional services (services imply a business) |
+| Scope | Goods (**including general owned items such as phones and laptops**, Decision #214), vehicles, and real estate listings; not professional services (services imply a business) |
 | Non-stackability | Cannot combine with any other rate modifier — subscription discounts and promo rates do not apply to individually listed items |
 | Prohibited use | A business (tax ID / business registration) cannot use the individual classification to reduce fees or to obtain cashback-free treatment |
 | Anti-abuse rules | Repeated listing of identical SKUs, commercial quantities, invoicing or wholesale terms, or otherwise business-like signals → manual review and prospective reclassification; monthly cap: **10 individually discounted transactions or EGP 25,000 discounted MNS per user per month**, after which the account is reviewed |
@@ -906,30 +906,108 @@ User-to-user social payments are funded in PP. They are small-pool, engagement-l
 
 **Default conversion commission:** `conversion_commission_rate = 50%` (all-in; “typically around 50%”). The rate is versioned and disclosed before send; changes apply prospectively. VAT on the commission follows §18.
 
-### 14.1 Chat as Payment (Gift model)
+Here is the revised **§14.1** with **permanent profile unlock** replacing “access session,” and with **re-gifting required after unfollow** defined.
 
-Chat price is set by the recipient's **verified follower count**.
+---
+
+## 14.1 Chat as Payment (Gift model; Gated Content Access)
+
+### 14.1.1 Definitions
 
 **Verified follower (locked definition):** a follower account that is KYC Tier 1+ verified, has an account age ≥ 90 days, and is not fraud-flagged. The count used is the verified count, never a user-claimed number. The mechanical filtering method is a Phase 6/8 build detail, not a Phase 3 economic decision.
 
-| Verified followers | Minimum chat gift |
-|---|---|
-| < 1,000 | PP 0 (free) |
-| 1,000 – 1,999 | PP 5 |
-| 2,000 – 3,999 | PP 10 |
-| 4,000 – 7,999 | PP 15 |
-| ≥ 8,000 | PP 20 |
+**Gated Creator:** a user whose verified follower count is ≥ 1,000.
 
-The tiers are **minimums**; the sender may send more. One gift per chat start (or first reply after conversation expiry). Tier changes only when the verified count crosses a threshold.
+**Full Page Content:** the creator’s full gallery/profile content beyond the non-gated preview, including gallery items, posts, and media. The platform may define the limited preview surface as a build detail.
 
-**Funding:** the sender may pay from any PP class (Promo, Funded, or Purchased), consumed in the §2.6 spending order. The sender must be 18+ (local age of majority; 19+ in South Korea). The sender's PP is debited at initiation; the recipient's Payout Credit is recognized only when the gift finalizes.
+**Access Gift:** the minimum gift required to create a Profile Unlock for a Gated Creator. The Access Gift is both the content-unlock payment and the chat-opening gift. One Access Gift covers the Profile Unlock and opens chat by default; there is no second charge to open chat.
 
-**Conversion:**
-```
-Conversion_Commission = Gift_Amount × conversion_commission_rate      # default 50%
-Payout_Credit         = Gift_Amount − Conversion_Commission
-```
-There is no separate 5% social platform fee. The 50% conversion commission is the only Aura charge on the gift.
+**Profile Unlock:** a permanent entitlement for a specific sender–creator pair, created by sending the applicable Access Gift. A Profile Unlock:
+- unlocks Full Page Content for that sender;
+- opens chat with that creator by default;
+- permits the sender to follow the creator;
+- persists across sessions, page reloads, and conversation expiry; and
+- remains active until a revocation event in §14.1.3(6).
+
+“Permanent” means no expiry by time or session; it does not survive the revocation events defined below.
+
+**Platform Subscription:** a monthly subscription paid to the Platform, not to a creator. It is a platform product, not a PP gift, and does not create Payout Credit for any creator.
+
+### 14.1.2 Tier table
+
+Chat price is set by the recipient’s verified follower count.
+
+| Verified followers | Minimum Access Gift | Full Page Content / chat access |
+|---|---:|---|
+| < 1,000 | PP 0 (free) | Ungated; chat free |
+| 1,000 – 1,999 | PP 5 | Gated; Access Gift required unless Subscriber |
+| 2,000 – 3,999 | PP 10 | Gated; Access Gift required unless Subscriber |
+| 4,000 – 7,999 | PP 15 | Gated; Access Gift required unless Subscriber |
+| ≥ 8,000 | PP 20 | Gated; Access Gift required unless Subscriber |
+
+The tiers are minimums; the sender may send more. Tier changes only when the verified count crosses a threshold.
+
+### 14.1.3 Enforcement for Gated Creators
+
+For a Gated Creator:
+
+1. **Full Page Content is locked** for non-Subscribers who do not hold an active Profile Unlock. The non-gated preview remains visible.
+2. To open Full Page Content, follow the Gated Creator, or start/open chat, a non-Subscriber sender must send the applicable **Access Gift** at or above the tier minimum, unless the sender already holds an active Profile Unlock for that creator.
+3. On successful debit at initiation, the Platform must:
+   - create a **Profile Unlock** for that sender–creator pair;
+   - unlock Full Page Content for that sender;
+   - open the chat thread by default; and
+   - permit the sender to follow the creator.
+4. **One Access Gift per Profile Unlock.** The sender may send more than the minimum; the excess is a voluntary gift. While the Profile Unlock is active, no additional Access Gift is required for:
+   - opening Full Page Content;
+   - following the creator;
+   - starting or reopening chat;
+   - sending the first reply after conversation expiry; or
+   - any new session or page reload.
+5. A non-Subscriber cannot bypass the Access Gift by following first, opening the gallery first, or opening chat first.
+6. **Revocation and re-gifting after unfollow.** A Profile Unlock is revoked immediately if:
+   - the sender unfollows the Gated Creator;
+   - the creator blocks the sender;
+   - the sender’s or creator’s account is deleted or terminated;
+   - the Platform is required to revoke access by law or ToS enforcement; or
+   - the sender otherwise loses access to the creator’s profile.
+
+   If the sender unfollows the Gated Creator, the Profile Unlock is revoked, Full Page Content re-locks, and chat initiation/access returns to the gated state. **Re-following alone does not restore the Profile Unlock.** To regain Full Page Content, follow, and chat access, the sender must send a **new Access Gift** at the then-current tier minimum. This applies even if the sender previously sent an Access Gift for that creator.
+7. If the creator’s verified count falls below 1,000, the account becomes ungated prospectively; no Access Gift is required while ungated. If the creator later crosses back to ≥ 1,000, an existing unrevoked Profile Unlock remains active; a revoked Profile Unlock requires a new Access Gift.
+8. Tier changes apply prospectively. No retroactive charge or refund applies.
+
+### 14.1.4 Platform Subscription bypass
+
+A user with an active **Platform Subscription** may open Full Page Content, follow Gated Creators, and initiate chat without paying the per-profile Access Gift, subject to creator blocks and legal restrictions.
+
+The Platform Subscription:
+
+- is paid to the Platform and is Platform revenue;
+- is not a PP gift and does not create Payout Credit for creators;
+- does not create a Profile Unlock;
+- does not create a follower relationship and does not count as a verified follower;
+- does not change any creator’s verified follower count or tier;
+- does not cancel a creator’s right to receive Access Gifts from non-Subscribers;
+- does not revoke an existing Profile Unlock; and
+- ends at the end of the paid billing period on unsubscribe, after which the user reverts to the per-profile Access Gift model. If the user has no active Profile Unlock for a Gated Creator, the user must send an Access Gift to regain access.
+
+If a Subscriber voluntarily sends a gift, normal gift and Payout Credit rules apply.
+
+### 14.1.5 Content license and platform product right
+
+By making Full Page Content available on the Platform, the creator grants the Platform a non-exclusive license to display that content to Subscribers as part of the Platform Subscription product. The Platform owns the software, subscription product, and the right to make user content available to Subscribers under this license. This subscription access right does not transfer ownership of the creator’s content.
+
+### 14.1.6 Funding, age, and payout timing
+
+Funding: the sender may pay any Access Gift from any PP class (Promo, Funded, or Purchased), consumed in the §2.6 spending order. The Platform Subscription fee is separate from PP and is not a gift.
+
+Age: the sender must be 18+ (local age of majority; 19+ in South Korea) to send an Access Gift, start a gated chat, or hold a Platform Subscription.
+
+Timing: the sender’s PP is debited at initiation; the recipient’s Payout Credit is recognized only when the Access Gift finalizes. Platform Subscription fees do not create Payout Credit.
+
+---
+
+**Key replacements made:** “access session” is removed everywhere; the Access Gift now creates one **Profile Unlock** that is permanent until revocation; chat opens by default with the unlock; conversation expiry does **not** require a new Access Gift while the Profile Unlock is active; and **unfollow is a revocation event**, so re-following alone does not restore access — a new Access Gift is required.
 
 ### 14.2 Streaming donations
 
@@ -1083,6 +1161,8 @@ LAYER 4 — ENTERPRISE       Enterprise contracts, implementation, integrations,
 LAYER 5 — SOCIAL PAYMENTS  Gift/donation conversion commission (§14)  [Android/web; iOS decision-gated]
 LAYER 5b — PP COMMERCE (Stage 2)  Purchased PP issuance · Payout Balance withdrawal (§14.4–14.5)
                                   [customer funds safeguarded, not Aura gross revenue; only commission is revenue]
+LAYER 5c — ACCESS & PER-USE (Decision #214)  Consumer Platform Subscription · per-use feature fees · sponsored-game organizer fees · job-posting fees (§16.7)
+                                  [usage access only; never changes POF, cashback, MUCM, PP class, or any Promo Window]
 LAYER 6 — FUTURE PRODUCTS  Mission Suite · Aggregate benchmarking · Advanced APIs (§15) [deferred]
 ```
 
@@ -1101,6 +1181,11 @@ LAYER 6 — FUTURE PRODUCTS  Mission Suite · Aggregate benchmarking · Advanced
 | Enterprise AI | Enterprise merchant | Custom (from EGP 10,000/mo) | **Approved** | Software |
 | Delivery Platform Fee | Customer | 11% of Delivery Fee | **Core (at delivery launch)** | Transaction / Logistics |
 | Gift / Donation Conversion Commission | User | 50% default all-in on gross gift/donation at finalization | **Approved (Android/web)** | Social payment / Service |
+| Consumer Platform Subscription | User | Monthly subscription (price parameter TBD; §14.1.4 + §16.7) | **Approved design; amounts TBD** | Access / Recurring |
+| Per-Use Feature Fees | User | One-time fee per excess game creation / hosted event / Date meetup (parameters TBD) | **Approved design; amounts TBD** | Access / Transaction |
+| Sponsored Games (organizer premium) | Business / Org | Trial → tier upgrade or per-use organizer fee; prizes sponsor-funded (§16.7) | **Approved design** | Access / Marketing |
+| Business Job-Posting Fee | Business | Fixed fee per successful hire (parameter TBD) | **Approved design; amount TBD** | Access / Transaction |
+| Person-Task Escrow Commission | User (poster) | % parameter TBD on released EGP bid; bid principal is not revenue | **Approved design; rate TBD** | Access / Transaction |
 | Mission Campaign Suite | Merchant | Future fee/subscription | **Deferred** | Campaign software |
 | Integration / API Services | Enterprise | Setup + contract | **Deferred / Enterprise** | Services |
 | Aggregate Benchmarking | Merchant | Subscription / Enterprise | **Deferred** | Analytics |
@@ -1120,6 +1205,7 @@ Total Revenue =
   + AI Revenue
   + Enterprise Revenue
   + Gift Conversion Commission Revenue
+  + Access & Per-Use Revenue (§16.7: consumer subscriptions + per-use fees + organizer/job fees + task commissions)
   + Future Approved Revenue
 
 POF Revenue          = Σ (MNS × effective_pof_rate)        over qualifying transactions
@@ -1130,6 +1216,12 @@ Gift Conversion Commission Revenue
                      = Σ (Finalized Gross Gift_or_Donation Amount × conversion_commission_rate)
                        # default rate 50%; recognized only on gift release or donation finality
                        # declined/timed-out gifts and declined donations reverse with no revenue
+Access & Per-Use Revenue (§16.7)
+                     = Consumer Subscription Revenue (per active billing period)
+                     + Σ per-use fees consumed (game creation / event hosting / Date meetup)
+                     + Σ sponsored-game organizer fees + Σ business job-posting fees
+                     + Σ (released task bids × task commission rate)   # bid principal excluded
+                       # access fees are not MNS: no POF, no cashback, no Promo Window interaction
 ```
 
 VAT, gateway fees, card-issuer fees, payout-partner/processor fees, rider tips, merchant-funded cashback amounts, PP reserve deposits, Purchased PP principal, and Payout Balance principal are **never** Aura revenue. Every revenue event is attributed to **exactly one** commercial source above and maps to an auditable ledger entry (§20); double attribution is prohibited.
@@ -1163,12 +1255,87 @@ VAT, gateway fees, card-issuer fees, payout-partner/processor fees, rider tips, 
 
 ### 16.6 Launch sequencing
 
-- **Stage 1 — Core monetization:** POF; Free/Growth/Scale merchant plans; Promotional Push; Banner Advertising; cashback with the §4 funding lifecycle (per-user-per-merchant Promo Windows + post-window merchant-funded option); PP accrual (Promo + Funded); PP spend everywhere; **social gifts/chat/donations on Android and web**, converting to non-withdrawable Payout Balance at 50% commission if legal confirms accrual is permissible (otherwise gifting/conversion defers to Stage 2); **no Purchased PP; no Payout withdrawal/cash-out.**
-- **Stage 2 — Software, discovery, PP commerce and payout:** AI Core and AI Sales/Booking; Sponsored Discovery; delivery layer (§13) at delivery launch; virtual card POS (§17); **Purchased PP (web and app stores, with store-commission pricing, age/KYC, limits, store/web refunds); Payout Balance withdrawal via licensed remittance partner (KYC Tier 1/2, holds, pass-through processor fees, no Aura withdrawal fee); iOS social (pending App Store 3.1.1 decision).**
+- **Stage 1 — Core monetization:** POF; Free/Growth/Scale merchant plans; Promotional Push; Banner Advertising; cashback with the §4 funding lifecycle (per-user-per-merchant Promo Windows + post-window merchant-funded option); PP accrual (Promo + Funded); PP spend everywhere; **social gifts/chat/donations on Android and web**, converting to non-withdrawable Payout Balance at 50% commission if legal confirms accrual is permissible (otherwise gifting/conversion defers to Stage 2); **no Purchased PP; no Payout withdrawal/cash-out.** Expansion surfaces (Decision #214) join Stage 1 only as their Phase 5.1 rules land: Random discovery, Group Events, and C2C Sell/Buy in the MVP band; consumer access entitlements (free limits, Platform Subscription, per-use fees) charge only once the corresponding feature ships.
+- **Stage 2 — Software, discovery, PP commerce and payout:** AI Core and AI Sales/Booking; Sponsored Discovery; delivery layer (§13) at delivery launch; virtual card POS (§17); **Purchased PP (web and app stores, with store-commission pricing, age/KYC, limits, store/web refunds); Payout Balance withdrawal via licensed remittance partner (KYC Tier 1/2, holds, pass-through processor fees, no Aura withdrawal fee); iOS social (pending App Store 3.1.1 decision).** Decision #214 Stage-2-gated items: Play (regular games follow the events infrastructure; **user-vs-user money/PP wagering stays OFF pending written legal opinion**), supervised Date (legal/safety sign-off), and iOS money surfaces for games/jobs if applicable.
 - **Stage 3 — Enterprise:** Enterprise plans/AI, custom integrations, implementation services, SLA/premium support.
 - **Stage 4 — Future products (each validation-gated):** Mission Suite/fees, API services, aggregate benchmarking, advanced merchant intelligence.
 
 **Stage 2 licensing gates:** Purchased PP and Payout withdrawal launch only after partner agreements, legal opinion on the remittance/payout perimeter and Aura's obliged-entity allocation, CBE/partner approvals where required, and tested KYC/AML/sanctions, hold, and negative-balance controls. Purchased PP and Payout Balance are interest-free, non-transferable customer balances, not Aura revenue.
+
+### 16.7 Core Monetization Principle — Access Subscriptions, Per-Use Fees, Sponsored Games, and Jobs (Decision #214, January 2, 2027)
+
+#### 16.7.1 Principle
+
+Every core consumer feature carries a **free usage limit**. Once a user reaches that limit for a feature, the user chooses exactly two options:
+
+1. **Subscribe** to the Platform Subscription for expanded/unlimited access across all features; or
+2. **Pay a one-time per-use fee** for that specific feature/action, without subscribing.
+
+Businesses follow the symmetric rule on designated premium features: a **limited-time trial**, then either **upgrade the subscription tier** or **pay a per-use fee** to continue. No feature may silently auto-convert a user from free to paid, and no access charge is ever hidden (all amounts disclosed before commitment, §7.3 / Guardrail C pattern).
+
+All monetary amounts in this section (subscription price, per-use fees, organizer fees, job fees, commission rate) are **versioned Phase 3 parameters**, stored as integer piasters where monetary. Amounts marked **TBD** are set by Phase 4 validation and a Phase 3 amendment before the corresponding feature charges anyone; the structures, payers, recognition points, and guardrails below are locked now. Rate changes apply **prospectively only**.
+
+#### 16.7.2 Entitlement accounting rules (all access revenue)
+
+- **Counters are server-side.** Free allowances are counted by the server per canonical user (never client-reported), in the server calendar (`Africa/Cairo` for daily/monthly windows, per `TPR-007` pattern): game creations per day, hosted group events per month, initiated Date meetups per month. A counter increments atomically with the action it gates, under an idempotency key, so retries and double-taps cannot double-charge or double-count.
+- **Access fees are not MNS.** Subscriptions and per-use access fees never enter POF, cashback eligibility (CEM/CFEM), MUCM, Promo Windows, PP class accounting, or Guardrail computations, and they earn **no cashback**. They are Platform Ledger revenue recognized at consumption: a per-use fee on successful creation/hosting/confirmation of the gated action; a subscription fee per billing period. An unconsumed per-use fee (action failed server-side before the gated event) is refunded in full.
+- **Sponsored exemption is server-verified**, never a client flag: a game is sponsored only if its creator is a verified business/organization/platform **and** its prize pool is sponsor-funded and recorded. Entry to a sponsored game is always free, consumes no allowance, and is blocked by no limit.
+- **Limits count creations/hosting/initiation — never participation.** Joining a regular game or a group event is always free and unlimited for the joiner.
+- **Limit evasion is fraud.** Splitting one person's activity across duplicate accounts to multiply free allowances is treated under §22 / duplicate-account risk rules (no auto-merge; risk-state linkage), and may void allowances obtained that way. Allowances themselves are not property and have no cash value.
+
+#### 16.7.3 Consumer Platform Subscription
+
+The Platform Subscription defined in §14.1.4 is the subscription in this principle. One monthly subscription (price parameter `CONSUMER_SUBSCRIPTION_PRICE`, TBD in EGP; store-vs-web pricing follows the §14.5 store-commission gross-up principle where sold through app stores) unlocks expanded/unlimited access across all §16.7 features for its active billing period.
+
+Locked interactions with §14.1:
+
+- Subscription is Platform revenue, is **not** a PP gift, creates **no Payout Credit** for any creator, creates **no Profile Unlock**, creates **no follower relationship**, and does not count toward any verified-follower tier (§14.1.4).
+- Subscription never changes POF, cashback, MUCM, PP class/lots, Promo Windows, conversion commission, or ranking. It buys **usage access only**.
+- A subscriber who voluntarily sends a gift still follows normal gift/conversion rules (§14).
+- The subscription ends at the end of the paid period on unsubscribe; §14.1.4 reversion (per-profile Access Gift model) and this section's per-use/free-limit model then apply.
+- **Age:** §14.1.6 currently requires the subscription holder to be 18+ (local majority; 19+ South Korea). That rule continues to govern holding the Platform Subscription. Features with their own age gates (Date, wagering) remain 18+ regardless of subscription; the general-account minimum age stays an open item (§27) and must not be inferred from this section.
+
+#### 16.7.4 Play economics
+
+| Element | Economics |
+|---|---|
+| **Regular games (user-created)** | Creator allowance: **2 game creations/day free** (Africa/Cairo calendar day). Further creations require an active Platform Subscription entitlement or the one-time `GAME_CREATION_FEE` (parameter TBD). **Participation is free and unlimited**; joiners pay nothing regardless of their own creation usage. No entry stakes, no prize pool from players, **no money challenges by normal users**. Regular-game rewards are social only (followers/badges/unlocks, §16.7.8). |
+| **Sponsored games** | Creator must be a business, organization, certified club/venue, or the platform. Entry is **always free** and outside every limit. Prizes are **sponsor-funded and recorded as a sponsor prize obligation** before the game opens: coupons (redeemed under normal commerce rules), medals/physical prizes (fulfilled by the sponsor), or money prizes (disbursed under §19/partner rules; tax classification per §18.4 — money prizes are **never issued as PP** and never create PP lots). Sponsored-game *creation* is a business premium feature: free trial, then tier entitlement or `SPONSORED_GAME_ORGANIZER_FEE` per-use (parameters TBD), recognized when the sponsored game is published. |
+| **Sponsor funding a user game** | **Prohibited.** A prize-funded game whose creator is a normal user is not a sponsored game and may not be labeled or badged as one. |
+| **Wagering** | User-vs-user money/PP stakes (including winner-takes-all PP pools) are **Stage 2, fail-closed OFF** (`ERR_STAGE_NOT_LIVE`) pending a written legal opinion on wagering/gaming regulation. No escrow may open for stakes while OFF. |
+
+#### 16.7.5 Group Events and Date economics
+
+| Element | Economics |
+|---|---|
+| **Group Events** | Hosting allowance: **2 hosted events/month free**. Further hosting requires subscription entitlement or `EVENT_HOST_FEE` (one-time, parameter TBD), recognized when the event is published. Joining/attending is free. A cancelled-before-start hosted event refunds an unconsumed fee (Phase 5.1 rules). |
+| **Date** | Initiation allowance: **2 initiated meetups/month free** for verified 18+ users; further meetups require subscription entitlement or `DATE_MEETUP_FEE` (one-time, parameter TBD), charged to the **initiating** participant and recognized when the supervised meetup is confirmed (trusted contact accepted). The other participant pays no Date fee. Date is legal/safety-gated (§27): the fee model changes nothing about the 18+ and trusted-contact requirements in Phase 8 §8.13. |
+
+Fees in both rows are access revenue to the Platform Ledger. They are not gifts, create no Payout Credit, and are never split with hosts/participants.
+
+#### 16.7.6 C2C Sell/Buy economics
+
+Person-to-person sale of owned items extends the individual-seller model (§3.3) from its current goods/vehicles/real-estate scope to general owned goods: POF at the **0.70× individual multiplier**, **cashback always EGP 0, no Promo Window, no MUCM**. ⚠️ *Scope amendment required:* §3.3 currently scopes individual sellers to goods/vehicles/real estate and states "services imply a business." Extending listings to general goods (phones, laptops, etc.) keeps that services carve-out; any broader change requires amending §3.3 itself. Buying from merchants is unchanged commerce (business rate, cashback lifecycle). Listing itself is free; only completed transactions through Aura bear POF. Delivery/pickup charges, if any, follow §13 or are disclosed seller costs — never hidden.
+
+#### 16.7.7 Hire / Get Hired economics
+
+| Element | Economics |
+|---|---|
+| **Person tasks** | The poster sets a bid in **EGP** (money rails, never PP). The full bid is **escrowed** at acceptance; the bid principal is **not Aura revenue**. On confirmed completion, the worker is paid the bid minus `JOB_TASK_COMMISSION_RATE` (percentage parameter TBD, versioned, disclosed before posting/acceptance); the commission is recognized at release. Decline/cancellation before acceptance returns the escrow untouched; disputes follow Phase 5.1 escrow rules. No cashback is earned on bids or commissions. |
+| **Business jobs** | Posting is free; the business pays a fixed `JOB_POSTING_FEE_PER_HIRE` (parameter TBD, configured/accepted in the console) **per successful hire** — defined as a hire the business confirms in-console (Phase 5.1 owns the exact trigger and any short-window rescission refund). Recognized at that confirmation. Applicants always apply free; no applicant-side fee may be introduced around this model. |
+| **Interaction with other layers** | Job/task amounts are not MNS and bear no POF. Worker payouts on completed person-tasks settle through the payment provider (and, where the worker withdraws value, the Stage-2 licensed payout rails of §14.4 — never as PP). |
+
+#### 16.7.8 Follower unlocks (non-financial)
+
+Verified-follower milestones (definition locked in §14.1.1) may unlock **non-financial** capabilities and badges (e.g. hosting/streaming eligibility thresholds owned by Phase 8/6). Unlocks never pay PP, Payout Balance, money, or conversion credit; followers are **never bought, sold, or rented**, and purchased/subscription access does not count as following (§14.1.4).
+
+#### 16.7.9 Business premium trials
+
+Designated premium business features — including sponsored-game creation and job posting — follow: free plan → **limited-time trial** of the premium feature → continued use requires the entitled tier (Growth/Scale/Enterprise per §9) or a per-use fee. Trials are time-boxed, shown with an expiry date in the console, and never auto-convert to paid without explicit business confirmation (no silent post-trial charges). Merchant subscription independence (§9: subscriptions never change POF/cashback/MUCM/Promo Window) is unchanged.
+
+#### 16.7.10 Staging
+
+Random, Group Events, and C2C join the MVP band as their Phase 5.1 rules land (§16.6). Play (regular + sponsored, non-wagering) follows the events infrastructure. Date and wagering are fail-closed until their legal gates pass. No `FND`-stage schema or slice may charge access fees before its feature ships.
 
 ---
 
@@ -1659,6 +1826,14 @@ Cashback credits — whether Aura-funded (Promo PP) or merchant-funded (Funded P
 | Virtual card POS (POF + cashback) | Merchant active Aura-signed **business** merchant at transaction time; individually listed items: POF only, no cashback; POS-only, no cash withdrawal |
 | Chat minimum gift | Verified-follower tiers (<1K free; 1K→PP 5; 2K→PP 10; 4K→PP 15; ≥8K→PP 20) |
 | Minimum donation | EGP 5 |
+| Game creation allowance (regular games) | **2 creations/day free** (Africa/Cairo calendar day, creator-side only); then Platform Subscription entitlement or `GAME_CREATION_FEE` (TBD). Participation always free; **no normal-user money challenges** (§16.7.4) |
+| Sponsored games | **Business/org/platform creators only**; entry always free, never counts toward limits; sponsor-funded prizes recorded before open; organizer premium = trial → tier or per-use fee (§16.7.4) |
+| Group Event hosting | **2 hosted/month free**; then subscription or `EVENT_HOST_FEE` (TBD). Joining free (§16.7.5) |
+| Date meetups | **18+ verified only**; trusted-contact supervision required; **2 initiated/month free**, then subscription or `DATE_MEETUP_FEE` (TBD, initiator-paid); legal/safety-gated (§16.7.5) |
+| Consumer Platform Subscription | Monthly platform product (§14.1.4): expanded feature access + gated-content bypass; **usage only** — no Profile Unlock, no follower/Payout Credit, no POF/cashback effect; holder 18+ per §14.1.6 (§16.7.3) |
+| C2C individual-seller scope | General owned goods (existing §3.3 services carve-out stands); ×0.70 POF, cashback always EGP 0 (§16.7.6) |
+| Person-task bids | EGP escrowed bid (never PP); `JOB_TASK_COMMISSION_RATE` TBD on released bid; bid principal is not revenue (§16.7.7) |
+| Business job fee | Fixed fee **per successful hire**, console-configured (amount TBD); applicants always free (§16.7.7) |
 | Social platform fee | **Retired — replaced by the all-in conversion commission (default 50%)** |
 | Age eligibility | 18+ or local age of majority (19+ South Korea) to buy PP or send gifts/donations; KYC/identity verification for payout |
 | Third-party resale/trading of PP | Prohibited; may result in revocation, freeze, or ban |
@@ -1955,6 +2130,11 @@ These rules are non-negotiable platform safety constraints.
 | Two-balance wallet/PP overflow design | **Retired** (§2.5) |
 | Merchant-wide Active Merchant Month clock | **Superseded by per-user, per-merchant Promo Window** (§4.2) |
 | Withdrawable Funded PP / class-preserving gifts / 5% social fee / 2% withdrawal fee | **Superseded by Virtual Items Policy** (§§2.7–2.8, 14) |
+| Core Monetization amounts (Decision #214) | **Parameters TBD — Phase 4 validation → Phase 3 amendment before charging:** `CONSUMER_SUBSCRIPTION_PRICE`, `GAME_CREATION_FEE`, `EVENT_HOST_FEE`, `DATE_MEETUP_FEE`, `SPONSORED_GAME_ORGANIZER_FEE`, `JOB_POSTING_FEE_PER_HIRE`, `JOB_TASK_COMMISSION_RATE`, business premium trial durations. Structures locked in §16.7; prospective versions only |
+| Game wagering (user-vs-user money/PP stakes) | **Stage 2, OFF pending written legal opinion.** Normal users can never create sponsored games or money challenges; sponsored prizes are organizer-funded only (§16.7.4) |
+| Supervised Date launch | **Legal/safety-gated** — 18+ verification, trusted-contact supervision, event-window location, reporting flows must be legally signed off before any Date fee is charged (§16.7.5, Phase 8 §8.13) |
+| Voice streaming in games (provider, recording/moderation duties) | **Open** — provider and moderation/recording obligations decided in Phase 7.1 architecture + Phase 5.1 batch; no voice recording by default |
+| Tax classification of access/subscription fees, task commissions, job fees, game prizes | **Open — confirm before respective launch** (§18.4 pattern) |
 
 ---
 
@@ -1975,6 +2155,8 @@ After a pair's Promo Window, Aura's funding responsibility ends. Cashback is **d
 **The 20,000 EGP user-facing cashback cap is retired.** A per-user risk ceiling (EGP 250,000/month, EGP 1,000,000/year of total accrual) bounds exposure as an anti-fraud control. **No cap or program-limit forfeiture** — truncation on a single transaction means the excess is not generated and not charged to the merchant; PP is not voided except through disclosed Promo inactivity expiry, refund/chargeback/fraud clawback, and deletion (after 30-day grace)/ban/termination forfeiture, except where mandatory law requires otherwise. Payout Balance on closure is frozen and handled under the licensed partner's rules and applicable law. Users must be 18+ (local age of majority; 19+ in South Korea) to buy PP or send gifts/donations.
 
 **Withdrawal is OFF at MVP.** At MVP the loop is: launch cashback → Promo/Funded PP → spend at merchants, or send gifts/donations that convert to a non-withdrawable Payout Balance only if legal confirms MVP accrual is permissible (otherwise social conversion defers to Stage 2). Stage 2 turns on the licensed remittance rail, KYC/AML-gated withdrawal, and Purchased PP commerce.
+
+**Access monetization (Decision #214, §16.7) sits beside — never inside — the transaction engine:** every core feature carries a free usage limit (2 game creations/day, 2 hosted events/month, 2 initiated Date meetups/month), after which the consumer subscribes to the Platform Subscription or pays a one-time per-use fee, and businesses trial premium features before upgrading or paying per-use. Sponsored games are free to enter forever and never consume limits; participation in regular games and events is always free; access fees earn no cashback, bear no POF, and do not touch Promo Windows or PP classes. User-vs-user wagering and Date remain fail-closed behind legal gates.
 
 The monetary referral commission model, merchant referral match, platform match subsidy, and referral-based bonuses are permanently removed. The core transaction remains viable through POF alone, with subscription, advertising, AI, delivery, enterprise, and gift/donation conversion commission revenues as independent, incremental, ledger-backed layers.
 
@@ -2660,6 +2842,7 @@ This unified Phase 3 is authoritative for all economics it covers. The following
 | Phase 8 — Social Layer | Reward/gift surfaces, chat pricing, donations, gifts | Align with §14: PP-denominated; any class; 72h gift escrow; 7-day donation decline; conversion commission default 50% all-in; recipient Payout Balance (not PP); 18+ sender; verified-follower tiers; velocity caps; iOS decision-gated |
 | Reasons & Decisions | Decision #071 (20K cap), #072 (e-money licence for withdrawal), prior referral/PP/withdrawal decisions | **Supersede #071:** 20K cap retired; risk ceiling EGP 250K/month, EGP 1M/year as anti-fraud control; guardrail D + per-merchant Aura budget. **Update #072:** Payout withdrawal remains Stage 2, now via licensed remittance/payout partner on Payout Balance only; PP never directly withdrawable. Log new decisions: Virtual Items Policy, 50% conversion commission all-in, retirement of 5% social fee and 2% withdrawal fee, per-user-per-merchant Promo Window, merchant funding defaults/cover mode, Payout Balance separation, age 18+/19+, Purchased PP store pricing/staging, deletion/ban forfeiture, legal-opinion gates |
 | Phase 3.1 — Monetization Architecture | §9 referrer subscriptions and derived registry rows | Retire referrer architecture; align revenue registry to §16.2 (gift conversion commission replaces 5% fee; no withdrawal fee) |
+| Decision #214 expansion (Jan 2, 2027) — downstream | Phase 1 §3/§28 loop, Phase 2.1 actors/domains/journeys, Phase 8 §§8.10–8.16 (done); Phase 5/5.1/5.2, Phase 6/6.1, Phase 7.1/7.2 (in progress by batch) | Economics locked in §16.7: free limits (2 game creations/day, 2 hosted events/month, 2 Date meetups/month), Platform Subscription usage-only (§14.1.4), per-use fees = TBD parameters, sponsored-only prizes, wagering + Date legal-gated. §3.3 individual-seller scope extended to general owned goods (services carve-out stands) — amend §3.3 text in the same pass where it lists scope |
 | Phase 3.2 — Delivery Monetization | §§31–32 referrer lines | Retire referrer lines; retain delivery 11%/89% split and tips pass-through (§13) |
 | Phase 3 (previous) | §§6–9, Appendices B–C | Superseded by this document |
 

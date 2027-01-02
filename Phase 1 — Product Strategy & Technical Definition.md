@@ -8,6 +8,8 @@
 
 > **Alignment note:** The authoritative economics are in **Phase 3 — Business Model, Economics & Monetization (Unified Final, Virtual Items Policy Edition)**. This edition aligns Phase 1 with that model: Platform Points (PP) are a spend-only virtual item; the monetary referral architecture is retired (non-financial attribution only); cashback funding follows per-user, per-merchant Promo Windows; gifts/donations convert PP to a separate recipient Payout Balance (EGP) at the default 50% all-in commission; Payout withdrawal, Purchased PP, and virtual card POS are Stage 2 only. Where this document conflicts with Phase 3 v2, **Phase 3 prevails**.
 
+> **Product expansion note (January 2, 2027 — Decision #214):** Aura expands additively with Random serendipitous discovery, Play (real-world map games), Group Events, supervised Date, person-to-person Sell/Buy, and Hire/Get Hired, under a **Core Monetization Principle**: every core consumer feature carries a free usage limit, after which the user subscribes for expanded access or pays a one-time per-use fee; businesses follow the same trial → tier-upgrade-or-per-use logic on premium features. This expansion does not cancel any existing layer. Rates and entitlement rules are defined by the Phase 3 / Phase 5.1 update batches (Decision #214); Date and user-vs-user money/PP wagering in games are legal/safety-gated and fail-closed until those gates pass.
+
 ---
 
 ## 1. Executive Summary
@@ -16,7 +18,7 @@
 
 The core thesis is:
 
-> **Entertain first. Discover nearby lives. Link to commerce when you choose.**
+> **Entertain first. Discover nearby lives. Play, meet, trade, and work in real life. Link to commerce when you choose.**
 
 Traditional social platforms answer: "What's trending globally?"
 
@@ -28,13 +30,13 @@ Aura places people (normal users) at the center of the map, with Stories-style 2
 
 Aura is positioned as an **Entertainment-First, Map-Driven Social Platform** — not a commerce-only directory, not a social clone, and not an offers application in isolation.
 
-The product is designed around one central loop that starts with entertainment and optionally leads to commerce:
+The product is designed around one central loop that starts with entertainment, branches into real-life activity and trade, and optionally leads to commerce (expanded January 2, 2027 — Decision #214):
 
 ```
-Entertain → Discover → Link → Transact → Reward → Return
+Entertain → Random → Play · Group Event · Date → Sell · Buy · Hire / Get Hired → Reward → Return (to real life)
 ```
 
-The product is architected so that multiple monetization layers can sit on top of the same marketplace: transaction revenue (Platform One Fee and delivery), merchant subscriptions, advertising and sponsored discovery, AI software, enterprise services, and — only where legally enabled — gift/donation conversion commission. The monetary referral architecture is retired. The authoritative financial specification is defined in Phase 3 (Unified Final, Virtual Items Policy Edition).
+The product is architected so that multiple monetization layers can sit on top of the same marketplace: transaction revenue (Platform One Fee and delivery), merchant subscriptions, advertising and sponsored discovery, AI software, enterprise services, gift/donation conversion commission — only where legally enabled — and, under the Core Monetization Principle, consumer access subscriptions and per-use feature fees. The monetary referral architecture is retired. The authoritative financial specification is defined in Phase 3 (Unified Final, Virtual Items Policy Edition).
 
 ---
 
@@ -57,6 +59,11 @@ Aura adds a **live social + commerce layer** to local discovery, with entertainm
 Aura consists of connected product capabilities:
 
 - **Entertainment Layer** — The primary surface: a live map where normal people post Stories-style content (24h active, location-tagged). People gain likes and followers. This is the default experience for all users.
+- **Random Layer** — Bounded serendipity: instead of scrolling, the user invokes Random and the server presents **one** nearby item matched to the user's personalization preferences and filters (another person's story/live, a group event, a game, a restaurant discount, an individual-seller product, or a task/job offer). One item at a time, user-filterable, never an infinite feed (Decision #214).
+- **Play Layer** — Real-world, map-based games: physical competitive experiences anchored to live locations (e.g. GPS races to a creator-set finish line, checkpoint runs, Hide-and-Seek with asymmetric visibility), played in a dedicated interactive game-mode screen with in-game voice. Two classes only: **regular** user-created games (creator pays/swings on the creation limit; participation always free; no money challenges by normal users) and **sponsored** games created only by a business, organization, or the platform with sponsor-funded prizes (always free to enter, visually distinct). User-vs-user money/PP wagering is Stage-2-gated pending legal review.
+- **Events & Meetups Layer** — Person-hosted **Group Events** (a real-life gathering at a café, park, compound, or other place, discoverable and joinable on the map) and supervised **Date** meetups. Date is paid (free monthly allowance, then subscription/per-use), 18+ hard-gated, and requires a trusted contact who accepts supervision and sees live location only during the event window. Date is never served by Random.
+- **Marketplace (C2C) Layer** — **Sell:** a normal user offers an owned item (phone, laptop, car, etc.) for sale under the individual-seller model. **Buy:** purchase from merchants (the existing commerce flow) or from individual sellers.
+- **Work Layer** — **Hire / Get Hired:** a normal user posts a task with a bid amount (EGP, escrowed); a business posts jobs and pays a fixed fee per successfully hired applicant, configured in the business console.
 - **Commerce Layer** — A special, pay-through feature: businesses are discoverable as pinned entities on the map. Users may link to a business and complete a transaction, but this is an optional layer added on top of the entertainment experience.
 - **Business Layer** — A digital storefront where a merchant presents identity, products, services, activities, packages, booking options, social content, and AI capabilities where enabled. This layer is accessed when a user chooses to link from the map to a business.
 - **Social Layer** — A user-controlled social presence where normal users can publish posts, follow others, gain likes/followers, and engage with people on the map. Distinct from the business-controlled Social Layer.
@@ -87,21 +94,29 @@ The product becomes stronger as more people publish meaningful 24h-active storie
 
 ## 3. Core Product Loop
 
-```
-ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
+```text
+Entertain → Random → Play · Group Event · Date → Sell · Buy · Hire / Get Hired → Reward → Return (to real life)
 ```
 
-**Entertain** — The user opens Aura and immediately sees people's live Stories-style posts on the map (24h active, location-tagged). The primary surface: the map with people circles. This is the default experience for all users.
+**Entertain** — The user opens Aura and immediately sees people's live Stories-style posts on the map (24h active, location-tagged). The primary surface: the map with people circles. This is the default experience for all users. Entertainment is deliberately **no-scrolling**: browse by moving the map and tapping people, not by consuming an endless feed.
 
-**Discover** — The user explores people content, browses circles, and uses map zoom to engage at the desired level (zoomed-out = high-engagement people; zoomed-in = more people with lower thresholds). People can be followed for persistent presence.
+**Random** — When the user wants serendipity instead of browsing, Random presents exactly **one** nearby item chosen server-side from the user's preferences and filters (person story/live, group event, game, restaurant discount, individual-seller product, task/job offer). The user may open it, skip it (bounded), or stop — there is no autoplay chain, and the tiredness pause still applies. Date is never offered through Random.
+
+**Play** — Real-world map games in a dedicated game-mode screen: live GPS within the game session only, in-game voice, and a visual appearance tailored to the game type. Regular games are user-created (limit counts *creations* — 2/day free, then subscription or a per-game creation fee; joining is always free). Sponsored games are created only by a business, organization, or the platform, are always free to enter, never count toward limits, are visually distinct on the map, and carry sponsor-funded prizes (coupons, medals, money/physical prizes from certified organizers). Normal users cannot create sponsored games or money challenges.
+
+**Group Event / Date** — A person hosts a real-life gathering at a place and time so nearby people can find and join them (café, park, compound). Group hosting is free for 2 events/month, then subscription or a per-event fee; joining is free. Date is the paid, supervised variant: 18+ only, a trusted contact (parent, sibling, friend, relative, or anyone the user trusts) must accept the supervision invite inside the app and sees the user's live location only during the event window; free 2/month, then subscription or a per-meetup fee.
 
 **Link** — The user taps a business or offer pinned on the map. This is the opt-in bridge from entertainment to commerce. The user may choose to link and pay through, or continue browsing entertainment content.
 
+**Sell / Buy** — Sell: a normal user lists an owned item (phone, laptop, car, etc.) under the individual-seller model. Buy: the user purchases from a merchant (the Link commerce flow) or from an individual seller.
+
+**Hire / Get Hired** — A normal user hires for any task with a bid amount (EGP escrow); a business hires for roles (waiter, customer support, receptionist, etc.) and pays a fixed fee per successfully hired applicant set in the business console.
+
 **Transact** — The user completes a supported transaction through Aura's commerce flow (only after choosing to link from entertainment to a business). The system records order, payment, transaction, PP cashback allocation, Promo Window state, and analytics.
 
-**Reward** — After a transaction becomes eligible, cashback may be credited as Platform Points (PP) on the eligible card-funded share, with the funding source determined by the pair's Promo Window and merchant configuration. Monetary referral rewards are retired. Where gifts/donations are live, PP may convert one-way to the recipient's separate Payout Balance (EGP); PP itself is never withdrawable. Reward economics are governed centrally by Aura and are not arbitrary merchant-defined values.
+**Reward** — After a transaction becomes eligible, cashback may be credited as Platform Points (PP) on the eligible card-funded share, with the funding source determined by the pair's Promo Window and merchant configuration. Rewards also include live gifts/donations where live, sponsored-game prizes, and non-financial follower-unlock milestones. Monetary referral rewards are retired. Where gifts/donations are live, PP may convert one-way to the recipient's separate Payout Balance (EGP); PP itself is never withdrawable. Reward economics are governed centrally by Aura and are not arbitrary merchant-defined values.
 
-**Return** — The user returns because Aura continuously combines new nearby entertainment content (people's stories), useful discovery, commercial convenience when chosen, social content, saved businesses, and rewards.
+**Return** — The user returns because Aura continuously combines new nearby entertainment content (people's stories), serendipitous Random finds, games and real-life gatherings, useful discovery, commercial convenience when chosen, social content, saved businesses, and rewards — Aura is designed to move people into productive offline activity, not to maximize screen time.
 
 ---
 
@@ -115,6 +130,10 @@ Aura is organized around five primary consumer surfaces.
 | **Business — The Storefront** (opt-in) | "What does this business offer?" — identity, location, category, hours, activities, products, services, packages, booking, social content, AI assistant. Accessed when the user chooses to link from a people circle to a business on the map. |
 | **Social — People Social Presence** | "What are people sharing right now?" — normal users' map posts, likes, follows, circle interactions, and medium-view content. The primary social surface is people-to-people, not business-to-audience. |
 | **Explore — Universal Discovery** | "What's worth knowing beyond my immediate map?" — trending people stories, recommended businesses (when chosen), category discovery across both entertainment and commerce layers. |
+| **Random — Serendipity** | "Surprise me with one nearby thing worth doing" — one server-selected item per invocation from the user's preferences/filters (story/live, group event, game, discount, C2C product, task/job). Bounded, filterable, never a feed; Date is never served here. |
+| **Play — Map Games** | "Play something real near me" — dedicated game-mode map screen with live GPS + voice. Regular user-created games vs. visually distinct sponsored games (business/org/platform-created, sponsor-funded prizes). |
+| **Events & Meetups** | "Gather in real life" — person-hosted Group Events at a place/time, and supervised Date meetups (18+, trusted-contact live location during the event only). |
+| **Marketplace & Work** | "Sell mine, buy theirs, hire or get hired" — individual-seller listings, merchant buying, user tasks with EGP bids, business job posts. |
 | **User — Personal Layer** | "What have I saved, bought, earned, or followed?" — profile, PP rewards, transactions, saved activities, followed businesses, followed people, Payout Balance (Stage 2), notifications, preferences, settings. |
 
 ---
@@ -284,11 +303,11 @@ Aura's financial model is defined in Phase 3 and Phase 3.1. Phase 1 defines the 
 
 ### 8.1 User Economics
 
-Users are free to join and use the core consumer product. The user is not charged a general Aura membership fee in the MVP.
+Users are free to join and use the core consumer product. The user is not charged a general Aura membership fee to join or browse. Under the **Core Monetization Principle** (Decision #214), specific core features carry free usage limits (e.g. creating map games, hosting group events); past a limit, a user either subscribes to the platform for expanded/unlimited feature access or pays a one-time per-use fee for that feature. Exact limits and amounts are Phase 3 parameters. Sponsored games are always free to enter and never count toward limits.
 
 ### 8.2 Merchant Economics
 
-Merchants are the primary commercial customer. Aura may earn from transaction (POF and delivery), subscription, promotion, advertising, AI, enterprise, and — where legally enabled — gift/donation conversion commission. Merchant-funded cashback and MUCM are merchant costs, not Aura revenue; the PP Reserve Deposit is their backing allocation, not a second charge.
+Merchants are the primary commercial customer. Aura may earn from transaction (POF and delivery), subscription, promotion, advertising, AI, enterprise, sponsored-game and job-posting fees (Decision #214, defined in Phase 3), and — where legally enabled — gift/donation conversion commission. Merchant-funded cashback and MUCM are merchant costs, not Aura revenue; the PP Reserve Deposit is their backing allocation, not a second charge.
 
 ### 8.3 User Rewards, PP, and Social Conversion
 
@@ -314,6 +333,8 @@ Cashback is a marketplace reward mechanism, not Aura's standalone business model
 - Promo PP expires after 24 consecutive months of account inactivity with at least 30 days' notice. Funded and Purchased PP do not expire on a time basis while the account is open and in good standing. Deletion, ban, or termination forfeits remaining PP without refund except where mandatory law requires otherwise.
 - There is no user-facing monthly cashback cap and no cap/program-limit forfeiture of credited PP. Tiered per-transaction CEM caps and a per-user anti-fraud risk ceiling limit future generation only.
 - Cashback is governed by Aura's central financial rules. Merchants may configure only MUCM, post-window cashback enablement, cover mode, and an optional monthly cap, prospectively.
+- Rewards beyond cashback/gifts are: **sponsored-game prizes** (sponsor-funded money, coupons, medals, or physical prizes — never a user-vs-user wager), and **non-financial follower-unlock milestones** (badges and feature eligibility earned from verified followers). Followers are never bought or sold.
+- Aura's product intent is productive real-life activity: games played, events attended, items traded, and tasks completed offline are first-class outcomes, weighted above raw screen time.
 
 ---
 
@@ -483,7 +504,7 @@ Explore surfaces trending activities, recommended activities, category discovery
 
 ### 15.5 Organic and Sponsored Discovery
 
-Organic discovery and paid sponsored placement are separate concepts. Paid merchants may purchase sponsored map visibility, sponsored Explore placements, and sponsored search-adjacent placement. Sponsorship is visibly labeled. Payment does not silently modify organic ranking.
+Organic discovery and paid sponsored placement are separate concepts. Paid merchants may purchase sponsored map visibility, sponsored Explore placements, and sponsored search-adjacent placement. Sponsorship is visibly labeled. Payment does not silently modify organic ranking. **Sponsored games** (Decision #214) are a distinct sponsored surface: created only by a business, organization, or the platform, always free to enter, bearing sponsor-funded prizes, and visually distinct on the map from regular user-created games; they never borrow organic ranking.
 
 ---
 
@@ -567,7 +588,7 @@ The MVP exists to prove:
 
 ### 21.1 MVP — In
 
-**Consumer:** Account creation, authentication, age gate where required, location, manual location, map, business discovery, activity discovery, activity details, search, filters, business pages, products/services, basic social feed, save, follow, share, checkout (card and/or PP), payment, order status, redemption/fulfillment, PP cashback (Promo/Funded), PP spend, PP ledger/history, non-financial attribution analytics, transaction history, notifications. Gifts/donations and a non-withdrawable Payout Balance may be enabled only if legal confirms MVP accrual is permissible; Payout withdrawal is not MVP.
+**Consumer:** Account creation, authentication, age gate where required, location, manual location, map, business discovery, activity discovery, activity details, search, filters, business pages, products/services, basic social feed, save, follow, share, checkout (card and/or PP), payment, order status, redemption/fulfillment, PP cashback (Promo/Funded), PP spend, PP ledger/history, non-financial attribution analytics, transaction history, notifications. Gifts/donations and a non-withdrawable Payout Balance may be enabled only if legal confirms MVP accrual is permissible; Payout withdrawal is not MVP. Per Decision #214, Random discovery, Group Events, and person-to-person Sell/Buy join the MVP band **only** through their Phase 3 / Phase 5.1 rule batches; Play (non-wagering) follows the events infrastructure; Date and any game wagering remain legal/safety-gated out of MVP until their gates pass.
 
 **Merchant:** Merchant onboarding, verification, business profile, location, staff membership, product/service catalog, activity creation, publishing, management, basic analytics, transaction history, financial statements, cashback configuration (default off after window), MUCM (0/50/75/100%), cover mode, cost simulator, Promo Window dashboard, statement reconciliation.
 
@@ -575,7 +596,7 @@ The MVP exists to prove:
 
 ### 21.2 MVP — Out
 
-Advanced AI, advanced merchant automation, streaks, missions, advanced ad marketplace, sponsored discovery, advanced business scoring, advanced user scoring, enterprise, advanced benchmark products, multi-currency, direct PP cash withdrawal, virtual card POS, Purchased PP, Payout Balance withdrawal, iOS social monetization where deferred, advanced loyalty mechanics, advanced dynamic page builder, complex multi-location operations.
+Advanced AI, advanced merchant automation, streaks, missions, advanced ad marketplace, sponsored discovery, advanced business scoring, advanced user scoring, enterprise, advanced benchmark products, multi-currency, direct PP cash withdrawal, virtual card POS, Purchased PP, Payout Balance withdrawal, iOS social monetization where deferred, advanced loyalty mechanics, advanced dynamic page builder, complex multi-location operations, user-vs-user money/PP game wagering, and Date meetups before its 18+/trusted-contact safety gate is legally signed off.
 
 The product architecture allows these to be added later without forcing them into the initial implementation. Purchased PP, virtual card POS, and Payout Balance withdrawal are Stage 2 and licensing-gated; social conversion at MVP may accrue a non-withdrawable Payout Balance only if legal confirms it is permissible, otherwise it defers to Stage 2.
 
@@ -625,6 +646,11 @@ Payments
 Rewards
 Attribution (analytics only)
 Social
+Games (Play)
+Events & Meetups (incl. supervised Date)
+Marketplace (C2C Sell/Buy)
+Jobs & Tasks (Hire / Get Hired)
+Entitlements (consumer access: subscriptions, per-use fees, free limits)
 Notifications
 Analytics
 Advertising
@@ -643,12 +669,17 @@ Not all domains are implemented in MVP. The domain structure exists to prevent t
 - **Businesses** — Business profile, category, location, hours, verification, staff membership.
 - **Activities** — Creation, publishing, eligibility, lifecycle, participation limits, discoverability.
 - **Catalog** — Products, services, prices, packages, availability.
-- **Discovery** — Geospatial search, map results, Explore, ranking, filtering, organic vs sponsored separation.
+- **Discovery** — Geospatial search, map results, Explore, ranking, filtering, organic vs sponsored separation, bounded Random selection.
+- **Games (Play)** — Regular user-created and sponsored (business/org/platform) real-world map games, game-session GPS/voice, creator limits, sponsor-funded prizes. No normal-user money challenges; wagering Stage-2-gated.
+- **Events & Meetups** — Person-hosted group gatherings and supervised Date meetups (18+, trusted-contact event-window location).
+- **Marketplace (C2C)** — Individual-seller listings and person-to-person buying under the individual-seller economics.
+- **Jobs & Tasks** — User tasks with EGP bids in escrow; business job posts with a per-successful-hire fee set in the console.
+- **Entitlements** — Free-limit counters, consumer access subscriptions, per-use fees, business premium-feature trials/upgrades. Server-enforced; never client-reported.
 - **Commerce** — Carts, orders, transactions, redemption, refund, fulfillment.
 - **Payments** — Payment initiation, provider integration, webhook verification, idempotency, reconciliation.
 - **Rewards** — PP cashback, PP classes/lots, Promo Window funding, PP spending, gift/donation conversion, Payout Balance (Stage 2), expiry/forfeiture, clawbacks.
 - **Attribution** — Non-financial acquisition/source attribution for analytics only. No referral identity, commission, tier, reward, match, subsidy, or financial-ledger entry.
-- **Subscriptions** — Merchant plans, AI plans, entitlements, billing periods. No referrer plans.
+- **Subscriptions** — Merchant plans, AI plans, consumer access subscriptions, entitlements, billing periods. No referrer plans. Consumer subscriptions buy usage access only; they never change POF, cashback, MUCM, PP class, or a Promo Window.
 - **Advertising** — Campaigns, budgets, targeting, delivery, reporting, sponsored placement.
 - **AI** — Merchant configuration, AI entitlements, usage metering, conversation sessions, AI data boundaries.
 - **Risk** — Identity abuse, payment anomalies, multi-account/device farms, gift/donation rings, self-dealing, Promo Window abuse, campaign abuse, PP/cashback farming, chargeback abuse, account suspension.
@@ -694,7 +725,9 @@ Detailed success metrics are defined in Phase 4. Phase 1 establishes the metric 
 - **Commerce** — Claims, transactions, GMV, conversion, repeat transactions.
 - **Reward** — PP issued (by class), PP spent, PP redeemer rate, Promo Window coverage, post-window cashback enablement, MUCM distribution, gift/donation conversion, Payout Balance origin mix.
 - **Business Value** — Attributable revenue, customer acquisition, repeat customers, campaign performance.
-- **Revenue** — POF revenue, subscriptions, advertising, AI, enterprise.
+- **Revenue** — POF revenue, subscriptions (merchant and consumer access), advertising, AI, enterprise, per-use feature fees, sponsored-game and job-posting fees.
+- **Real-Life Activity** — Random-to-action conversion, games created/joined/finished, group events hosted/attended, Date meetups completed under supervision, C2C listings/sales, tasks posted/completed, jobs filled. Offline productive actions are weighted alongside — not replaced by — screen-time metrics.
+- **Safety** — Reports, blocks, trusted-contact supervision completion, game-session incidents, limit-evasion (multi-account) detections. Safety regressions block expansion of Play/Date exposure.
 
 ---
 
@@ -726,8 +759,10 @@ Phase 1 is the strategic and technical foundation for all later documents.
 
 Phase 1 locks the following:
 
-- Aura is positioned as an **Entertainment-First, Map-Driven Social Platform**.
-- The core loop is **Entertain → Discover → Link → Transact → Reward → Return**.
+- Aura is positioned as an **Entertainment-First, Map-Driven Social Platform** that moves people into productive real-life activity.
+- The core loop is **Entertain → Random → Play · Group Event · Date → Sell · Buy · Hire / Get Hired → Reward → Return (to real life)** (expanded January 2, 2027 — Decision #214; supersedes the previous loop wording).
+- The **Core Monetization Principle** applies to all features: free usage limits, then consumer subscription or one-time per-use fee; businesses get trial → tier-upgrade-or-per-use on premium features. Sponsored games (business/org/platform-created only) are always free to enter and never count toward limits. Regular game limits count *creations*, never participation.
+- Random is bounded one-item serendipity with user filters — never an infinite feed, never Date. Play is real-world GPS/voice map games with session-scoped consent; normal users cannot run sponsored games or money challenges, and user-vs-user wagering is Stage-2-gated pending legal review. Date is 18+ and trusted-contact-supervised (event-window location only).
 - The MVP proves the core entertainment-to-discovery-to-transaction loop before advanced expansion.
 - Marketplace strategy is **density before geography**, beginning in Cairo — with people's stories as the primary density unit.
 - Aura uses a **multi-layer commercial model** rather than relying permanently on transaction fees alone; entertainment is the default, commerce is the opt-in layer.
@@ -771,6 +806,9 @@ Phase 1 locks the following:
 | Map zoom engagement filtering thresholds | Phase 8 §8.6 |
 | Chat gift tiers, donation minimums, 50% all-in conversion commission, Payout Balance holds, and age gates | Phase 3 §14 / Phase 5.2 §6–§7 / Phase 8 §8.9 |
 | People activity analytics (views, taps, likes, follows on stories) | Phase 6 / Phase 8 |
+| Random discovery, Play (map games), Group Events, supervised Date, C2C Sell/Buy, Hire/Get Hired product behavior | Phase 8 §§8.10–8.16 (product layer); Phase 2.1 actors/domains/journeys |
+| Core Monetization Principle rates: free limits, consumer subscription, per-use fees, business trial/upgrade/per-use, sponsored-game and job fees | Phase 3 update batch (Decision #214) |
+| Entitlement, game-session GPS/voice, trusted-contact, escrow/prize, and anti-evasion technical rules | Phase 5.1 update batch (Decision #214) |
 
 ---
 
