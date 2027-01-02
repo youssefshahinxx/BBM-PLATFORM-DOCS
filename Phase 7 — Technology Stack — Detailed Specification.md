@@ -7,7 +7,11 @@
 **Depends On:** Phase 1, Phase 2, Phase 2.1, Phase 3, Phase 3.1, Phase 4, Phase 4.1, Phase 5, Phase 5.1, Phase 6, Phase 6.1, Phase 8
 **Next Phase:** Phase 7.1 — Technical Architecture — Detailed Specification
 
+> **v2 alignment note (December 20, 2026):** This technology-stack document predates the PP-Integrated, Virtual Items Policy Edition. Where it refers to the monetary referral architecture, five logical ledgers, prepaid/wallet accounts, the EGP 20,000 cap, 5% social/2% withdrawal fees, or old product domains, those references are **superseded by Phase 3 v2 and Phase 5.1 v2**. The stack choices themselves (React Native + Expo + TypeScript, SvelteKit + TypeScript, Supabase/PostgreSQL/PostGIS, provider abstractions) remain current; financial/domain implementation details must follow the **six-ledger architecture** (User Reward, Merchant, Platform + Payment Clearing, Tax, PP, Payout Balance), the **PP three-class/Payout Balance** model, and **non-financial attribution only**. Phase 7.1/7.2/7.3 financial schema, events, functions, and roadmap references are listed for v2 rebuild in Phase 5.1 v2 before implementation.
+
 > **Revision note (v2 — skill-aligned restack):** The stack is restacked for a **full-stack TypeScript** developer whose strongest tools are **SvelteKit, React Native, Expo, TypeScript, Supabase, PostgreSQL, Figma, AI agents, n8n**, and whose weaker areas are **Flutter, Dart, PostgreSQL schema design, SQL functions/views/triggers, RLS, auth internals, REST-API authoring, Docker/WSL2, LLM API wiring**. Concretely: **Flutter + Dart is removed; React Native + Expo + TypeScript is the consumer-mobile stack; SvelteKit + Tailwind + TypeScript is the Business Console; TypeScript replaces Dart everywhere; Expo Router replaces go_router; Zustand + TanStack Query replace Riverpod; TypeScript types + Zod replace Freezed; @maplibre/maplibre-react-native replaces maplibre_gl; @supabase/supabase-js replaces supabase_flutter; expo-notifications replaces firebase_messaging; @sentry/react-native replaces sentry_flutter.** Supabase, PostgreSQL, PostGIS, RLS, Edge Functions (TypeScript), provider abstractions, server authority, integer-piaster finance, and all production-grade non-framework requirements are **unchanged**. The optional single-Svelte-stack note: **NativeScript-Svelte** can replace React Native + Expo for mobile if you prefer one Svelte framework across app + console; not locked.
+
+> **Architecture and production-infrastructure update (December 21, 2026):** The selected application frameworks remain in place. Production uses managed Supabase services for the authoritative database, authentication, RLS, storage, and bounded realtime/API work; Cloudflare serves the web console and CDN/edge protections; a separately deployable, stateless worker service handles queued or long-running jobs. Do not make a single VPS the only production database, storage system, or application host. A VPS may host replaceable workers, but the provider/region and managed-compute choice require a latency, legal, cost, and recovery review before launch. The newer Phase 3 and Phase 5.1 models remain authoritative for financial/domain details.
 
 ---
 
@@ -51,18 +55,18 @@ The MVP should not require a large collection of independent infrastructure serv
 The preferred architecture is:
 
 ```text
-React Native + Expo
+React Native + Expo / SvelteKit
     ↓
-Supabase
+Cloudflare edge ──────── static web + CDN + WAF
     ↓
-PostgreSQL + PostGIS
-    ↓
-Edge Functions
-    ↓
-External Providers
+Supabase managed core ── Auth + PostgreSQL/PostGIS + RLS + Storage + Realtime
+    ├── Edge Functions ── short authenticated APIs + verified webhooks
+    └── transactional outbox → queue → stateless worker compute
+                                  ↓
+                         external providers
 ```
 
-Additional services are introduced only when they solve a concrete requirement. (Business Console = separate **SvelteKit** web app sharing a TypeScript core package; it is not a third backend.)
+Additional services are introduced only when they solve a concrete requirement. Workers are a workload boundary, not a microservice fleet: begin with one deployable worker image and split only when measured load or isolation needs justify it. The Business Console is a separate **SvelteKit** web app sharing a TypeScript core package, not a third backend.
 
 ---
 
@@ -73,11 +77,11 @@ Commerce, rewards, referrals, settlements, refunds, and financial reporting requ
 The financial core therefore remains centered on:
 
 ```text
-PostgreSQL
+managed PostgreSQL transactions
 +
-Supabase
+Supabase Auth/RLS and server-side APIs
 +
-server-side business logic
+durable outbox events for non-transactional side effects
 ```
 
 Financial calculations must not be distributed across mobile clients, web clients, or third-party SaaS platforms.
@@ -120,7 +124,7 @@ They cannot determine:
 * payment success,
 * transaction completion,
 * cashback entitlement,
-* referral payout,
+* referral attribution or any referral-linked financial outcome (referral attribution is analytics-only),
 * settlement,
 * financial ledger state,
 * or other authoritative financial outcomes.
@@ -129,7 +133,7 @@ They cannot determine:
 
 ## 2.5 Avoid Premature Distributed Infrastructure
 
-The initial platform uses a **modular monolith** rather than microservices.
+The initial platform uses a **modular monolith** rather than microservices. A small stateless worker deployment is permitted for queued work; it does not own business truth or a separate database.
 
 The technology stack must support clear domain separation without forcing operational complexity before Aura reaches meaningful scale.
 
@@ -143,14 +147,15 @@ The technology stack must support clear domain separation without forcing operat
 | Consumer Navigation       | Expo Router                                                 | **Locked**                  |
 | Consumer Styling          | Tailwind CSS via NativeWind + design tokens                 | **Locked**                  |
 | Business Console          | SvelteKit + Tailwind CSS + TypeScript                       | **Locked**                  |
-| Optional Mobile Variant   | NativeScript-Svelte (single-Svelte-stack alternative)       | **Noted, not locked**       |
+| Optional Mobile Variant   | No alternate mobile framework selected                      | **Not planned**             |
 | State Management (UI)     | Zustand                                                     | **Locked**                  |
 | State Management (Server) | TanStack Query                                              | **Locked**                  |
 | Data Models / Validation  | TypeScript types + Zod                                      | **Locked**                  |
 | Backend Platform          | Supabase                                                    | **Locked**                  |
 | Database                  | PostgreSQL                                                  | **Locked**                  |
 | Geospatial                | PostGIS                                                     | **Locked**                  |
-| Backend Functions         | Supabase Edge Functions + TypeScript                        | **Locked**                  |
+| Backend Functions         | Supabase Edge Functions + TypeScript (bounded request work)  | **Locked**                  |
+| Async Work                | Transactional outbox + durable queue + stateless workers    | **Required production pattern** |
 | Database Jobs             | Supabase Cron / PostgreSQL scheduling (pg_cron)             | **Locked**                  |
 | Authentication            | Supabase Auth                                               | **Locked**                  |
 | Authorization             | PostgreSQL RLS + server-side authorization                  | **Locked**                  |
@@ -164,7 +169,9 @@ The technology stack must support clear domain separation without forcing operat
 | Product Analytics         | First-party event system in PostgreSQL                      | **Locked for MVP**          |
 | AI                        | OpenAI API behind AIProvider abstraction                    | **Initial provider locked** |
 | AI Automation (optional)  | n8n behind backend boundary (you are `??`)                  | **Optional glue**           |
-| Web Hosting               | SvelteKit on Cloudflare Pages / Cloudflare Workers          | **Locked**                  |
+| Web / Edge                | SvelteKit on Cloudflare Workers; Cloudflare CDN/WAF          | **Locked**                  |
+| Production Data Plane      | Managed Supabase project; isolated staging and production   | **Recommended baseline**    |
+| Worker Compute             | Managed containers or replaceable VPS workers; no single-host dependency | **Provider to be selected** |
 | Source Control            | GitHub                                                      | **Locked**                  |
 | CI/CD                     | GitHub Actions                                              | **Locked**                  |
 | Mobile Builds             | Expo Application Services (EAS Build) + EAS Submit          | **Locked**                  |
@@ -522,7 +529,7 @@ Auth, authorized reads, authorized simple writes, realtime, storage, Edge Functi
 Server-side controlled execution (Edge Functions + DB transactions):
 
 ```text
-Create payment intention · Confirm fulfillment · Create financial transaction · Calculate rewards · Create settlement · Apply refund · Process referral payout · Launch paid campaign · Chat-gift · Donation
+Create payment intention · Confirm fulfillment · Create financial transaction · Calculate rewards · Create settlement · Apply refund · Record non-financial referral attribution · Launch paid campaign · Gift · Donation
 ```
 
 No unrestricted client-side writes to financial tables. **You're `?` on REST/functions/triggers → I'll author + secure these Edge Functions + RLS.**
@@ -537,7 +544,7 @@ No unrestricted client-side writes to financial tables. **You're `?` on REST/fun
 
 ## 21.2 Edge Function Responsibilities
 
-Payment provider integration, webhooks (Paymob verify + idempotent), privileged mutations, third-party APIs, AI orchestration, notifications, secure server actions, signed links, selected background tasks, chat-gift + donation money flows.
+Authenticated request/response operations, payment-provider initiation and verified webhooks, authorization, signed upload/download URLs, bounded provider calls, and short server actions. Financial state transitions are committed atomically in PostgreSQL transactions/functions. Edge Functions are not unbounded workers or the sole durable record of a job.
 
 ## 21.3 Function Design
 
@@ -547,7 +554,7 @@ Small, stateless, **idempotent**, authenticated, independently observable. No lo
 
 # 22. Scheduled Jobs
 
-**Supabase Cron / pg_cron.** Daily aggregation, scheduled activity maintenance, **24h-active expiry sweep for people stories**, subscription checks, campaign transitions, analytics aggregation, reward housekeeping, notifications, reconciliation.
+**Supabase Cron / pg_cron** initiates bounded, idempotent schedules such as expiry and reconciliation. Durable or long-running tasks are written to a queue through a transactional outbox and processed by stateless workers. Retries, dead-letter handling, job age, and duplicate delivery are observable; workers must be safe to restart.
 
 ---
 
@@ -555,12 +562,13 @@ Small, stateless, **idempotent**, authenticated, independently observable. No lo
 
 ## 23.1 Supabase Storage
 
-Object storage for business images, activity media, product images, avatars, social content, support attachments, docs. Fine-grained access, CDN, image transforms, S3-compatible.
+Object storage for business images, activity media, product images, avatars, social content, support attachments, and private documents. Uploads use short-lived signed URLs and server-validated ownership, size, content type, and visibility. Private originals are not public by default; serve approved derivatives through the CDN. Keep provider storage behind `StorageProvider`.
 
 ## 23.2 Storage Separation
 
 ```text
-public_media · business_assets · activity_media · user_assets · private_documents · support_attachments
+public_derivatives · business_assets · activity_media · user_assets
+private_originals · private_documents · support_attachments
 ```
 
 Exact buckets finalized in implementation. **`expo-image-picker`** + controlled upload; **`expo-image`** rendering.
@@ -588,10 +596,10 @@ Push transport + device-token management + delivery. Not auth/database/analytics
 # 26. Notification Architecture
 
 ```text
-Business Event → Backend Decision → Notification Record → Push Service → Expo Notifications → FCM/APNs → Device
+Business Transaction → Outbox Event → Notification Worker → Notification Record → Expo/FCM/APNs → Device
 ```
 
-Notifications persisted as platform events. (Skill `??/n8n`/`??/workflow` optional for async notification orchestration behind backend.)
+The notification record and user preferences are authoritative in PostgreSQL. Push delivery is an asynchronous, retryable side effect; a provider timeout does not roll back a completed transaction. n8n is optional and must not sit in a critical financial or notification-delivery path.
 
 ---
 
@@ -605,7 +613,7 @@ Notifications persisted as platform events. (Skill `??/n8n`/`??/workflow` option
 Aura Domain → PaymentProvider → PaymobAdapter → Paymob
 ```
 
-No direct Paymob terminology in domain. (Phase 3.1 money surfaces incl. prepaid instrument, chat-gift, donations sit behind the same abstraction + server-authoritative ledger.)
+No direct Paymob terminology in domain. Payment, gift, and donation flows use provider abstractions and the server-authoritative Phase 3 v2 / Phase 5.1 v2 PP and Payout Balance model; PP is not a cash wallet.
 
 ---
 
@@ -627,7 +635,7 @@ Frontend never source-of-truth. `Frontend Result = UX Signal`; `Verified Webhook
 
 # 30. Payment Security
 
-Server-side secrets, **HMAC verify** webhook, correlate provider IDs, **idempotency**, reject duplicates, preserve provider refs, log lifecycle. (Phase 3 prepaid instrument + no e-money withdrawal MVP.)
+Server-side secrets, **HMAC verify** webhook, correlate provider IDs, **idempotency**, reject duplicates, preserve provider refs, log lifecycle. Payment confirmation never directly grants PP or changes Payout Balance outside the authoritative server-side flow.
 
 ---
 
@@ -641,7 +649,7 @@ createPaymentIntent() · getPaymentStatus() · handleWebhook() · refundPayment(
 
 # 32. Subscription Billing
 
-`Subscription → BillingProvider → Payment Provider`. Recurring where supported. Aura owns entitlements. (Phase 3.1 merchant/referrer/AI subscriptions.)
+`Subscription → BillingProvider → Payment Provider`. Recurring where supported. Aura owns entitlements. Merchant and AI subscriptions follow the current Phase 3 v2 commercial model; referrer subscriptions are retired.
 
 ---
 
@@ -895,11 +903,15 @@ Requested only where needed, explained, legitimate purpose, minimized, access-co
 
 ## 57.1 Business Console Hosting
 
-SvelteKit web app → **Cloudflare Pages / Cloudflare Workers** (`@sveltejs/adapter-cloudflare`). Static + SSR as configured.
+SvelteKit web app → **Cloudflare Workers** (`@sveltejs/adapter-cloudflare`) for SSR and **Cloudflare CDN** for static assets. Preview and production environments use separate configuration. Cache only public, non-personal assets; authenticated business data is private and authorization-checked on every request.
 
 ## 57.2 Hosting Rule
 
-Cloudflare presentation/hosting; business logic in Supabase + Edge Functions. No second backend. No Cloudflare-specific app logic required.
+Cloudflare provides web delivery, WAF/rate controls, and CDN—not the canonical data store. Domain and financial logic remain in the Supabase/PostgreSQL application boundary. Keep Cloudflare-specific code limited to adapters and deployment configuration.
+
+## 57.3 Production Compute Boundary
+
+Supabase Edge Functions serve short-lived request work. Queue consumers, media transcoders, and other long-running workloads run in a stateless container service, deployed independently and scaled by queue depth/concurrency. A VPS is acceptable for an early worker deployment only if workers are replaceable and the queue, database, object store, secrets, backups, and monitoring remain external managed services. No single VPS is the only copy of user data or the only production node.
 
 ---
 
@@ -917,7 +929,7 @@ Actual production domains finalized in infra setup.
 
 # 59. CDN Strategy
 
-Cloudflare (console static + assets), Supabase Storage CDN (media), Supabase Edge. No dedicated CDN per data type until bottlenecks.
+Cloudflare serves console/static assets and approved media derivatives. Use private signed access for user-specific or restricted media; never publicly cache authenticated responses, personal data, or financial data. Validate cache headers and purge behavior for takedowns and privacy requests.
 
 ---
 
@@ -925,7 +937,7 @@ Cloudflare (console static + assets), Supabase Storage CDN (media), Supabase Edg
 
 ## 60.1 Client Caching
 
-TanStack Query + Zustand short-lived caches. **No Redis initially.**
+TanStack Query caches server state; Zustand holds transient presentation state. Use viewport-keyed, bounded discovery caches and prefetch only likely next content. Cache invalidation follows authoritative server events. **No Redis initially**; add a shared cache only after profiling demonstrates a need.
 
 ## 60.2 Financial Data
 
@@ -941,7 +953,7 @@ No fully offline transactional marketplace. Safe reads + local interaction state
 
 # 62. Data Synchronization
 
-**Supabase Realtime** where it improves UX: Postgres changes, Broadcast, Presence. Live order updates, notifications, dashboards, booking availability, status, **people-on-map presence + story updates (Phase 8)**. Realtime not canonical financial DB.
+**Supabase Realtime** delivers bounded product updates: order status, notification badges, booking availability, story changes, and low-frequency presence. It is not the canonical financial database, a durable job queue, a media transport, or a high-frequency location-stream service. Clients treat realtime messages as invalidation/update hints and refetch authoritative records. If measured presence fan-out or update rates exceed practical limits, introduce a dedicated ephemeral realtime service behind the existing domain contract.
 
 ---
 
@@ -1301,9 +1313,9 @@ AI → AIProvider / OpenAI (+ optional n8n behind backend)
 | Geocoding | MapTiler |
 | Commerce | PostgreSQL + Edge Functions |
 | Payments | Paymob + PaymentProvider |
-| Chat-gift + donations (Phase 3.1/8) | Supabase prepaid + Edge Functions + server ledger |
+| Gifts + donations (Phase 3 v2/8) | Edge Functions + server-authoritative PP / Payout Balance flow |
 | Rewards | PostgreSQL + server logic |
-| Referrals | PostgreSQL + server logic |
+| Referral / invite attribution | PostgreSQL analytics only; no payout, commission, or financial ledger |
 | Business analytics | PostgreSQL event system |
 | Push | Expo Notifications → FCM + APNs |
 | AI | OpenAI + AIProvider (+ optional n8n) |
@@ -1428,7 +1440,9 @@ Payment · Order · Transaction · Reward · Referral · Settlement · AI · Adv
 
 # 121. Technical Acceptance Criteria
 
-Phase 7 complete when: app stack fixed (RN+Expo+TS; SvelteKit+Tailwind+TS console), backend fixed (Supabase/PostgreSQL/PostGIS), payment provider-abstracted, AI provider-abstracted, map provider-abstracted, notifications selected, storage selected, analytics selected, monitoring selected, CI/CD selected, environment strategy defined, scaling defined, rejected technologies documented, **weak-area support (SQL/RLS/functions/triggers/auth/REST/Docker/WSL2/LLM-wiring → generated + explained) acknowledged.**
+Phase 7 complete when: app stack fixed (RN+Expo+TS; SvelteKit+Tailwind+TS console), backend fixed (Supabase/PostgreSQL/PostGIS), payment provider-abstracted, AI provider-abstracted, map provider-abstracted, notifications selected, storage selected, analytics selected, monitoring selected, CI/CD selected, environment strategy defined, scaling defined, rejected technologies documented, production compute and data boundaries defined, backup and recovery expectations documented, and **weak-area support (SQL/RLS/functions/triggers/auth/REST/Docker/WSL2/LLM-wiring → generated + explained) acknowledged.**
+
+The map, core API, realtime updates, and media path must have explicit performance budgets and be measured on representative devices and Egypt-facing network conditions before public rollout. Initial targets are planning thresholds, not guarantees: warm resume-to-interactive ≤1.5 seconds; cold start ≤3 seconds on a representative mid-range device; tap-to-preview ≤300 ms for cached results; first useful map results ≤2.5 seconds on the agreed pilot network; p95 viewport query ≤300 ms; p95 core API ≤500 ms excluding external-provider time; and server-side realtime publication ≤1 second after the source transaction. Record client-observed latency separately from server processing.
 
 ---
 
@@ -1442,7 +1456,6 @@ Expo Router · NativeWind/Tailwind · Zustand · TanStack Query · Zod
 @supabase/supabase-js (+ SSR + expo-secure-store)
 expo-location · expo-notifications · expo-image-picker · expo-image · expo-linking
 @maplibre/maplibre-react-native · @sentry/react-native · i18next · expo-localization
-Optional mobile variant: NativeScript-Svelte
 
 CONSUMER
 ────────────────────────────────────
@@ -1452,7 +1465,7 @@ BUSINESS CONSOLE
 ────────────────────────────────────
 SvelteKit + Tailwind + TypeScript
 @supabase/ssr + @supabase/supabase-js · svelte-i18n · maplibre-gl · @sentry/sveltekit
-Cloudflare Pages / Workers (adapter-cloudflare)
+Cloudflare Workers (adapter-cloudflare) + CDN/WAF
 
 SHARED
 ────────────────────────────────────
@@ -1461,7 +1474,8 @@ SHARED
 BACKEND
 ────────────────────────────────────
 Supabase · PostgreSQL · PostGIS · Supabase Auth · RLS · Supabase Storage
-Supabase Realtime · Supabase Edge Functions (TypeScript) · Supabase Cron/pg_cron · pgvector · Vault
+Supabase Realtime · Edge Functions (bounded request work) · Cron/pg_cron · pgvector · Vault
+Transactional outbox · durable queue · stateless worker containers
 
 MAPS
 ────────────────────────────────────
@@ -1497,34 +1511,23 @@ EGP
 # 123. Technology Architecture Principle
 
 ```text
-                 React Native + Expo + TS (consumer, iOS+Android)
-                            │
-                 SvelteKit + Tailwind + TS (business web)
+                 React Native + Expo / SvelteKit
                             │
                             ▼
-                 @aura/core (TypeScript + Zod + generated types)
+             Cloudflare CDN/WAF + web SSR delivery
                             │
                             ▼
-                     ┌─────────────────────┐
-                     │       SUPABASE      │
-                     │ Auth · Postgres ·   │
-                     │ PostGIS · RLS ·     │
-                     │ Storage · Realtime ·│
-                     │ Edge Fns · Cron ·   │
-                     │ pgvector · Vault    │
-                     └──────────┬──────────┘
-                                │
-           ┌────────────────────┼────────────────────┐
-           ▼                    ▼                    ▼
-      MapTiler            Paymob                  OpenAI
-      (maps)              (payments)              (AI)
-           │                    │                    │
-           └────────────────────┼────────────────────┘
-                                ▼
-                  Expo Notifications → FCM + APNs
-                                │
-                                ▼
-                              Sentry
+                 Supabase managed application core
+             Auth · Postgres/PostGIS · RLS · Storage
+             Realtime · Edge Functions · Cron · Vault
+                    │                    │
+         outbox → durable queue     bounded API/webhooks
+                    │                    │
+          stateless worker service ──────┤
+                    │                    │
+          Paymob · MapTiler · OpenAI · Expo/FCM/APNs
+                            │
+                       Sentry + telemetry
 ```
 
 ---
@@ -1545,6 +1548,144 @@ You own design (Figma) + product + building; I generate SQL/RLS/functions/auth/s
 
 ---
 
+## Visual Architecture & Flows
+
+These diagrams describe Aura's app behavior and logical data relationships. Detailed API contracts and component ownership remain in Phase 7.1.
+
+### End-to-end user and transaction flow
+
+```mermaid
+flowchart LR
+    U[Consumer] --> APP[React Native app]
+    APP --> MAP[Map and discovery]
+    MAP --> API[Authenticated discovery API]
+    API --> GEO[PostGIS viewport query]
+    GEO --> MAP
+    MAP --> DETAIL[Business or people preview]
+    DETAIL -->|Optional commerce link| CHECKOUT[Activity and checkout]
+    CHECKOUT --> PAY[Payment provider]
+    PAY -->|Signed webhook| VERIFY[Verified server endpoint]
+    VERIFY --> TX[Atomic PostgreSQL transaction]
+    TX --> LEDGER[Financial ledgers]
+    TX --> OUTBOX[Transactional outbox]
+    OUTBOX --> Q[Durable queue]
+    Q --> WORKER[Stateless workers]
+    WORKER --> PUSH[Push and notification providers]
+    PUSH --> APP
+```
+
+### Map and UX paths
+
+```mermaid
+flowchart TD
+    HOME[Map home] --> PERM{Location available?}
+    PERM -->|Yes| VIEWPORT[Load current viewport]
+    PERM -->|No| MANUAL[Manual location or search]
+    MANUAL --> VIEWPORT
+    VIEWPORT --> LAYERS[Business pins + active people circles]
+    LAYERS --> FILTER[Zoom, category, activity and privacy filters]
+    FILTER --> TAP{Selected result}
+    TAP -->|Business pin| PREVIEW[Activity preview]
+    PREVIEW --> ACTION{User choice}
+    ACTION -->|Save or follow| ENGAGE[Non-financial interaction]
+    ACTION -->|Link to commerce| PURCHASE[Order and checkout]
+    TAP -->|People circle| STORY[Story / profile / follow]
+    STORY --> SOCIAL[Optional eligible gift or donation]
+    PURCHASE --> MAPRETURN[Return to preserved map viewport]
+    ENGAGE --> MAPRETURN
+    SOCIAL --> MAPRETURN
+```
+
+### Core data relationships
+
+```mermaid
+erDiagram
+    AUTH_USER ||--|| PROFILE : owns
+    AUTH_USER ||--o{ USER_DEVICE : registers
+    BUSINESS ||--o{ BUSINESS_MEMBER : has
+    BUSINESS ||--o{ ACTIVITY : publishes
+    BUSINESS ||--o{ CATALOG_ITEM : lists
+    AUTH_USER ||--o{ ORDER : places
+    ORDER ||--|{ ORDER_ITEM : contains
+    ORDER ||--o{ PAYMENT : funds
+    PAYMENT ||--o{ PROVIDER_EVENT : receives
+    ORDER ||--o{ FINANCIAL_EVENT : records
+    AUTH_USER ||--o{ PEOPLE_STORY : publishes
+    AUTH_USER ||--o{ FOLLOW : follows
+    PEOPLE_STORY ||--o{ MEDIA_OBJECT : references
+    FINANCIAL_EVENT ||--o{ LEDGER_ENTRY : posts
+    FINANCIAL_EVENT ||--o{ OUTBOX_EVENT : emits
+    OUTBOX_EVENT ||--o{ BACKGROUND_JOB : schedules
+```
+
+## Tech & Infra Diagrams (Mermaid)
+
+### Stack and service boundaries
+
+```mermaid
+flowchart TB
+    subgraph CLIENTS[Client applications]
+        MOBILE[React Native + Expo]
+        CONSOLE[SvelteKit business console]
+    end
+    subgraph EDGE[Delivery and request edge]
+        CF[Cloudflare CDN / WAF / web SSR]
+        EF[Supabase Edge Functions]
+    end
+    subgraph CORE[Managed Supabase core]
+        AUTH[Supabase Auth]
+        DB[(PostgreSQL + PostGIS + RLS)]
+        RT[Supabase Realtime]
+        OBJ[(Object storage)]
+        OUTBOX[Transactional outbox]
+        QUEUE[Durable queue]
+    end
+    WORKERS[Stateless container workers]
+    PROVIDERS[Paymob · MapTiler · OpenAI · FCM/APNs]
+    MOBILE --> CF
+    CONSOLE --> CF
+    MOBILE --> AUTH
+    CONSOLE --> AUTH
+    CF --> EF
+    EF --> DB
+    EF --> OBJ
+    DB --> RT
+    DB --> OUTBOX
+    OUTBOX --> QUEUE
+    QUEUE --> WORKERS
+    WORKERS --> DB
+    WORKERS --> OBJ
+    EF --> PROVIDERS
+    WORKERS --> PROVIDERS
+```
+
+### Production deployment topology
+
+```mermaid
+flowchart LR
+    USERS[Mobile users and merchants] --> DNS[DNS / Cloudflare WAF]
+    DNS --> WEB[Cloudflare Workers: SvelteKit SSR]
+    DNS --> CDN[Cloudflare CDN: public static and approved media derivatives]
+    USERS --> API[Supabase API / Edge Functions]
+    WEB --> API
+    API --> AUTH[Supabase Auth]
+    API --> DB[(Managed PostgreSQL + PostGIS)]
+    API --> STORE[(Private object storage)]
+    DB --> OUTBOX[Transactional outbox]
+    OUTBOX --> QUEUE[Durable queue]
+    QUEUE --> WORKER[Stateless worker service]
+    WORKER --> DB
+    WORKER --> STORE
+    API --> EXT[Payment, map, AI and push providers]
+    WORKER --> EXT
+    DB --> BACKUP[Encrypted backups / PITR / restore drills]
+    API --> OBS[Metrics, traces, logs and alerts]
+    WORKER --> OBS
+    WEB --> OBS
+```
+
+Production user data and the authoritative database remain on managed services with documented recovery capability. A VPS may host replaceable workers; it is not the sole database, object store, queue, or production node.
+
 # 125. Phase 7 Boundary
 
 This phase defines **which technologies Aura uses**. Not yet finalized: exact DB tables, schemas, indexes, triggers, Edge Function names, API endpoints, repository paths, exact env config, CI workflow files, Docker files, secret names, infrastructure sizing, module dependency graphs, detailed sequence diagrams → **Phase 7.1**, **Phase 7.2**, **Phase 7.3**.
@@ -1553,9 +1694,9 @@ This phase defines **which technologies Aura uses**. Not yet finalized: exact DB
 
 # 126. Phase 7 Locked Outcome
 
-> **React Native + Expo + TypeScript consumer app + SvelteKit + Tailwind + TypeScript Business Console (optional NativeScript-Svelte) + Supabase/PostgreSQL/PostGIS + MapLibre/MapTiler + provider-abstracted Paymob + provider-abstracted OpenAI (optional n8n) + Expo Notifications/FCM/APNs + Sentry + GitHub Actions/EAS/Cloudflare.**
+> **React Native + Expo + TypeScript consumer app + SvelteKit + Tailwind + TypeScript Business Console + Supabase/PostgreSQL/PostGIS + MapLibre/MapTiler + provider-abstracted Paymob + provider-abstracted OpenAI (optional n8n) + Expo Notifications/FCM/APNs + transactional outbox/queue + stateless workers + Sentry + GitHub Actions/EAS/Cloudflare.**
 
-Production-grade MVP; no premature microservices/Redis/Kubernetes/search-cluster/warehouse. **Flutter + Dart removed; you build it yourself with my generated production-grade scaffolding; your weak `?` areas are compensated.**
+Production-grade MVP; no premature microservices, Redis, Kubernetes, search cluster, or warehouse. Use a managed Supabase production core and a separately deployable stateless worker service; a single VPS is not a production data plane. **Flutter + Dart removed; preserve the selected RN/Expo and SvelteKit frameworks and add capability through measured performance work and sound service boundaries.**
 
 ---
 

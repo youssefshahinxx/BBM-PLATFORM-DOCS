@@ -7,6 +7,8 @@
 **Continues with:** `Phase 7.3` → repository, Supabase, migrations, env, auth
 **Ends with:** a running monorepo, a local or cloud database, both apps connected, first Git commit
 
+> **v3 alignment and scope note (December 21, 2026):** Phase 3 v2 and Phase 5.1 v2 are authoritative. The legacy schema snippets and 12-table starter are historical scaffolding, **not a current deployable schema**; rebuild financial/domain migrations from Phase 5.1 v2 before implementation. The cloud-production topology is defined in Phase 7.3: managed Supabase core, Cloudflare web/CDN/WAF, durable queue and replaceable stateless workers. This walkthrough remains a local-development onboarding guide, not a production hosting guide. **Track B's detailed steps (Part II) are intentionally unchanged by this update.**
+
 **Two complete tracks:**
 
 | Track | Stack | Database | Sections |
@@ -14,7 +16,7 @@
 | **Track A — Simple** | npm workspaces | Cloud Supabase | 5–29 |
 | **Track B — Local** | **pnpm + Turborepo** | **Docker + WSL2 + local Supabase** | **Part II (30–45)** |
 
-Both tracks produce the same app code, the same 12-table schema, and the same checkpoints. They differ only in tooling and database workflow. **Choose one track and stay in it.** Do not mix `npm` and `pnpm`, and do not mix cloud and local Supabase keys in the same environment.
+Both tracks target the same application foundation and checkpoints; the current schema must be generated from Phase 5.1 v2, not the historical 12-table starter. They differ in tooling and database workflow. **Choose one track and stay in it.** Do not mix `npm` and `pnpm`, and do not mix cloud and local Supabase keys in the same environment.
 
 ---
 
@@ -47,7 +49,7 @@ By the end:
 
 - The Expo app opens on your phone and says **“Supabase connected ✅”**.
 - The SvelteKit console opens in your browser and says **“Supabase connected ✅”**.
-- The database has the first 12 tables with Row Level Security — cloud (Track A) or local (Track B).
+- The database is connected. Apply only reviewed migrations generated from the current Phase 5.1 v2 model; the legacy 12-table examples in this walkthrough are not deployable.
 - You have a test user and an automatically created profile.
 - Everything is committed and pushed to GitHub.
 
@@ -2475,6 +2477,8 @@ The foundation is done. The next slice is:
 4. **People layer** — 24h-active story, circle, medium view, follow, like.
 
 We do them one at a time, with a checkpoint after each.
+
+The Track B continuation is [**Phase 7.4.1 — Auth & Business Schema Foundation (Track B)**](Phase%207.4.1%20%E2%80%94%20Auth%20%26%20Business%20Schema%20Foundation%20(Track%20B).md), which replaces the legacy starter SQL with a reviewed baseline and RLS checkpoint. Complete it before continuing to **Phase 7.5 — Consumer App — Build Slices (Track B)**. Do not apply the historical SQL examples in this walkthrough as the current feature schema.
 
 ---
 

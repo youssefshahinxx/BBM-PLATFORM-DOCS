@@ -7,13 +7,15 @@
 **Depends On:** Phase 1, Phase 2, Phase 2.1, Phase 3, Phase 3.1, Phase 3.3, Phase 4, Phase 4.1, Phase 5, Phase 5.1, Phase 6, Phase 6.1, Phase 7, Phase 7.1, Phase 7.2, Phase 8
 **Application Repo:** **separate** `aura` monorepo (this documents workspace stays docs-only). Nothing is scaffolded into the phase-docs repo.
 
+> **v3 architecture and model alignment (December 21, 2026):** Phase 3 v2 and Phase 5.1 v2 are authoritative. The repository/tooling patterns remain useful, but the SQL, RLS, function, view, and endpoint examples in Appendix C onward are legacy scaffolding—not a current complete schema and **must not be deployed as written**. Rebuild financial/domain migrations from Phase 5.1 v2: six logical ledgers, PP classes/lots and escrow, Payout Balance origin lots/holds, pair Promo Window, no referrer role or financial referral objects, and no retired `prepaid_accounts` model. Production uses managed Supabase for authoritative user data and database services, Cloudflare for web delivery/CDN/WAF, and a durable outbox/queue with replaceable stateless worker compute. A VPS may host workers only; it is not the sole production database, object store, queue, or app node. Choose region/provider only after latency, legal/data-residency, cost, and recovery review.
+
 ---
 
 # 1. Purpose
 
-Phase 7.2 gave ordered steps. **Phase 7.3 locks the repository structure, infrastructure, and a complete, ready-to-run setup** for Aura's application repo: monorepo skeleton, **Supabase** (local + managed), **complete migrations** (schema + conventions + **RLS** + **functions** + **triggers** + **views** + **pg_cron** + seed), **Supabase Auth** wiring, **Edge Functions (TypeScript)** inventory + starter, **CI/CD (GitHub Actions)**, **environment matrix**, **secrets management**, **Cloudflare** (console + CDN), **Expo EAS** (mobile), **PDPL/data-lifecycle**, **observability**, **backups/DR**, **operational runbook**, and **`.gitignore`/`.env.example`**. **Production-grade; skill-calibrated; no secrets in repo; no service-role in client.**
+Phase 7.2 gives the ordered build steps. **Phase 7.3 defines the repository structure, environment boundaries, production topology, and operational controls** for Aura's separate application repo: monorepo skeleton, Supabase local/managed workflow, schema/RLS generated from Phase 5.1 v2, Auth, bounded Edge Functions, outbox/queue/workers, CI/CD, secrets, Cloudflare, EAS, PDPL/data lifecycle, observability, backup/recovery, and runbooks. The legacy SQL appendices are illustrative migration fragments, not a current deployable schema. **No secrets in repo; no service-role in client.**
 
-**App repo location:** create **`aura`** as a **new git repo** (separate from this docs workspace). Everything below is ready to paste + run.
+**App repo location:** create **`aura`** as a **new git repo** (separate from this docs workspace). Apply schema and security policy only after the current Phase 5.1 v2 model has been translated into reviewed migrations and tests.
 
 ---
 
@@ -22,7 +24,7 @@ Phase 7.2 gave ordered steps. **Phase 7.3 locks the repository structure, infras
 ```text
 aura/                                   # NEW separate git repo
 ├─ .github/
-│  ├─ workflows/                        # ci.yml · release-mobile.yml · deploy-web.yml · deploy-supabase.yml (App H)
+│  ├─ workflows/                        # ci.yml · release-mobile.yml · deploy-web.yml · deploy-supabase.yml · deploy-worker.yml
 │  ├─ CODEOWNERS · dependabot.yml · pull_request_template.md · ISSUE_TEMPLATE/
 ├─ apps/
 │  ├─ consumer/                         # React Native + Expo + TS; Expo Router; NativeWind; Sentry RN
@@ -32,6 +34,8 @@ aura/                                   # NEW separate git repo
 │  │  ├─ app.json · eas.json · tsconfig.json · .env.example · babel.config.js · metro.config.js
 │  ├─ business/                         # SvelteKit + Tailwind + TS; @supabase/ssr; Cloudflare adapter; Sentry
 │  │  ├─ src/{routes,lib,app.css,app.d.ts} · static · svelte.config.js · vite.config.ts · tsconfig.json · wrangler.toml · .env.example
+│  ├─ worker/                           # TypeScript container worker; queue consumers; media/jobs; stateless
+│  │  ├─ src/{jobs,providers,lib} · Dockerfile · tsconfig.json · .env.example
 ├─ packages/
 │  ├─ core/                             # @aura/core: domain types · Zod schemas · pure logic · API contracts · error model (no RN/Svelte deps)
 │  ├─ supabase/                         # generated DB types · typed clients (mobile/SSR) · RLS helpers · query keys
@@ -39,14 +43,14 @@ aura/                                   # NEW separate git repo
 │  └─ config/                           # shared eslint/tsconfig/prettier
 ├─ supabase/
 │  ├─ config.toml
-│  ├─ migrations/                       # ordered committed SQL; `0001_init.sql`, … (App C/D)
+│  ├─ migrations/                       # reviewed, ordered SQL generated from Phase 5.1 v2 (legacy Appendix C is not deployable)
 │  ├─ seed.sql
 │  ├─ functions/                        # Edge Functions (TypeScript/Deno); `_shared/` (App F/G); see §F
 │  └─ tests/                            # SQL tests (pgTAP-style / `supabase test db`) for schema/RLS/functions
 ├─ docs/
 │  ├─ adr/                              # architecture decision records
 │  ├─ architecture.md · security.md · runbook.md · pdpl.md · onboarding.md · api.md
-├─ scripts/                             # `setup.sh`, `seed.sh`, `gen-types.sh`, `check.sh` (not strictly needed; convenience)
+├─ scripts/                             # `setup.sh`, `seed.sh`, `gen-types.sh`, `check.sh`, `deploy-worker.sh`
 ├─ .env.example · .gitignore · .editorconfig · .nvmrc (22) · package.json (workspaces) · pnpm-workspace.yaml (if pnpm)
 ├─ README.md · CHANGELOG.md · SECURITY.md · LICENSE
 ```
@@ -60,6 +64,7 @@ aura/                                   # NEW separate git repo
 * **Node 22 LTS** (`.nvmrc`), npm workspaces or **pnpm**, **TypeScript strict**, **ESLint + Prettier + `.editorconfig`**, Conventional Commits, SemVer, Husky/lint-staged (optional), `CHANGELOG`, `SECURITY.md`, ADRs. 
 * **Consumer:** Expo SDK pinned; `expo-router`, `nativewind`, `@supabase/supabase-js`, `expo-secure-store`, `zustand`, `@tanstack/react-query`, `zod`, `@maplibre/maplibre-react-native`, `expo-location`, `expo-notifications`, `expo-image-picker`, `expo-image`, `expo-linking`, `@sentry/react-native`, `i18next`, `react-i18next`, `expo-localization`. `eas.json`. 
 * **Console:** SvelteKit + Tailwind + `@sveltejs/adapter-cloudflare`, `@supabase/ssr`, `@supabase/supabase-js`, `svelte-i18n`, `@sentry/sveltekit`, `maplibre-gl`. `wrangler.toml`. 
+* **Worker:** TypeScript container, queue adapter, idempotent handlers, health/readiness endpoints, structured logs/traces, graceful shutdown, bounded concurrency. Keep provider-specific queue/compute details behind config/adapters until the cloud-provider ADR is approved.
 * **Supabase CLI**, **`supabase gen types`**, **`supabase db lint`**, `supabase test db`. 
 
 ---
@@ -144,7 +149,9 @@ npx supabase db lint && npx supabase test db          # if tests added
 
 ---
 
-# Appendix C — Complete Database Migration Set (ordered; paste; `supabase db reset`; `?/database design`,`?/RLS`,`?/functions`,`?/triggers`,`?/views`→generated + tested; `??/Supabase`,`??/PostgreSQL`)
+# Appendix C — Legacy Database Migration Examples (NOT deployable as written)
+
+> These fragments predate the authoritative Phase 3 v2 / Phase 5.1 v2 model and are retained only as historical scaffolding. Do not paste or deploy this appendix. Rebuild and review the current schema, RLS, functions, views, queue/outbox, and tests from the authoritative phases before running migrations.
 
 ## C.0 `0001_init_extensions.sql`
 
@@ -500,7 +507,7 @@ export const admin = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.
 
 ---
 
-# Appendix H — `paymob-webhook` starter (full; generated + tested; `?/REST`,`?/functions`,`?/triggers`,`?/database design`,`?/auth`; secret server-only; no client)
+# Appendix H — `paymob-webhook` illustrative skeleton (not deployable; verify provider-specific HMAC before enabling)
 
 ```ts
 import { serve } from "https://deno.land/std/http/server.ts";
@@ -521,7 +528,7 @@ serve(async (req) => {
   if (error) return new Response("error", { status: 500 }); // provider retries; idempotent
   return new Response("ok", { status: 200 });
 });
-async function verifyPaymobHmac(h: Headers, raw: string, secret: string): Promise<boolean> { /* exact Paymob scheme; constant-time; fail-closed; generated + tested */ return true; }
+async function verifyPaymobHmac(_h: Headers, _raw: string, _secret: string): Promise<boolean> { throw new Error("Implement and test Paymob's documented HMAC verification before enabling this endpoint."); }
 ```
 
 ---
@@ -555,7 +562,7 @@ jobs:
 
 **`release-mobile.yml`:** `npx eas build --profile production --platform all` + `npx eas submit --profile production --platform all` + `npx eas update --channel production` (`EAS_TOKEN`, `FCM/APNs` managed; `EXPO_PUBLIC_*` only public; no service-role/Paymob/OpenAI in app env). 
 
-**`deploy-web.yml`:** SvelteKit + `@sveltejs/adapter-cloudflare` → `npx wrangler pages deploy` / Cloudflare Pages Git integration (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; `PUBLIC_*` only public; **no service-role in web env**). 
+**`deploy-web.yml`:** SvelteKit + `@sveltejs/adapter-cloudflare` → Cloudflare Workers deployment via `wrangler deploy` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; `PUBLIC_*` only public; **no service-role in web env**).
 
 **`deploy-supabase.yml`:** `supabase link`, `supabase db push`, `supabase functions deploy`, `supabase db lint`, migration check; `SUPABASE_SERVICE_ROLE_KEY` + provider secrets in **Supabase secrets + GitHub secrets + Vault**; **not in client.** 
 
@@ -566,8 +573,37 @@ jobs:
 # 6. Environments & Deployment
 
 * **Local:** WSL2 + Docker + `supabase start` + local Supabase; test Paymob; mocks; no prod creds; `supabase db reset` + seed + gen types. 
-* **Staging:** separate Supabase project + `supabase db push` + functions deploy + **EAS staging** + **Cloudflare preview** + provider sandbox + QA + pilot. 
-* **Production:** separate Supabase + migrations + functions + **EAS production + EAS Submit + Cloudflare prod** + real + backups + monitoring + secrets + PDPL. **Migration-based; no manual prod schema; reviewed; `supabase db lint`; CI green.** 
+* **Staging:** separate Supabase project + reviewed migrations/functions + **EAS staging** + **Cloudflare preview** + provider sandbox + queue/worker test deployment + QA + pilot.
+* **Production:** separate managed Supabase project + reviewed migrations/functions + **EAS production + EAS Submit + Cloudflare prod** + real providers + queue/worker deployment + encrypted backups/PITR + monitoring + secrets + PDPL. **Migration-based; no manual prod schema; reviewed; `supabase db lint`; CI green; restore drill passed.**
+
+## 6.1 Production topology
+
+```text
+Mobile app ────────────────┐
+                            ├─ Supabase Auth / API / bounded Edge Functions
+SvelteKit console → Cloudflare ─┘             │
+                                              ├─ PostgreSQL + PostGIS + RLS
+                                              ├─ private object storage
+                                              └─ transactional outbox → queue dispatcher
+                                                                            │
+                                                                  managed durable queue
+                                                                            │
+                                                               stateless worker service
+                                                                            │
+                                                      Paymob / push / media / AI providers
+```
+
+* **User data:** managed PostgreSQL is the authoritative store. Keep private/profile, payment references, and financial records access-controlled; minimize location data and apply retention/deletion rules from the product phases.
+* **Compute:** Supabase Edge Functions handle short authenticated requests and verified webhooks. A dispatcher publishes committed outbox records to a durable managed queue; workers handle retries, media transforms, notification delivery, and reconciliation. Workers are stateless, separately deployable, idempotent, and horizontally replaceable. Start with one worker image and queue contract; do not introduce a fleet of domain microservices.
+* **Realtime:** Supabase Realtime serves bounded state updates. It is not the job queue or high-frequency location transport. Queue depth, job age, retry count, and dead-letter volume are monitored.
+* **Storage:** object storage holds media, not PostgreSQL large binaries. Upload through signed URLs; keep originals private; publish approved derivatives through CDN; test purge/takedown and deletion behavior.
+* **Network and secrets:** restrict database/worker access to required paths; use managed secrets/KMS; separate staging and production credentials; never ship privileged keys to clients.
+* **Resilience:** define recovery-point and recovery-time objectives before launch; enable encrypted backups/PITR where supported; keep independent backup access; run scheduled restore tests and document who can execute recovery.
+* **Deployment:** CI builds immutable app/web/worker artifacts; stage migrations first; use backward-compatible expand/migrate/contract changes; deploy workers and web independently; use staged EAS releases and a documented rollback/forward-fix procedure.
+
+## 6.2 VPS decision
+
+A VPS is acceptable for an early stateless worker or non-critical internal service. Do not place the only production database, user-data store, queue, and app runtime on one VPS. Moving the authoritative database to self-managed VPS infrastructure requires a separate approved design for high availability, encrypted backups/PITR, private networking, patching, monitoring, restore drills, and on-call ownership. The default recommendation is managed Supabase for the core data plane; choose worker hosting after regional latency, legal/data-residency, cost, and operational review.
 
 ---
 
@@ -580,7 +616,7 @@ jobs:
 
 # 8. Security & Secrets checklist
 
-No service-role in client; no provider key to client; no model key to client; RLS verified; server authority; webhook verify; idempotency; Zod; file-upload; rate limits; CSRF/XSS/injection; `.env` gitignore; `.env.example`; secrets in Supabase+Vault+GitHub+EAS+Cloudflare; no PII/secrets in logs; append-only; audit; **PDPL**; no e-money withdrawal MVP; no hidden revenue; `SECURITY.md`. `?/auth`,`?/database design`→generated + tested. 
+No service-role in client; no provider key to client; no model key to client; RLS verified; server authority; webhook verification; idempotency; Zod; signed file upload; rate limits; CSRF/XSS/injection; `.env` gitignore; `.env.example`; secrets in managed stores; no PII/secrets in logs; append-only; audit; PDPL; PP is not cash; Payout Balance withdrawal is Stage-2 gated; no hidden revenue; `SECURITY.md`. `?/auth`,`?/database design`→generated + tested.
 
 ---
 
@@ -589,20 +625,20 @@ No service-role in client; no provider key to client; no model key to client; RL
 * **Consent** stored + revocable; **promotional opt-out**; **notification consent**; **location minimization + manual fallback + live-only-while-open + PRIVACY_EVENT**; **no PII in logs**. 
 * **DSR:** access, rectification, erasure, portability, objection; **`dsr-process`**. 
 * **Account deletion / anonymization:** `account-delete` removes **all map points + personal data** + PDPL; **financial append-only retained as lawfully required + anonymized; no PII**; `PRIVACY_EVENT`. 
-* **Retention** policy; **audit**; **no PII revenue**; **PDPL 2020; ECA; ETA-visible POF; CBE noted; no e-money MVP.** 
-* **Cashback in-app no withdrawal MVP; prepaid ledger; no hidden revenue; `?/auth`→wired.**
+* **Retention** policy; audit; no PII revenue; PDPL 2020; ECA; ETA-visible POF; licensing and partner gates follow Phase 3 v2.
+* PP is a virtual item, not cash; Payout Balance is a separate EGP entitlement; withdrawal remains Stage-2 gated under Phase 3 v2.
 
 ---
 
 # 10. Operational Runbook (docs/runbook.md; concise; you run + I help)
 
 * **Setup:** WSL2+Docker (App B); `npm ci`; `supabase start`; `supabase db reset`; `gen types`; `.env`; `supabase functions serve`; `npm run dev`. 
-* **Migrations:** `supabase migration new`, `db diff`, review, `db lint`, `db reset`, commit, `db push`; **never hand-edit prod; append-only financial; test.** 
+* **Migrations:** create and review migration, `db lint`, apply to local/staging, test, commit, then promote to production; never hand-edit production. Financial corrections use the current phase-defined compensating-event rules; schema rollback is not assumed safe.
 * **Auth:** Supabase dashboard + `auth-callback`; roles; **no service-role in client.** 
 * **Secrets:** `supabase secrets set`, Vault, GitHub secrets, EAS, Cloudflare; `.env.example`. 
-* **CI/CD:** workflows App I; staging→prod; EAS; Cloudflare; `supabase db push`+`functions deploy`. 
-* **Deploy staging/prod; rollback** (revert migration via compensating; previous EAS channel; Cloudflare rollback; `supabase db push` prior). 
-* **Backups/DR:** Supabase automated + PITR; restore test; **append-only financial retained; no data loss; no silent overwrite.** 
+* **CI/CD:** workflows App I; staging→prod; EAS; Cloudflare Workers; Supabase migrations/functions; worker image and queue configuration.
+* **Deploy staging/prod; rollback** (previous EAS channel; Cloudflare deployment rollback; worker image rollback; database forward-fix or reviewed recovery plan—never blindly push an old schema).
+* **Backups/DR:** Confirm the selected production plan's backup/PITR guarantees; configure encrypted backups and independent recovery access; execute and record restore drills against the defined RPO/RTO. Append-only financial records are retained only as required by the authoritative retention policy.
 * **Monitoring:** Sentry + Supabase + logs + correlation + runbook on incident; **no PII.** 
 * **Payment incident:** unknown→unresolved until verified; reconcile; **no dup; no partial; compensating; `?/database design`,`?/triggers`,`?/REST`,`?/auth`→generated + tested.** 
 * **PDPL DSR.** 
@@ -615,12 +651,12 @@ No service-role in client; no provider key to client; no model key to client; RL
 ```text
 [ ] separate `aura` git repo; structure §2; Node22; pnpm/npm workspaces; strict TS; ESLint/Prettier; .gitignore; .env.example; SECURITY.md; ADR
 [ ] scaffold apps/consumer (Expo) + apps/business (SvelteKit+Cloudflare) + packages/@aura/core + packages/supabase + design-tokens + config
-[ ] supabase init/start; apply migrations (App C); seed; gen types; db lint; RLS tests; **`?/database design`,`?/RLS`,`?/triggers`,`?/views`,`?/functions`,`?/PostgreSQL`→generated + tested**
+[ ] supabase init/start; translate Phase 5.1 v2 into reviewed migrations (Appendix C is historical only); seed; gen types; db lint; RLS tests; **`?/database design`,`?/RLS`,`?/triggers`,`?/views`,`?/functions`,`?/PostgreSQL`→generated + tested**
 [ ] Supabase Auth + roles + `auth-callback` + secure-store + SSR + guards; no client service-role; `?/auth`→wired
 [ ] Edge Functions `_shared` + inventory; `paymob-webhook`; `apply_verified_payment`; `supabase functions serve/deploy`; `?/REST`,`?/functions`,`?/auth`,`?/triggers`,`?/database design`→generated + tested
 [ ] pg_cron 24h sweep + presence + recon; pgvector HNSW; PostGIS GiST
 [ ] Paymob sandbox server-only; HMAC; idempotent; `?/REST`,`?/auth`→wired; no client secret
-[ ] CI workflows App I; secrets; staging→prod; EAS; Cloudflare; Supabase `db push`+`functions deploy`; `?/Docker`,`?/WSL2`→commands + managed alt
+[ ] CI workflows App I; secrets; staging→prod; EAS; Cloudflare; Supabase migrations/functions; durable queue + worker deployment; restore drill; `?/Docker`,`?/WSL2`→commands + managed alternative
 [ ] PDPL; append-only; no withdrawal MVP; no hidden revenue; no multi-attribution; integer piasters; UTC; UUID; RLS; no PII in logs
 [ ] Phase-8 + Phase-3.1 consistent; `??` SvelteKit/RN+Expo/TS/Supabase/PostgreSQL/Figma/AI-agents/n8n/image-gen/STT-TTS/Premiere/After-Effects used
 [ ] testing; security; perf; observability; backups; runbook; pilot; app store; portfolio/demo
@@ -630,11 +666,11 @@ No service-role in client; no provider key to client; no model key to client; RL
 
 # 12. Phase 7.3 Boundary & Locked Outcome
 
-Phase 7.3 locks **repository structure + infrastructure + complete ready-to-run setup.** Not every generated line (full migrations/functions are pasted/run at scaffold; appendices are starters; `package.json` pins resolved at scaffold; exact secret values in env, not here). 
+Phase 7.3 locks the repository structure, production topology, environments, and operational controls. It does **not** make the legacy SQL appendices a deployable schema; generate and review current migrations from Phase 5.1 v2. Pin tool and dependency versions when the application repository is scaffolded; keep actual secret values in managed secret stores.
 
-> **Separate `aura` monorepo (RN+Expo+TS `apps/consumer` + SvelteKit+Tailwind+TS `apps/business` + `@aura/core` + `@aura/supabase` + `@aura/design-tokens` + `@aura/config` + `supabase/` migrations+RLS+functions+Edge Fns+seed+tests + `.github/workflows` + docs/ADR + env + secrets); Supabase local + managed Dev/Staging/Prod; complete migrations + RLS + auth + functions/triggers/views + pg_cron + pgvector + PostGIS; Edge Functions inventory + `paymob-webhook`; GitHub Actions CI/CD + EAS + Cloudflare + Supabase; PDPL; append-only integer-piaster finance; no e-money MVP; no service-role-in-client; no hidden revenue; production-grade + portfolio-ready; you build + I generate.**
+> **Separate `aura` monorepo (RN+Expo+TS consumer + SvelteKit console + stateless worker + shared TypeScript packages + reviewed Phase-5.1-v2 migrations/RLS/functions/tests); managed Supabase Dev/Staging/Prod; Cloudflare Workers/CDN/WAF; transactional outbox + durable queue; private object storage + approved CDN derivatives; GitHub Actions + EAS + observability + backup/restore runbooks; PDPL; no service-role in client; production readiness demonstrated by performance tests, recovery drills, and security checks.**
 
-**You can now create the separate `aura` repo and scaffold** (§2 + Appendix A Phase 7.2 + App C) **and run it.** Next implementation order in **Phase 7.2**; then build slices. Say the word to generate the literal `package.json`, full remaining migrations, complete CI files, `eas.json`, `wrangler.toml`, `.env.example`, `.gitignore`, `README`, `SECURITY.md`, runbook, or any specific Edge Function.
+Use Phase 7.2 for the ordered implementation sequence. Before production, select the managed queue/worker provider and deployment region through an ADR, verify latency and legal/data-residency requirements, and demonstrate backup restoration against defined recovery objectives. Track B's detailed walkthrough remains unchanged.
 
 ---
 

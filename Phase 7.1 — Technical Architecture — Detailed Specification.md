@@ -8,6 +8,8 @@
 **Next Phase:** Phase 7.2 — Technical Implementation Roadmap
 **Followed By:** Phase 7.3 — Repository & Infrastructure Setup
 
+> **v2 alignment note (December 20, 2026):** This architecture document predates the PP-Integrated, Virtual Items Policy Edition. Architectural principles (server authority, modular monolith, one canonical database, RLS, integer-piaster append-only ledger, idempotency, provider abstraction) remain current, but every financial/domain example below that mentions **referral functions/roles/tables, five logical ledgers, `prepaid_accounts`, the EGP 20,000 cap, old chat-gift/donation fee percentages, or MVP withdrawal** is **superseded by Phase 3 v2 and Phase 5.1 v2**. Required replacements include: six logical ledgers (User Reward, Merchant, Platform + Payment Clearing, Tax, PP, Payout Balance); PP three-class/lot accounting and Payout Balance origin-lot ledger; pair Promo Window state; gift/donation conversion at the default 50% all-in commission with 72h escrow / 7-day donation decline and Stage-2-only Payout withdrawal; no referral role, function, table, or event; Purchased PP (`PURCHASED_PP`) and virtual card POS as Stage-2 licensing-gated features. Where conflicts remain, **Phase 3 v2 and Phase 5.1 v2 prevail**; rebuild the financial schema/functions from Phase 5.1 v2 before implementation.
+
 ---
 
 # 1. Purpose
@@ -20,8 +22,8 @@ This document is written for a **solo full-stack TypeScript builder** and explic
 
 # 2. Architectural Principles (carried from Phase 7 + Phases 1/3/5/8)
 
-1. **Server authority / financial source of truth.** Clients (React Native + Expo; SvelteKit) are presentation. Authoritative outcomes (payment success, transaction, reward, referral, settlement, ledger, map presence, 24h-active, chat-gift, donation) are decided server-side on **Supabase/PostgreSQL** + verified provider events. **"Client Applications Are Not Financial Authorities."**
-2. **Modular monolith.** Single Supabase/PostgreSQL app; clear domain boundaries; **no microservices** initially; no premature distributed infra. Extract only on measured pressure.
+1. **Server authority / financial source of truth.** Clients (React Native + Expo; SvelteKit) are presentation. Authoritative outcomes (payment success, transaction, PP, Payout Balance, settlement, ledger, map presence, 24h-active, gift, donation) are decided server-side on **Supabase/PostgreSQL** + verified provider events. **"Client Applications Are Not Financial Authorities."**
+2. **Modular monolith with an async boundary.** Supabase/PostgreSQL owns business state; one stateless worker deployment processes durable queued jobs. No microservice fleet initially; extract only on measured pressure or isolation requirements.
 3. **One canonical database.** PostgreSQL (+PostGIS+pgvector); no second source of truth; Supabase manages infra.
 4. **Provider-abstracted integrations.** `PaymentProvider`, `MapProvider`, `AIProvider`, `NotificationProvider`, `StorageProvider`; domain never depends on Paymob/MapTiler/OpenAI/Firebase directly; provider swap = adapter, not redesign (Phase 7 §110; Phase 3.3 openness).
 5. **RLS is the security boundary.** `ENABLE ROW LEVEL SECURITY` on every table; least privilege; `auth.uid()`; `SECURITY DEFINER` functions hardened (`search_path`); **service-role key server-side only, never in client.**
@@ -29,7 +31,7 @@ This document is written for a **solo full-stack TypeScript builder** and explic
 7. **Idempotency everywhere** (webhooks, financial events, claims, chat-gift, donations, 24h sweep).
 8. **Entertaining-first + commerce pay-through.** Phase 1 loop; Phase 8 map-first people layer is a **first-class domain**, not an add-on; commerce is opt-in "Link."
 9. **Privacy & PDPL 2020.** Minimal location; **live location only while app open**; **PRIVACY_EVENT** accounting (Phase 3 Appendix I); consent; DSR; account deletion removes points + data; no PII in logs; no e-money withdrawal MVP (Phase 3.1 #072).
-10. **Observability before scale.** Traceable lifecycle for Payment/Order/Transaction/Reward/Referral/Settlement/AI/Advertising/people-presence.
+10. **Performance and recovery are explicit.** Trace user-visible latency across map, API, realtime, and media paths; trace Payment/Order/Transaction/PP/Payout/Settlement/AI/Advertising/presence; define backup and restore objectives before production.
 11. **Type-safe end to end.** Strict TS; Zod at trust boundaries; `supabase gen types`; shared `@aura/core`; **no `any`.**
 12. **Open + swappable.** `MapProvider`/`PaymentProvider`/`AIProvider`; no client model keys; **no claim of proprietary lock-in; user owns data + code.**
 
@@ -50,20 +52,20 @@ This document is written for a **solo full-stack TypeScript builder** and explic
                               @aura/core (TypeScript + Zod + generated types)
                                        ▼
                      ┌────────────────────────────────────────────┐
-                     │                 SUPABASE                    │
+                     │            MANAGED SUPABASE                 │
                      │ Auth · PostgreSQL+PostGIS · RLS · Storage  │
-                     │ Realtime · Edge Functions (TS) · Cron       │
-                     │ pgvector · Vault · Database API            │
-                     └────────────────────────────────────────────┘
-                                       │
-          ┌───────────────┬────────────┼───────────────┬─────────────────────┐
-          ▼               ▼            ▼               ▼                     ▼
-     MapTiler        Paymob       OpenAI          Expo Push          n8n (optional)
-    (map/geocode)  (payments)    (AI; AIProvider) → FCM + APNs     (workflow; behind backend)
-          │               │            │               │                     │
-          └───────────────┴────────────┴───────────────┴─────────────────────┘
-                                       ▼
-                                   Sentry  (observability; RN + SvelteKit + Edge Functions)
+                     │ Realtime · Edge Functions · Cron · Vault   │
+                     └──────────────┬─────────────────────────────┘
+                                    │
+                          PostgreSQL transaction + outbox
+                                    │
+                             Durable queue
+                                    │
+                      Stateless worker containers
+                                    │
+                     Paymob · MapTiler · OpenAI · Expo/FCM/APNs
+                                    │
+                          Sentry + platform observability
 ```
 
 External services sit **behind adapters**; none is a hidden critical dependency (Phase 7 §91–§93).
@@ -118,11 +120,11 @@ aura/
 - **SvelteKit** file routing + **SSR**; **`@supabase/ssr`**; **role guards**; server `+page.server` loads + form actions calling Supabase/Edge Functions.
 - **Server-authoritative financial views**; read-only ledger views; **no client financial writes**.
 - **Same `@aura/core`** + generated types + RLS; **Cloudflare Pages/Workers**; **svelte-i18n**; Sentry SvelteKit; `maplibre-gl` admin map optional.
-- Business lifecycle JOIN→BUILD→ACTIVATE→DISCOVER→CONVERT→RETAIN→OPTIMIZE; activity/catalog/orders/finance/analytics/campaigns/referral/team/AI/people-activity/settings (Phase 6.1).
+- Business lifecycle JOIN→BUILD→ACTIVATE→DISCOVER→CONVERT→RETAIN→OPTIMIZE; activity/catalog/orders/finance/analytics/campaigns/team/AI/people-activity/settings (Phase 6.1).
 
 ## 5.3 What clients may NOT do
 
-Determine payment success, transaction completion, reward/referral payout, settlement, ledger state, **map presence truth**, **24h-active truth**, **chat-gift/donation settlement**, business-role escalation; write service-role secret; expose provider keys; bypass RLS; call model APIs directly. (Phase 7 §2.4; §19; §20.2.)
+Determine payment success, transaction completion, reward entitlement, settlement, ledger state, **map presence truth**, **24h-active truth**, **gift/donation settlement**, business-role escalation; write service-role secret; expose provider keys; bypass RLS; call model APIs directly. Referral attribution is non-financial analytics only. (Phase 7 §2.4; §19; §20.2.)
 
 ---
 
@@ -131,22 +133,24 @@ Determine payment success, transaction completion, reward/referral payout, settl
 ## 6.1 Layers
 
 ```text
-Supabase Edge Functions (TS)   → privileged server logic, provider adapters, webhooks, orchestration
+Supabase Edge Functions (TS)   → short authenticated APIs, provider adapters, verified webhooks
         │
         ▼
 PostgreSQL functions (SQL)     → atomic transactions, ledger posting, invariants, triggers, views
         │
         ▼
 PostgreSQL + PostGIS + pgvector + RLS  → canonical data + access boundary + geospatial + vector
+        │
+        └── transactional outbox → durable queue → stateless workers for long-running work
 ```
 
-**Modular monolith**; clear domains; **no separate microservice fleet.**
+**Modular monolith**; clear domains; one worker deployment for durable async tasks, not a separate microservice fleet. Edge Functions handle short request lifetimes; they do not own durable work or authoritative state outside PostgreSQL.
 
 ## 6.2 Domain Boundaries (Phase 1 §22 + Phase 8 + Phase 3.1)
 
 ```text
 Identity · Businesses · Locations · Activities · Catalog · Discovery · Commerce · Payments
-Rewards · Referrals · Social / Entertainment (Phase 8 people-story, circles, follows, likes, presence)
+Rewards / PP · Payout Balance · Social / Entertainment (people-story, circles, follows, likes, presence)
 Notifications · Analytics · Advertising · Subscriptions · AI · Risk · Tax/Finance · Compliance & Privacy
 ```
 
@@ -170,7 +174,7 @@ Each domain: own tables; explicit contracts; **no cross-domain PII leakage**; **
 
 ## 7.2 Core table groups (schema scaffolded in Phase 7.3; shapes here)
 
-**Identity/Auth:** `profiles` (`id`→`auth.users`, display, avatar, locale, `role`, `verified`, `created_at`), `user_devices`, `consent`, `data_subject_request`, `privacy_event` (Phase 3 Appendix I: `VISIBILITY_CHANGE|ACTIVE_EXPIRY`, `point`, `consent_action`, `timestamp`).
+**Identity/Auth:** `profiles` (`id`→`auth.users`, display, avatar storage path, locale, timestamps; no client-controlled authorization role or verification flag), `user_devices`, `consent`, `data_subject_request`, `privacy_event` (Phase 3 Appendix I: `VISIBILITY_CHANGE|ACTIVE_EXPIRY`, `point`, `consent_action`, `timestamp`). Public profile discovery uses an explicitly scoped view/RPC; direct profile rows remain private by default.
 
 **Businesses:** `businesses` (id, owner, name, category C1–C11 + individual 0.70×, hours, `location`, `visible`, `verified`, ETA-visible, `created_at`), `business_members` (role staff/admin; RLS), `business_settings`, `catalog_items`, `activities` (Offer/Event/Product/Service/Booking/other + lifecycle DRAFT→PUBLISHED→ACTIVE→EXPIRED/SUSPENDED + claim limits + eligibility), `locations`.
 
@@ -181,19 +185,19 @@ Each domain: own tables; explicit contracts; **no cross-domain PII leakage**; **
 * `likes`, `story_views`, `story_taps`, `shares`, `comments`.
 * `map_circles` derived view (active-post count → border segments; dots overflow `>3`; `MAX_BORDER_SEGMENTS~3`; profile pic/emoji).
 * **No infinite scroll** contract (Phase 3 §32); `PRIVACY_EVENT`.
-* `chat_threads`, `chat_messages`, `chat_gifts` (Phase 3.1 §37; **verified-follower tier** 0 free <1k; 1k–1,999→5; 2k–3,999→10; 4k–7,999→15; ≥8k→20 EGP; one fee per chat start; money flow viewer→fee→recipient; **Aura % retained**; prepaid instrument; **no e-money withdrawal MVP**).
-* `streams`, `donations` (Phase 3.1 §38; **user-chosen amount**; viewer→donation→streamer; **Aura % retained**; prepaid; min-donation flag; anti-abuse caps flag; `Platform %`).
+* `chat_threads`, `chat_messages`, `chat_gifts`, `donations`, and PP escrow/conversion records follow Phase 3 v2 and Phase 5.1 v2: PP lots are consumed in the defined order, gifts use 72-hour escrow, donations have a 7-day decline window, conversion credits a separate Payout Balance, and withdrawal is Stage-2 gated.
+* `streams`, `donations`: model stream metadata and donation state; PP conversion, fees, escrow, and Payout Balance credit must follow Phase 3 v2 and Phase 5.1 v2. Do not use a prepaid cash wallet or duplicate financial rules here.
 
 **Commerce:** `carts`, `orders` (CREATED→PAYMENT_PENDING→PAID→COMPLETED→SETTLED + FAILED/REFUNDED/CHARGEBACK/ADJUSTED), `order_items`, `transactions`, `bookings`, `redemptions`, `claims` (claim-limit; concurrency-safe), `inventory`, `fulfillment`.
 
-**Payments (Paymob + PaymentProvider):** `payments`, `payment_intents`, `payment_provider_events` (**idempotent**, raw + verified, HMAC-checked, `request_id`/`provider_reference`), `refunds`, `chargebacks`, `settlements`, `gateway_fees` (pass-through; Phase 7 §98), `prepaid_accounts` (Phase 3.1 Semi-Open Prepaid Card; **no withdrawal MVP**; ledger-backed).
+**Payments (Paymob + PaymentProvider):** `payments`, `payment_intents`, `payment_provider_events` (idempotent, verified signature/HMAC, `request_id`/`provider_reference`), `refunds`, `chargebacks`, `settlements`, and gateway-fee reconciliation. Do not model PP as a cash wallet or use the retired `prepaid_accounts` example.
 
-**Financial (Phase 3; Phase 1 §14; Phase 3.1):** `ledger` (append-only, `BIGINT` piasters, `payment_channel`, `reversal_of`, `idempotency_key`, `request_id`, `operation_id`, `transaction_id`, `order_id`, `provider_reference`, `event_id`, `timestamp`), `ledger_accounts`, derived **views**. Five logical ledgers + Payment Clearing sub-ledger; also Chat Gift + Stream Donations revenue + prepaid (Phase 3.1); Platform Ledger + User Reward + Merchant + Referral + Tax.
+**Financial (Phase 3 v2; Phase 5.1 v2 authoritative):** append-only integer-piaster financial events and six logical ledgers: User Reward, Merchant, Platform (with Payment Clearing), Tax, PP, and Payout Balance. PP classes/lots, reserve/escrow, Payout origin lots/holds, and pair Promo Window state must follow Phase 5.1 v2. No Referral Ledger or transaction-level referral liability exists.
 
 **Economics (Phase 3 + 3.1; server-authoritative; integer):**
-* **POF category ladder C1–C11** (8.5→2.5%); **individual 0.70×**; no welcome rate; no volume tier; **Guardrail A** per-category floor (≥) + **Guardrail B** platform-funded ≤50% POF; stricter wins; auto-reduce bonus; **ETA-visible** POF; cashback **CEM tiered** + **monthly EGP 20,000** + inactivity 24-mo; cashback in-app only no withdrawal; **integer piasters**; full breakdown to merchant; **no hidden revenue**; ledger-backed.
-* **Referrals:** single global MVP tier; first-N/time window; merchant match **0% default** opt-in 50/75/100; platform subsidy; caps; clawbacks on refund/reversal/chargeback/fraud; **separate from `follows`**.
-* **Rewards:** cashback server-calculated; idempotent; clawback; no silently negative transaction; **people-presence/follows/likes are NOT money** (unless Phase 8 chat-gift/donation which are separate ledger revenue).
+* Economics are governed by Phase 3 v2 and Phase 5.1 v2: category POF, tiered CEM, card-funded cashback, per-user anti-fraud ceiling, pair-specific Promo Windows, guardrails A–D, PP classes/lots, Payout Balance, gift escrow, and donation decline handling. The former EGP 20,000 monthly cap is retired.
+* **Attribution:** referral/invite codes, if retained, are non-financial analytics only. No referrer role, payout, referral commission, or Referral Ledger.
+* **Rewards:** PP is server-calculated; events are idempotent and reversible only under the published rules; **people-presence/follows/likes are not financial events**. Gifts/donations convert through the PP/Payout Balance flow, not through a prepaid cash wallet.
 
 **Notifications:** `notifications`, `device_tokens`, `notification_preferences`, `consent`. **Analytics:** `events` (first-party; canonical; no PII), derived views. **Advertising:** `campaigns`, `ad_budgets`, `ad_events`, `sponsorships` (separate from organic; visibly labeled; Phase 3.1; **no POF exemption for ads**). **Subscriptions:** `subscriptions`, `entitlements`, `billing_events`. **AI:** `ai_usage`, `ai_sessions`, `ai_knowledge`, `embeddings` (pgvector; business-scoped; no cross-business; **metered**). **Risk:** `risk_events`, `fraud_flags`, `rate_limits`. **Compliance:** `audit_log`, `privacy_event`, `consent`, `data_subject_request`, `retention`.
 
@@ -207,8 +211,8 @@ Phase 8 entertainment and commerce share the **same map + PostGIS + Supabase**, 
 
 ## 8.1 Authentication (Supabase Auth)
 
-* **Supabase Auth**; consumer + business + staff; email/OTP/social; **JWT**; session; **secure-store** (mobile) + **SSR** (SvelteKit); **`auth.uid()`**.
-* **Roles:** `consumer`, `business`, `staff`, `admin`, `referrer`. **Business membership** (`business_members`) for staff.
+* **Supabase Auth** authenticates accounts using the enabled email/OTP/social providers; **JWT**; session; **secure-store** (mobile) + **SSR** (SvelteKit); **`auth.uid()`**.
+* Consumer is the default account experience, not a client-editable authorization role. Business ownership is `businesses.owner_id`; staff access comes from `business_members`. Platform-admin authority must use trusted server-managed claims/policies, never user metadata or profile fields. Referral attribution does not create a role.
 * Skill `?/auth` → **I generate auth wiring + callbacks + RLS; you review; no client service-role.**
 
 ## 8.2 Authorization (two layers; Phase 7 §19)
@@ -265,9 +269,8 @@ payment-intention            # create Paymob intention (server); safe checkout i
 paymob-webhook               # verify HMAC; idempotent; reconcile; ledger; no dup
 order-create · order-confirm · fulfillment-confirm · redemption-confirm
 reward-calculate · cashback-credit · reward-clawback · settlement-create · refund-apply
-referral-attribute · referral-payout · referral-clawback · match-apply
-chat-gift                    # Phase 3.1 §37 verified-follower tier; prepaid; ledger; idempotent
-donation                     # Phase 3.1 §38 user-chosen; prepaid; ledger; idempotent
+chat-gift                    # PP debit + escrow + conversion policy; idempotent
+donation                     # PP debit + provisional Payout Balance + decline window; idempotent
 subscription-* · entitlement-check · billing-event
 campaign-launch · ad-budget-authorize · ad-delivery · sponsored-rank-separate
 notification-send · notification-preference
@@ -286,31 +289,31 @@ admin-* (guarded)
 
 # 11. PostgreSQL functions / triggers / views (SQL; I generate; you run + test)
 
-* **Functions:** `set_updated_at`, `post_ledger(...)` (atomic; `SELECT FOR UPDATE`/advisory lock; idempotent), `set_story_active`, `sweep_24h_active`, `sweep_presence`, `recompute_followers`, `recompute_likes`, `recompute_active_posts`, `visible_points`, `pof_calculate`, `cashback_calculate`, `guardrail_check`, `referral_calculate`, `chat_gift_calculate`, `donation_calculate`, `concurrency_claim`, `audit`, `dsr_anonymize`, `account_delete`. 
+* **Functions:** `set_updated_at`, `post_ledger(...)` (atomic; `SELECT FOR UPDATE`/advisory lock; idempotent), `set_story_active`, `sweep_24h_active`, `sweep_presence`, `recompute_followers`, `recompute_likes`, `recompute_active_posts`, `visible_points`, Phase 5.1 v2 financial and PP operations, `pof_calculate`, `cashback_calculate`, `guardrail_check`, `gift_convert`, `donation_finalize`, `concurrency_claim`, `audit`, `dsr_anonymize`, `account_delete`. No referral payout/calculation function.
 * **Triggers:** `updated_at`, `audit_log`, `recompute_counts` (follows/likes/active-posts), `ledger-immutable` (no UPDATE/DELETE on append-only), `24h-active`. 
-* **Views:** `ledger_*` (per logical ledger + clearing + chat-gift + donations + prepaid), `map_circles`, `visible_points`, `business_analytics`, `people_engagement`, `settlement_summary`. 
+* **Views:** `ledger_*` (six logical ledgers, Payment Clearing, PP lots, Payout Balance, gifts/donations), `map_circles`, `visible_points`, `business_analytics`, `people_engagement`, `settlement_summary`.
 * **pg_cron** schedules. **`pgvector` HNSW.** **PostGIS GiST.** (Skill `?/database design`,`?/views`,`?/triggers` → generated + tested; prefer app+Edge Functions over intricate triggers where practical, keep RLS.) **Tests.**
 
 ---
 
-# 12. Financial Architecture (Phase 3 + 3.1; server-authoritative; integer)
+# 12. Financial Architecture (Phase 3 v2 + Phase 5.1 v2; server-authoritative; integer)
 
 ## 12.1 Ledger
 
-* **Append-only** `ledger`; `BIGINT` piasters; **no UPDATE/DELETE**; corrections = **new compensating** entries; `reversal_of`; **idempotency**; `payment_channel`; `request_id/operation_id/transaction_id/order_id/provider_reference/event_id/timestamp`. 
-* **Five logical ledgers** + **Payment Clearing sub-ledger** + **Chat Gift Revenue** + **Stream Donations Revenue** + **prepaid** (Phase 3.1; Phase 1 §14). **Aura Platform Ledger** retains fee; provider pass-through separate. **No revenue attributed to multiple sources.** **PDPL.**
+* Six logical ledgers (User Reward, Merchant, Platform + Payment Clearing, Tax, PP, Payout Balance), as defined in Phase 5.1 v2. Each ledger is append-only where specified; monetary values use `BIGINT` piasters; corrections use compensating entries; every operation carries an idempotency key and correlation identifiers.
+* PP classes/lots, reserve/escrow, Payout Balance origin lots/holds, and pair Promo Window state must follow Phase 3 v2 and Phase 5.1 v2. No Referral Ledger or transaction-level referral liability exists.
 
 ## 12.2 Transaction boundaries (PostgreSQL `BEGIN/COMMIT` + advisory lock + `SELECT FOR UPDATE` + idempotency key)
 
 ```text
-commerce transaction: order + payment(verified webhook) + transaction + reward + referral + ledger + inventory/claim — atomic; else rollback; no partial; no negative guardrail; no dup
-chat-gift: verified-follower tier + prepaid debit + fee + recipient credit + Aura% + ledger — atomic; idempotent
-donation: user-chosen + prepaid debit + donation + streamer credit + Aura% + ledger — atomic; idempotent
-refund/chargeback: reverse POF + VAT + cashback + referral + match + subsidy + bonus + (chat-gift/donation) — compensating; idempotent
-settlement: provider actual + clearing + pass-through gateway + POF + tax — reconciled
+commerce transaction: order + verified payment + transaction + PP reward + financial ledger + inventory/claim — atomic; idempotent
+gift: PP lots → escrow → finalized conversion → Payout Balance + commission; decline/timeout restores the original PP lots
+donation: PP lots → provisional Payout Balance; decline within 7 days reverses conversion and restores original PP lots
+refund/chargeback: reverse applicable POF + VAT + cashback/PP + gift/donation conversion effects — compensating; idempotent
+settlement: provider actual + Payment Clearing + pass-through fees + POF + tax — reconciled
 ```
 
-**Concurrency tested** (claim limit, inventory, webhook replay, reward credit, refund, referral, campaign budget, settlement, chat-gift, donation, 24h sweep, follow). (Phase 7 §81.)
+**Concurrency tested** (claim limit, inventory, webhook replay, PP credit/spend, refund, campaign budget, settlement, gift escrow, donation decline/finalization, outbox delivery, 24h sweep, follow). (Phase 7 §81.)
 
 ## 12.3 Payment flow (Paymob + PaymentProvider; Phase 7 §27–§32; Phase 1 §13)
 
@@ -320,7 +323,7 @@ Backend(Edge Fn) → Create Payment Intention → Safe checkout → Client prese
 Frontend Result = UX signal; Verified Webhook/Callback = Payment Authority
 ```
 
-**No frontend payment truth.** **Paymob secret server-side.** **No artificial gateway markup; actual provider fees recorded + passed through** (Phase 7 §33; §98). **Prepaid instrument ledger-backed; no e-money withdrawal MVP; Paymob/PSP for payments; CBE noted; no direct card issuance MVP.** **POF ETA-visible + taxable separate supply (Phase 3.1 #088); cashback in-app no withdrawal; no PII revenue.**
+**No frontend payment truth.** **Paymob secret server-side.** Actual provider fees are recorded and treated according to Phase 3. **PP is not a cash wallet; Purchased PP and Payout withdrawal are Stage-2 gated.** **POF and tax handling follow Phase 3 v2; no PII revenue.**
 
 ## 12.4 Economics invariants (server-enforced; Phase 3; Phase 3.1)
 
@@ -331,10 +334,10 @@ POF category ladder + individual 0.70×; Guardrail A + B; stricter; auto-reduce;
 # 13. Concurrency, Transactions & Data Integrity
 
 * **Atomic PostgreSQL transactions**; `SELECT FOR UPDATE`; `pg_advisory_xact_lock`; unique constraints; idempotency keys; `SERIALIZABLE`/retry where needed. 
-* **Claim limits + inventory + campaign budget + settlement + reward credit + referral + chat-gift + donation** concurrency-safe; **no impossible state under concurrency** (Phase 7 §81). 
+* **Claim limits + inventory + campaign budget + settlement + PP credit/spend + gift escrow + donation finalization** concurrency-safe; **no impossible state under concurrency** (Phase 7 §81).
 * **Append-only financial**; **no silent overwrite** (Phase 1 §14.1; Phase 3; Phase 7 §63). 
 * **Optimistic concurrency** client-side + server authority. 
-* **Outbox pattern** recommended for reliable events → async (notifications/analytics/recon) + **realtime**; **no event loss**; `pg_cron` + retry; **idempotent consumers.** 
+* **Transactional outbox** is required for reliable post-commit events. Queue consumers handle notifications, media processing, analytics aggregation, and reconciliation; retries, dead-letter handling, and idempotent consumers prevent lost or duplicate side effects.
 * **24h-active sweep** idempotent + scheduled. 
 * **Skill `?/database design`,`?/triggers` → generated + tested.**
 
@@ -342,10 +345,10 @@ POF category ladder + individual 0.70×; Guardrail A + B; stricter; auto-reduce;
 
 # 14. Realtime & Synchronization
 
-* **Supabase Realtime** (Postgres changes, Broadcast, Presence) where it improves UX: live order/status, notifications, dashboards, booking availability, **people-on-map presence + story updates + circle counts + follow**, **24h-active**. 
+* **Supabase Realtime** (Postgres changes, Broadcast, Presence) for bounded product events: order status, notification badges, dashboards, booking availability, story updates, circle counts, and low-frequency presence. It is not a durable queue or high-frequency location transport.
 * **Realtime ≠ canonical financial DB**; clients refetch/verify authoritative state; **RLS applies.** 
 * **Live location only while app open** (Phase 8 §8.2.2; Phase 3 §33.3). **Not** realtime financial source. 
-* **Offline:** safe reads; connectivity for money + presence-critical. **Caching:** TanStack + Zustand; **conservative financial**; no Redis MVP. (Phase 7 §60–§62.)
+* **Offline:** safe reads; connectivity for money + presence-critical. **Caching:** TanStack + Zustand; conservative financial data; no Redis MVP. Realtime messages invalidate or update cache; clients refetch authoritative records. (Phase 7 §60–§62.)
 
 ---
 
@@ -358,7 +361,8 @@ POF category ladder + individual 0.70×; Guardrail A + B; stricter; auto-reduce;
 * **Map zoom engagement filtering:** zoomed-out high-engagement; zoomed-in more + lower thresholds. 
 * **24h-active sole presence** + **follow-persistence (followed + no active posts)** + **unfollow** + **no 7-day TTL** + **live location only while app open** + **PRIVACY_EVENT** + **account deletion removes points.** 
 * **No infinite scroll** + no-tiredness auto-pause etc. (Phase 3 §32.) 
-* **Cost:** clustering, viewport, cached styles, server geo filter, controlled reverse geocode, debounced, **circle/zoom batching**; MapTiler request budget. **PostGIS GiST.**
+* **Fast-map path:** query only the visible viewport; PostGIS `ST_DWithin` + GiST and bounded result sets; use server clustering/vector tiles when profiling warrants it; batch circle/zoom updates; cache map styles and public tiles; debounce search/reverse geocoding; lazy-load story media; preserve viewport on return. Measure query, render, tile, and end-to-end tap-to-preview latency on representative devices and Egypt-facing networks.
+* **Privacy:** live coordinates are shared only while the app is open; minimize discovery location, enforce RLS/authorization, and expire transient presence according to Phase 3/8.
 
 ---
 
@@ -366,7 +370,7 @@ POF category ladder + individual 0.70×; Guardrail A + B; stricter; auto-reduce;
 
 ```text
 Map (person circle + business pin) → optional Link → Business/Activity → Select → Checkout → PaymentProvider(Paymob)
-→ Verified Webhook → Transaction → Reward + Referral → Ledger → Fulfillment → Business Analytics
+→ Verified Webhook → Transaction → PP reward + financial ledger → Fulfillment → Business Analytics
 ```
 
 * Commerce is **opt-in**; entertainment default; **Link** bridge. **Business pin vs person circle separate; business Activities vs People Activity separate; commerce revenue vs people revenue separate.** 
@@ -383,17 +387,17 @@ PaymentProvider
 ├── createPaymentIntent() · getPaymentStatus() · handleWebhook() · refundPayment()
 ├── createRecurringAgreement() · cancelRecurringAgreement() · reconcilePayment()
 ```
-**PaymobAdapter initial** (Egypt); **`Subscription → BillingProvider → PaymentProvider`; Aura owns entitlements.** **Prepaid instrument** (Phase 3.1); no withdrawal MVP; no e-money; **Semi-Open Prepaid Card / CBE-licensed Stage-2 noted, not MVP**; **no hidden revenue.**
+**PaymobAdapter initial** (Egypt); **`Subscription → BillingProvider → PaymentProvider`; Aura owns entitlements.** PP and Payout Balance follow Phase 3 v2; Purchased PP, virtual card POS, and payout withdrawal are Stage-2/legal gates.
 
 ---
 
 # 18. Notifications Architecture
 
 ```text
-Event → Backend Decision → Notification Record (DB) → Push Service → Expo Notifications → FCM (Android) + APNs (iOS) → Device
+Business Transaction → Transactional Outbox → Notification Worker → Notification Record (DB) → Expo/FCM/APNs → Device
 ```
 
-**Expo Notifications**; FCM/APNs credentials via EAS; **server-side** decisions; **persisted**; **consent/opt-out**; transactional vs promotional (PDPL); **no PII in push**; **deep links.** Optional **n8n** behind backend (you `??`); not second backend. (Phase 7 §25–§26.)
+**Expo Notifications**; FCM/APNs credentials via EAS; server-side decisions; persisted; consent/opt-out; transactional vs promotional (PDPL); no PII in push; deep links. Push failure is retried and does not roll back a completed transaction. Optional n8n is not in the critical path. (Phase 7 §25–§26.)
 
 ---
 
@@ -410,27 +414,27 @@ Event → Backend Decision → Notification Record (DB) → Push Service → Exp
 
 # 20. Notifications/Push + Media/Storage
 
-* **Media:** Supabase Storage; separate buckets + policies; **expo-image-picker + controlled upload + validation; expo-image;** DB stores refs not binaries; CDN; image transforms; **PDPL.** (Phase 7 §23–§24; §56.) 
-* **Storage:** public/business/activity/user/private/support; least-privilege. **No secrets in storage exposed.**
+* **Media:** Supabase Storage or selected compatible object storage; separate private originals and approved public derivatives; signed uploads/downloads; validate ownership, size, content type, and visibility; transcode/resize asynchronously; DB stores references and metadata, not binaries. (Phase 7 §23–§24; §56.)
+* **Storage:** private-by-default; least-privilege policies and cache headers; support deletion/takedown and retention workflows; no secrets or unapproved private originals exposed.
 
 ---
 
 # 21. Security Architecture
 
-* **Least privilege; server authority; RLS; secret isolation; webhook verify; idempotency; audit; encrypted transport (TLS); provider credential isolation; RBAC; data minimization.** (Phase 7 §111.) 
+* **Least privilege; server authority; RLS; secret isolation; webhook verify; idempotency; audit; encrypted transport (TLS); provider credential isolation; RBAC; data minimization.** User data stays in managed services with documented encryption, backup/PITR, retention, and restore procedures. (Phase 7 §111.)
 * **Secrets:** Supabase secrets + **Vault**; **service-role server-only**; `.env` gitignore; `EXPO_PUBLIC_*`/`PUBLIC_*` only public; **no secrets in client/logs/git.** 
 * **Input validation (Zod); file-upload validation; rate limits; CSRF (SvelteKit); XSS; SQL injection (parameterized; RLS); account isolation; auth-not-just-UI.** 
 * **PDPL 2020; audit; append-only; no PII in logs; consent; DSR; deletion/anonymization; retention; PRIVACY_EVENT.** 
-* **No e-money withdrawal MVP; no client service-role; no provider key to client.** **`?/auth`,`?/database design` → generated + tested + `SECURITY.md`.**
+* **Stage-gate financial capabilities per Phase 3 v2; no client service-role; no provider key to client.** **`?/auth`,`?/database design` → generated + tested + `SECURITY.md`.**
 
 ---
 
 # 22. Observability & Operations
 
-* **Sentry** RN + SvelteKit + Edge Functions; traces; releases. 
+* **Sentry** RN + SvelteKit + Edge Functions + workers; traces; releases.
 * **Logs** INFO/WARN/ERROR; **no PII/secrets**; correlation ids. 
-* **Supabase** metrics; **pg logs**; **Cron** monitoring; **provider** health; **business + people-engagement + financial** monitoring; **request correlation; incident runbook; restoration; PDPL.** 
-* **Observability before scale** (Payment/Order/Transaction/Reward/Referral/Settlement/AI/Advertising/people-presence traceable). (Phase 7 §89–§90; §120.)
+* **Supabase** metrics; database and queue health; Cron/job monitoring; worker saturation; provider health; backup status; business + people-engagement + financial monitoring; request correlation; incident runbook; restore tests; PDPL. Alert on queue age, failed jobs, DB capacity/latency, storage errors, provider failures, and recovery-point breaches.
+* **Observability before scale** (Payment/Order/Transaction/PP/Payout/Settlement/AI/Advertising/people-presence traceable). (Phase 7 §89–§90; §120.)
 
 ---
 
@@ -438,8 +442,8 @@ Event → Backend Decision → Notification Record (DB) → Push Service → Exp
 
 * **Development / Staging / Production.** Local: **Supabase CLI + Docker** (**WSL2** Windows; **you `?/Docker`,`?/WSL2` → copy-paste + checklist; managed hosting reduces ops**); local Supabase + Postgres+PostGIS+Edge Functions; test payment; mocks; **no prod credentials.** 
 * **Staging:** separate Supabase project + **EAS staging** + Cloudflare preview + provider sandbox + QA + pilot prep. 
-* **Production:** separate Supabase + **EAS production** + Cloudflare + real + backups + monitoring + secrets. 
-* **CI/CD GitHub Actions:** PR `tsc`, ESLint, Prettier, tests, generated-types, `supabase db lint`, migration check, build; release integration + **EAS Build/Submit** + **Cloudflare** + `supabase db push` + `functions deploy` + Playwright/Maestro. **Migration-based; committed; no manual prod schema.** (Phase 7 §83–§86.) **`?/Docker` not needed to read workflows; scaffolded.**
+* **Production:** separate managed Supabase project + **EAS production** + Cloudflare + real providers + queue/worker deployment + encrypted backups/PITR + tested restores + monitoring + secrets. Never rely on one VPS for the database or sole copy of user data.
+* **CI/CD GitHub Actions:** PR `tsc`, ESLint, Prettier, tests, generated-types, `supabase db lint`, migration check, build; release integration + EAS Build/Submit + Cloudflare Workers + reviewed Supabase migrations/functions + worker image + Playwright/Maestro. Promote through staging; no direct unreviewed production schema changes. Database rollback is not assumed safe; use a reviewed forward fix or recovery plan. (Phase 7 §83–§86.)
 
 ---
 
@@ -456,20 +460,20 @@ Event → Backend Decision → Notification Record (DB) → Push Service → Exp
 # 25. Scalability & Migration Path (Phase 7 §109; no premature)
 
 ```text
-Stage 1 RN+Expo + SvelteKit + Supabase + PostgreSQL+PostGIS + Edge Functions
-Stage 2 + Realtime + pgvector + caching(measured) + outbox
-Stage 3 + dedicated search + warehouse + specialized workers + additional providers + read replicas
+Stage 1 RN+Expo + SvelteKit + managed Supabase/PostgreSQL+PostGIS + bounded Edge Functions
+Stage 2 transactional outbox + durable queue + one stateless worker deployment + measured realtime/media optimizations
+Stage 3 add capacity (read replicas, specialized workers, search/analytics services) only when measured need and recovery design justify it
 Stage 4 selective service extraction (measured; preserve contracts)
 ```
 
-**No Redis/microservices/K8s/search-cluster/warehouse/vector-DB initially.** **No Kubernetes.** Provider swap preserves product contract. **`@aura/core` stable.** (Phase 7 §99–§105.)
+Do not add Redis, Kubernetes, or a microservice fleet without measured need. A durable queue is required for asynchronous side effects and is not interchangeable with Supabase Realtime. Provider swap preserves product contracts. **`@aura/core` stable.** (Phase 7 §99–§105.)
 
 ---
 
 # 26. Technical Decisions & ADRs
 
 * `docs/adr/`; record context/options/decision/status/consequences. 
-* **Key locked:** RN+Expo+TS consumer; SvelteKit+Tailwind+TS console (+optional NativeScript-Svelte); shared `@aura/core`; **Supabase+PostgreSQL+PostGIS+RLS+Edge Fn(TS)+Storage+Realtime+Cron+pgvector+Vault**; **MapLibre+MapTiler**; **Paymob+PaymentProvider**; **OpenAI+AIProvider (+n8n optional)**; **Expo Notifications→FCM+APNs**; **Sentry**; **Cloudflare+GitHub Actions+EAS+Supabase CLI+Docker(local)**; **server authority + integer piasters + append-only + idempotent + UTC + UUID + RLS + no service-role-in-client + no e-money-MVP + PDPL + Phase-8-first-class + Phase-3.1-ledger-surfaces + Phase-1-People-Activity + commerce-pay-through**; **modular monolith; no microservices/Redis/K8s**. 
+* **Key locked:** RN+Expo+TS consumer; SvelteKit+Tailwind+TS console; shared `@aura/core`; **managed Supabase + PostgreSQL/PostGIS/RLS + bounded Edge Functions + Storage + Realtime + Cron/Vault**; **transactional outbox + durable queue + stateless worker containers**; **MapLibre+MapTiler**; provider-abstracted Paymob and OpenAI; **Expo Notifications→FCM/APNs**; **Sentry**; **Cloudflare+GitHub Actions+EAS+Supabase CLI+Docker(local)**; server authority, Phase 3 v2/Phase 5.1 v2 financial model, RLS, idempotency, privacy, and recovery controls. No single-VPS production data plane.
 * **Sync Phase 7 + Phase 7.1 + Reasons & Decisions.** **Keep Phase 1/3/3.1/3.3/5.1/8 consistent.**
 
 ---
@@ -498,7 +502,7 @@ Defines **architecture**. Not every table column, endpoint string, env value, CI
 
 # 29. Phase 7.1 Locked Outcome
 
-> **React Native + Expo + TS consumer + SvelteKit + Tailwind + TS console + `@aura/core`, on Supabase/PostgreSQL+PostGIS+RLS+Edge Functions(TS)+Storage+Realtime+Cron+pgvector+Vault; server-authoritative, modular monolith, RLS-secure, integer-piaster append-only idempotent financial core (Phase 3/3.1 incl. chat-gift + donations + prepaid + ETA-visible POF + no e-money MVP), Phase-8 entertaining-first people layer first-class + no-scrolling + 24h-active + follow-persistence + live-location-when-open + PRIVACY_EVENT + commerce pay-through, provider-abstracted Paymob + MapTiler + OpenAI(+n8n) + Expo Notifications/FCM/APNs, Sentry observability, PDPL, GitHub Actions + EAS + Cloudflare + Supabase CLI + Docker(local); no microservices/Redis/K8s; weak `?` areas compensated with generated production-grade scaffolding + tests + commands.**
+> **React Native + Expo + TS consumer + SvelteKit + Tailwind + TS console + `@aura/core`, on managed Supabase/PostgreSQL+PostGIS+RLS+bounded Edge Functions+Storage+Realtime+Cron/Vault; transactional outbox + durable queue + stateless workers; server-authoritative six-ledger financial core per Phase 3 v2/Phase 5.1 v2; Phase-8 map-first people layer + live-location-when-open + privacy accounting; provider-abstracted Paymob + MapTiler + OpenAI + Expo/FCM/APNs; Sentry; PDPL; GitHub Actions + EAS + Cloudflare; encrypted backups, tested restoration, measured map/API/realtime/media performance; no single-VPS production data plane or premature microservice fleet.**
 
 **Next:** **Phase 7.2 — Technical Implementation Roadmap** (ordered build phases + concrete steps), then **Phase 7.3 — Repository & Infrastructure Setup** (repo skeleton + migrations + RLS + auth + Edge Functions + CI + env + secrets + deploy). Tell me to proceed; I'll generate everything ready to run. 
 

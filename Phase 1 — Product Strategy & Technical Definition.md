@@ -3,8 +3,10 @@
 ## Phase 1 — Product Strategy & Technical Definition
 
 **Document Type:** Public-Facing Product Strategy
-**Status:** Definitive
+**Status:** Definitive — v2 alignment (PP-Integrated, Virtual Items Policy Edition, December 20, 2026)
 **Scope:** Strategic foundation for all subsequent phases
+
+> **Alignment note:** The authoritative economics are in **Phase 3 — Business Model, Economics & Monetization (Unified Final, Virtual Items Policy Edition)**. This edition aligns Phase 1 with that model: Platform Points (PP) are a spend-only virtual item; the monetary referral architecture is retired (non-financial attribution only); cashback funding follows per-user, per-merchant Promo Windows; gifts/donations convert PP to a separate recipient Payout Balance (EGP) at the default 50% all-in commission; Payout withdrawal, Purchased PP, and virtual card POS are Stage 2 only. Where this document conflicts with Phase 3 v2, **Phase 3 prevails**.
 
 ---
 
@@ -32,7 +34,7 @@ The product is designed around one central loop that starts with entertainment a
 Entertain → Discover → Link → Transact → Reward → Return
 ```
 
-The product is architected so that multiple monetization layers can sit on top of the same marketplace: transaction revenue, merchant subscriptions, referrer subscriptions, merchant advertising, sponsored discovery, AI software, and enterprise services. The authoritative financial specification is defined in Phase 3 and Phase 3.1.
+The product is architected so that multiple monetization layers can sit on top of the same marketplace: transaction revenue (Platform One Fee and delivery), merchant subscriptions, advertising and sponsored discovery, AI software, enterprise services, and — only where legally enabled — gift/donation conversion commission. The monetary referral architecture is retired. The authoritative financial specification is defined in Phase 3 (Unified Final, Virtual Items Policy Edition).
 
 ---
 
@@ -59,7 +61,7 @@ Aura consists of connected product capabilities:
 - **Business Layer** — A digital storefront where a merchant presents identity, products, services, activities, packages, booking options, social content, and AI capabilities where enabled. This layer is accessed when a user chooses to link from the map to a business.
 - **Social Layer** — A user-controlled social presence where normal users can publish posts, follow others, gain likes/followers, and engage with people on the map. Distinct from the business-controlled Social Layer.
 - **Commerce Layer** (expanded) — The system through which users can purchase, reserve, book, claim eligible activities, redeem, and receive transaction confirmation — but only when the user navigates there from the map to a business.
-- **Reward Layer** — A platform-wide reward engine supporting cashback, referral rewards, promotional incentives, and future loyalty mechanics. Governed by Aura's central financial rules rather than individually configured by merchants.
+- **Reward Layer** — A platform-wide cashback engine issuing Platform Points (PP), a spend-only virtual item. PP has internal classes (Promo, Funded, Purchased) but one spendable balance; cashback funding follows per-user, per-merchant Promo Windows and optional merchant-funded cashback. Gifts/donations may convert PP to a separate recipient Payout Balance only where live. Governed by Aura's central financial rules rather than individually configured by merchants.
 - **Marketing Layer** — Merchant-funded promotional campaigns, targeted push, banner advertising, sponsored discovery, and future campaign products.
 - **Intelligence Layer** — Transaction analytics, campaign analytics, activity performance, customer behavior insights, and merchant performance data.
 - **AI Layer** — Merchant-facing AI capabilities delivered as progressive software products. The initial AI surface focuses on answering business questions, product/service recommendations, hours, location, contact, and merchant-defined information. Advanced capabilities such as bookings, order support, lead qualification, and automated follow-up are commercial add-ons, not MVP assumptions.
@@ -95,9 +97,9 @@ ENTERTAIN → DISCOVER → LINK → TRANSACT → REWARD → RETURN
 
 **Link** — The user taps a business or offer pinned on the map. This is the opt-in bridge from entertainment to commerce. The user may choose to link and pay through, or continue browsing entertainment content.
 
-**Transact** — The user completes a supported transaction through Aura's commerce flow (only after choosing to link from entertainment to a business). The system records order, payment, transaction, reward allocation, referral allocation where applicable, and analytics.
+**Transact** — The user completes a supported transaction through Aura's commerce flow (only after choosing to link from entertainment to a business). The system records order, payment, transaction, PP cashback allocation, Promo Window state, and analytics.
 
-**Reward** — After a transaction becomes eligible, cashback may be credited, referral rewards may be generated, and other active promotional incentives may apply. Reward economics are governed centrally by Aura and are not arbitrary merchant-defined values.
+**Reward** — After a transaction becomes eligible, cashback may be credited as Platform Points (PP) on the eligible card-funded share, with the funding source determined by the pair's Promo Window and merchant configuration. Monetary referral rewards are retired. Where gifts/donations are live, PP may convert one-way to the recipient's separate Payout Balance (EGP); PP itself is never withdrawable. Reward economics are governed centrally by Aura and are not arbitrary merchant-defined values.
 
 **Return** — The user returns because Aura continuously combines new nearby entertainment content (people's stories), useful discovery, commercial convenience when chosen, social content, saved businesses, and rewards.
 
@@ -113,7 +115,7 @@ Aura is organized around five primary consumer surfaces.
 | **Business — The Storefront** (opt-in) | "What does this business offer?" — identity, location, category, hours, activities, products, services, packages, booking, social content, AI assistant. Accessed when the user chooses to link from a people circle to a business on the map. |
 | **Social — People Social Presence** | "What are people sharing right now?" — normal users' map posts, likes, follows, circle interactions, and medium-view content. The primary social surface is people-to-people, not business-to-audience. |
 | **Explore — Universal Discovery** | "What's worth knowing beyond my immediate map?" — trending people stories, recommended businesses (when chosen), category discovery across both entertainment and commerce layers. |
-| **User — Personal Layer** | "What have I saved, bought, earned, or followed?" — profile, rewards, transactions, saved activities, followed businesses, followed people, referral activity, notifications, preferences, settings. |
+| **User — Personal Layer** | "What have I saved, bought, earned, or followed?" — profile, PP rewards, transactions, saved activities, followed businesses, followed people, Payout Balance (Stage 2), notifications, preferences, settings. |
 
 ---
 
@@ -286,11 +288,11 @@ Users are free to join and use the core consumer product. The user is not charge
 
 ### 8.2 Merchant Economics
 
-Merchants are the primary commercial customer. Aura may earn from transaction, subscription, promotion, advertising, AI, and enterprise contracts.
+Merchants are the primary commercial customer. Aura may earn from transaction (POF and delivery), subscription, promotion, advertising, AI, enterprise, and — where legally enabled — gift/donation conversion commission. Merchant-funded cashback and MUCM are merchant costs, not Aura revenue; the PP Reserve Deposit is their backing allocation, not a second charge.
 
-### 8.3 Referrer Economics
+### 8.3 User Rewards, PP, and Social Conversion
 
-Users may become referrers after satisfying the defined qualification. Referral rewards are part of Aura's controlled growth mechanism. Referrer subscriptions monetize advanced referral tooling. Subscription plans do not purchase permanently higher referral commission percentages.
+Users earn cashback as **Platform Points (PP)**, a spend-only virtual item under Phase 3 §2.7. PP is not cash, e-money, a security, property, or a claim on an external balance, and it cannot be withdrawn directly. Aura maintains internal classes (`PROMO_PP`, `FUNDED_PP`, `PURCHASED_PP`) while users see one spendable PP balance; spend order is Promo → Funded → Purchased. Promo PP expires after 24 consecutive months of account inactivity with prior notice; Funded and Purchased PP have no time-based expiry while the account is open and in good standing. A finalized gift or donation converts PP one-way to the recipient's separate **Payout Balance (EGP)** at the default **50% all-in** conversion commission; the recipient never receives PP, and Payout Balance withdrawal is Stage 2 only. There is no monetary referral program; invite/share attribution is analytics-only.
 
 ### 8.4 Economic Guardrail
 
@@ -304,28 +306,29 @@ Cashback is a marketplace reward mechanism, not Aura's standalone business model
 
 **Product-level principles:**
 
-- Users see cashback as an **EGP amount**, not Aura's internal calculation percentage.
-- Merchants receive the full financial breakdown.
-- Cashback is issued as in-app credit. No cash withdrawal is included in the MVP.
-- Cashback does not expire during active use. If an account is inactive for 24 consecutive months, credits may expire with prior notice, subject to legal requirements.
-- Cashback is governed by Aura's central financial rules, not merchant-configurable.
+- Users see cashback as a **PP amount** with its EGP-equivalent display value, not Aura's internal calculation percentage. The single spendable balance hides internal class allocation.
+- Merchants receive the full financial breakdown of their own charges and aggregate Promo Window counts, but never a customer's PP class, funding source, Payout Balance, holds, or KYC details.
+- Cashback is earned only on the card-funded share of eligible purchases at verified business merchants (MNS ≥ EGP 150), never on PP-funded portions or individually listed items.
+- Aura funds base cashback as Promo PP inside each verified `(user_id, merchant_id)` pair's three-calendar-month Promo Window, subject to per-merchant and platform budgets. After the window, cashback is disabled by default unless the merchant explicitly enables and funds it; MUCM is optional and merchant-funded.
+- PP is spendable at merchants and is not directly withdrawable. A finalized gift/donation may convert PP to a separate recipient Payout Balance (EGP) at the default 50% all-in commission; recipient withdrawal is Stage 2 only.
+- Promo PP expires after 24 consecutive months of account inactivity with at least 30 days' notice. Funded and Purchased PP do not expire on a time basis while the account is open and in good standing. Deletion, ban, or termination forfeits remaining PP without refund except where mandatory law requires otherwise.
+- There is no user-facing monthly cashback cap and no cap/program-limit forfeiture of credited PP. Tiered per-transaction CEM caps and a per-user anti-fraud risk ceiling limit future generation only.
+- Cashback is governed by Aura's central financial rules. Merchants may configure only MUCM, post-window cashback enablement, cover mode, and an optional monthly cap, prospectively.
 
 ---
 
-## 10. Referral Architecture (Product Level)
+## 10. Referral and Non-Financial Attribution (Product Level)
 
-Referral is an acquisition mechanism layered on top of the marketplace.
+**The monetary referral architecture is permanently retired.** There is no referral commission at any rate or tier, no merchant referral match (MRM), no platform match subsidy (PMS), no referrer subscription, no referral ledger, no referral reward window, and no performance/crew bonus calculated from referral activity.
 
 **Product-level principles:**
 
-- A user becomes eligible to refer after satisfying Aura's defined qualification.
-- Referral rewards are calculated on a platform-defined commission base.
-- Referral rewards apply within a defined reward window that combines a purchase count and a time limit.
-- Analytics attribution may persist beyond the monetary reward window.
-- Merchant-funded referral matching is optional and merchant-configurable within platform-approved values.
-- Referrer subscriptions provide tooling and analytics; they do not purchase permanently higher commission percentages.
+- A referral or invite code may exist **only as non-financial acquisition attribution** for marketing analytics (first-touch/source measurement).
+- Attribution may record how a user heard about Aura, but it creates no transaction-level liability, credit, commission, reward, or financial-ledger entry.
+- Attribution lives in the analytics domain, not the financial ledger, and cannot be converted to monetary value.
+- No referral metrics exist in product, GTM, or validation reporting.
 
-Exact percentages, thresholds, windows, and merchant match values are defined in Phase 3 and Phase 3.1.
+Where any legacy document refers to referral rewards, tiers, matching, subsidies, or referrer subscriptions, that language is historical and superseded by Phase 3 v2 and Phase 4 v2 (H1–H11, no referral hypothesis).
 
 ---
 
@@ -441,17 +444,18 @@ Aura does not assume custody of merchant funds unless an appropriately authorize
 
 ## 14. Financial Architecture
 
-Aura uses five logical financial ledgers.
+Aura uses **six logical financial ledgers** (Phase 3 §20).
 
 | Ledger | Tracks |
 |---|---|
-| **User Reward Ledger** | Cashback, cashback spending, cashback clawbacks, reward adjustments. |
-| **Merchant Ledger** | Sales, POF, VAT, gateway charges, merchant referral match, refunds, settlements. |
-| **Platform Ledger** | POF revenue, cashback allocation, platform referral subsidy, performance bonus expense, crew bonus expense, subscription revenue, advertising revenue, AI revenue, enterprise revenue, reserves, and adjustments. |
-| **Referral Ledger** | Referral commission, merchant match, performance bonus, crew bonus, crew leader bonus, clawbacks. |
+| **User Reward Ledger** | Cashback economic events, cashback spending, clawbacks, expiry, forfeiture; PP entries mirror to the PP Ledger. |
+| **Merchant Ledger** | Sales, POF, VAT, gateway charges, merchant-funded cashback (base/MUCM/cover), refunds, chargebacks, settlements. |
+| **Platform Ledger** | POF revenue, Aura-funded Promo expense, delivery revenue, subscription/advertising/AI/enterprise revenue, gift/donation conversion commission, pass-through recharges, reserves, and adjustments. |
 | **Tax Ledger** | VAT, tax adjustments, reporting periods, tax liabilities. |
+| **PP Ledger** | Authoritative store of PP balances, classes (`PROMO_PP`/`FUNDED_PP`/`PURCHASED_PP`), lots, PP Redemption Reserve, PP Escrow, and (Stage 2) PP Issuer Mirror. |
+| **Payout Balance Ledger** | Separate EGP converted entitlements, origin lots, holds, withdrawal state, and partner mirror. Purchased PP principal and Payout Balance principal are customer funds, never Aura revenue. |
 
-The Platform Ledger includes a **Payment Clearing sub-ledger** for provider settlement, chargebacks, and reconciliation.
+The Platform Ledger includes a **Payment Clearing sub-ledger** for provider/store settlement, chargebacks, issuer funding, and reconciliation. There is **no Referral Ledger**; referral attribution is analytics-only.
 
 ### 14.1 Ledger Principles
 
@@ -545,10 +549,10 @@ Phase 1 establishes the product surfaces that create future revenue. Authoritati
 
 | Product Capability | Commercial Role |
 |---|---|
-| Transaction | POF revenue |
-| Merchant software | Subscription revenue |
-| Referrer tooling | Referrer subscription revenue |
-| Promotions | Campaign revenue |
+| Transaction | POF revenue; delivery platform fee (11% of delivery fee, separate from POF) |
+| Merchant software | Subscription revenue (entitlements only; never changes POF/cashback) |
+| Social payments | Gift/donation conversion commission (default 50% all-in; only where legally enabled) |
+| Promotions | Merchant-funded campaign revenue |
 | Sponsored discovery | Advertising revenue |
 | AI | Software revenue |
 | Enterprise | Contract revenue |
@@ -563,17 +567,17 @@ The MVP exists to prove:
 
 ### 21.1 MVP — In
 
-**Consumer:** Account creation, authentication, location, manual location, map, business discovery, activity discovery, activity details, search, filters, business pages, products/services, basic social feed, save, follow, share, checkout, payment, order status, redemption/fulfillment, cashback, referral attribution, reward ledger, transaction history, notifications.
+**Consumer:** Account creation, authentication, age gate where required, location, manual location, map, business discovery, activity discovery, activity details, search, filters, business pages, products/services, basic social feed, save, follow, share, checkout (card and/or PP), payment, order status, redemption/fulfillment, PP cashback (Promo/Funded), PP spend, PP ledger/history, non-financial attribution analytics, transaction history, notifications. Gifts/donations and a non-withdrawable Payout Balance may be enabled only if legal confirms MVP accrual is permissible; Payout withdrawal is not MVP.
 
-**Merchant:** Merchant onboarding, verification, business profile, location, staff membership, product/service catalog, activity creation, publishing, management, basic analytics, transaction history, financial statements, referral settings, merchant match configuration.
+**Merchant:** Merchant onboarding, verification, business profile, location, staff membership, product/service catalog, activity creation, publishing, management, basic analytics, transaction history, financial statements, cashback configuration (default off after window), MUCM (0/50/75/100%), cover mode, cost simulator, Promo Window dashboard, statement reconciliation.
 
-**Backend:** Auth, RLS, PostGIS, commerce, payment integration, webhooks, financial calculations, five logical ledgers, reward calculation, referral calculation, refund handling, basic fraud controls, analytics event pipeline.
+**Backend:** Auth, RLS, PostGIS, commerce, payment integration, webhooks, financial calculations, six logical ledgers (User Reward, Merchant, Platform + Payment Clearing, Tax, PP, Payout Balance), PP calculation and class/lot handling, Promo Window state, cashback funding lifecycle, refund/reversal handling, basic fraud controls, analytics event pipeline. No referral calculation.
 
 ### 21.2 MVP — Out
 
-Advanced AI, advanced merchant automation, streaks, missions, advanced ad marketplace, sponsored discovery, advanced business scoring, advanced user scoring, enterprise, advanced benchmark products, multi-currency, cash withdrawal, virtual card, advanced loyalty mechanics, advanced dynamic page builder, complex multi-location operations.
+Advanced AI, advanced merchant automation, streaks, missions, advanced ad marketplace, sponsored discovery, advanced business scoring, advanced user scoring, enterprise, advanced benchmark products, multi-currency, direct PP cash withdrawal, virtual card POS, Purchased PP, Payout Balance withdrawal, iOS social monetization where deferred, advanced loyalty mechanics, advanced dynamic page builder, complex multi-location operations.
 
-The product architecture allows these to be added later without forcing them into the initial implementation.
+The product architecture allows these to be added later without forcing them into the initial implementation. Purchased PP, virtual card POS, and Payout Balance withdrawal are Stage 2 and licensing-gated; social conversion at MVP may accrue a non-withdrawable Payout Balance only if legal confirms it is permissible, otherwise it defers to Stage 2.
 
 ---
 
@@ -619,7 +623,7 @@ Discovery
 Commerce
 Payments
 Rewards
-Referrals
+Attribution (analytics only)
 Social
 Notifications
 Analytics
@@ -642,12 +646,12 @@ Not all domains are implemented in MVP. The domain structure exists to prevent t
 - **Discovery** — Geospatial search, map results, Explore, ranking, filtering, organic vs sponsored separation.
 - **Commerce** — Carts, orders, transactions, redemption, refund, fulfillment.
 - **Payments** — Payment initiation, provider integration, webhook verification, idempotency, reconciliation.
-- **Rewards** — Cashback, reward balances, reward spending, reward clawbacks.
-- **Referrals** — Referral identity, attribution, qualification, tier calculation, referral rewards, merchant matching, platform subsidy, clawbacks.
-- **Subscriptions** — Merchant plans, referrer plans, AI plans, entitlements, billing periods.
+- **Rewards** — PP cashback, PP classes/lots, Promo Window funding, PP spending, gift/donation conversion, Payout Balance (Stage 2), expiry/forfeiture, clawbacks.
+- **Attribution** — Non-financial acquisition/source attribution for analytics only. No referral identity, commission, tier, reward, match, subsidy, or financial-ledger entry.
+- **Subscriptions** — Merchant plans, AI plans, entitlements, billing periods. No referrer plans.
 - **Advertising** — Campaigns, budgets, targeting, delivery, reporting, sponsored placement.
 - **AI** — Merchant configuration, AI entitlements, usage metering, conversation sessions, AI data boundaries.
-- **Risk** — Identity abuse, payment anomalies, self-referral, referral collusion, campaign abuse, reward farming, account suspension.
+- **Risk** — Identity abuse, payment anomalies, multi-account/device farms, gift/donation rings, self-dealing, Promo Window abuse, campaign abuse, PP/cashback farming, chargeback abuse, account suspension.
 - **Finance** — Ledger entries, reconciliation, financial reporting, tax references, revenue attribution.
 - **Compliance & Privacy** — Consent management, data subject requests, PDPL alignment, audit obligations.
 
@@ -657,15 +661,15 @@ Not all domains are implemented in MVP. The domain structure exists to prevent t
 
 - **Integer Piaster Storage** — All stored financial amounts use 1 EGP = 100 piasters. Monetary calculations must not rely on binary floating-point arithmetic.
 - **Append-Only Financial Events** — Financial events cannot be silently overwritten. Corrections create new reversing or adjusting entries.
-- **Idempotency** — Payment webhooks and financial events must be idempotent. A duplicated external event must never create duplicate transactions, cashback, referral earnings, or revenue.
-- **Refunds** — Refunds reverse or adjust the corresponding economic components: POF, VAT, cashback, referral commission, merchant match, platform subsidy, bonuses.
+- **Idempotency** — Payment webhooks and financial events must be idempotent. A duplicated external event must never create duplicate transactions, PP cashback, Payout Balance credits, or revenue.
+- **Refunds** — Refunds reverse or adjust the corresponding economic components against their original source and lot: POF, VAT, cashback (Promo or Funded class), merchant-funded cashback/MUCM, delivery revenue, and gift/donation conversion (restoring exact original PP lots on decline/timeout).
 - **Economic Guardrail** — Platform-funded incentives must respect the Phase 3 transaction contribution guardrail. The platform will not introduce a reward feature that can silently turn a healthy transaction into an economically negative one.
 
 ---
 
 ## 24. Notifications
 
-**Transactional:** payment confirmation, order status, cashback, referral earnings, fulfillment, activity expiry.
+**Transactional:** payment confirmation, order status, PP cashback, PP spend, gift/donation status, Payout Balance conversion, Promo PP expiry notice (≥30 days), fulfillment, activity expiry.
 
 **Promotional:** merchant campaigns, activity promotions, paid push, relevant discovery alerts.
 
@@ -675,7 +679,7 @@ Promotional communication remains subject to the applicable consent, opt-out, pr
 
 ## 25. Risk and Abuse Foundation
 
-Initial protections include duplicate account detection, self-referral prevention, duplicate referral prevention, circular-referral prevention, payment anomaly detection, cashback velocity controls, reward clawbacks, account suspension, merchant verification, and campaign abuse detection.
+Initial protections include duplicate-account/device-farm detection, payment anomaly detection, PP/cashback velocity controls, Promo Window identity dedupe, self-gift/self-donation and gift-ring detection, chargeback monitoring, reward clawbacks, account suspension, merchant verification, and campaign abuse detection. Monetary referral fraud is no longer a risk category because the referral architecture is retired.
 
 Risk is a first-class product system because many Aura features directly create financial incentives.
 
@@ -688,7 +692,7 @@ Detailed success metrics are defined in Phase 4. Phase 1 establishes the metric 
 - **Marketplace** — Active businesses, active users, active activities, activity density.
 - **Discovery** — Activity impressions, activity views, map interactions, search interactions.
 - **Commerce** — Claims, transactions, GMV, conversion, repeat transactions.
-- **Reward** — Cashback issued, cashback redeemed, referral transactions, referral contribution.
+- **Reward** — PP issued (by class), PP spent, PP redeemer rate, Promo Window coverage, post-window cashback enablement, MUCM distribution, gift/donation conversion, Payout Balance origin mix.
 - **Business Value** — Attributable revenue, customer acquisition, repeat customers, campaign performance.
 - **Revenue** — POF revenue, subscriptions, advertising, AI, enterprise.
 
@@ -727,14 +731,15 @@ Phase 1 locks the following:
 - The MVP proves the core entertainment-to-discovery-to-transaction loop before advanced expansion.
 - Marketplace strategy is **density before geography**, beginning in Cairo — with people's stories as the primary density unit.
 - Aura uses a **multi-layer commercial model** rather than relying permanently on transaction fees alone; entertainment is the default, commerce is the opt-in layer.
-- Rewards and referrals are **platform-governed**, with exact economics defined in Phase 3.
-- Platform-funded incentives are capped at **50% of POF per transaction**.
-- Merchant referral matching is **optional**, with a default of 0% in MVP.
-- MVP uses a **single global referrer tier**; merchant-specific tiering is deferred.
-- Cashback is issued as **in-app credit**; no cash withdrawal in MVP.
-- Cashback does not expire during active use; inactivity-based expiry after 24 months.
+- Rewards are **platform-governed**, with exact economics defined in Phase 3 v2. The monetary referral architecture is **retired**; non-financial attribution is analytics-only.
+- Platform-funded incentives are capped at **50% of POF per transaction**; merchant-funded cashback/MUCM is separate and merchant-funded.
+- **MUCM** is optional, merchant-funded, default **0%**, with options **0/50/75/100%** of base UCB.
+- Cashback is issued as **Platform Points (PP)**, a spend-only virtual item with one visible balance and internal Promo/Funded/Purchased classes.
+- **No direct PP withdrawal** exists at any stage. Gifts/donations may convert PP to a separate recipient **Payout Balance (EGP)** at the default 50% all-in commission; Payout withdrawal is Stage 2 only. Purchased PP and virtual card POS are Stage 2 and licensing-gated.
+- **Promo PP** expires after **24 consecutive months of account inactivity** with prior notice; Funded and Purchased PP have no time-based expiry while the account is open and in good standing. Deletion/ban/termination forfeits PP without refund except where mandatory law requires otherwise.
+- There is **no user-facing monthly cashback cap** and no cap/program-limit forfeiture; tiered per-transaction CEM caps and a per-user anti-fraud risk ceiling limit future generation only.
 - Technical direction: **modular monolith**, Flutter + Dart, Supabase/PostgreSQL/PostGIS, MapLibre, Paymob with provider abstraction.
-- Financial system uses **five domain ledgers** plus a **Payment Clearing sub-ledger**.
+- Financial system uses **six logical ledgers** (User Reward, Merchant, Platform + Payment Clearing, Tax, PP, Payout Balance); there is no Referral Ledger.
 - **Compliance & Privacy** is a first-class domain boundary.
 - EGP only for MVP.
 - People Activity category (§11) is **mandatory** for 24h-active person stories across all users.
@@ -764,7 +769,7 @@ Phase 1 locks the following:
 | Entertainment Layer vs. Commerce Layer structure and UX flow | Phase 8 (Social & Entertainment Layer) |
 | Circle UI border mechanics, dots threshold, medium view arrows | Phase 8 §8.4–§8.5 |
 | Map zoom engagement filtering thresholds | Phase 8 §8.6 |
-| Chat gift price tiers by verified followers; streaming donation percentage | Phase 3.1 §37–§39 |
+| Chat gift tiers, donation minimums, 50% all-in conversion commission, Payout Balance holds, and age gates | Phase 3 §14 / Phase 5.2 §6–§7 / Phase 8 §8.9 |
 | People activity analytics (views, taps, likes, follows on stories) | Phase 6 / Phase 8 |
 
 ---
